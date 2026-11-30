@@ -32,7 +32,8 @@ public partial class MainWindow : Window
     private const double ExpandedWidth = 780;
     private const double ExpandedHeight = 250;
     private const double TopOffset = 0;
-    private static readonly TimeSpan TransitionDuration = TimeSpan.FromMilliseconds(240);
+    // WPF's animation clock renders on the active compositor cadence.
+    private static readonly TimeSpan TransitionDuration = TimeSpan.FromMilliseconds(120);
 
     private readonly ThemeService _themeService = new();
     private readonly TaskService _taskService = new();
@@ -49,7 +50,6 @@ public partial class MainWindow : Window
     private DateTime? _lastWeekStart;
     private bool _equalizerIsAnimating;
     private readonly ReminderSchedulerService _reminderScheduler;
-    private readonly DispatcherTimer _collapseTimer = new() { Interval = TimeSpan.FromMilliseconds(400) };
     private bool _mediaIsPlaying;
     private bool _isPinned;
     private bool _alertActive;
@@ -97,7 +97,6 @@ public partial class MainWindow : Window
         SettingsReminderTimeInput.TextChanged += ReminderTime_TextChanged;
 
         _clockTimer.Tick += (_, _) => UpdateClockDisplay();
-        _collapseTimer.Tick += CollapseTimer_Tick;
         _reminderScheduler = new ReminderSchedulerService(_reminderSettings);
         _reminderScheduler.ReminderDue += ReminderScheduler_ReminderDue;
         _focusTimer.Tick += FocusTimer_Tick;
@@ -130,31 +129,12 @@ public partial class MainWindow : Window
 
     private void IslandSurface_MouseEnter(object sender, System.Windows.Input.MouseEventArgs e)
     {
-        _collapseTimer.Stop();
         if (!_isExpanded && !_alertActive) SetCompactState(true);
     }
 
-    private void IslandSurface_MouseLeave(object sender, System.Windows.Input.MouseEventArgs e) => ScheduleAutoCollapse();
-
-    private void Window_MouseLeave(object sender, System.Windows.Input.MouseEventArgs e) => ScheduleAutoCollapse();
-
-    private void ScheduleAutoCollapse()
+    private void Window_MouseLeave(object sender, System.Windows.Input.MouseEventArgs e)
     {
-        if (_isPinned || !AutoCollapseToggle.IsChecked.GetValueOrDefault() || _alertActive) return;
-        _collapseTimer.Stop();
-        _collapseTimer.Start();
-    }
-
-    private void CollapseTimer_Tick(object? sender, EventArgs e)
-    {
-        _collapseTimer.Stop();
-        if (_isPinned) return;
-        if (Keyboard.FocusedElement is TextBoxBase || ThemePicker.IsDropDownOpen || SettingsTranslationCombo.IsDropDownOpen)
-        {
-            // Keep checking while a control owns focus; once it closes, collapse without requiring another mouse event.
-            _collapseTimer.Start();
-            return;
-        }
+        if (_isPinned || _alertActive) return;
         _isExpanded = false;
         ExpandedContent.Visibility = Visibility.Collapsed;
         SetCompactState(false);
@@ -187,9 +167,7 @@ public partial class MainWindow : Window
     {
         if (e.Key != System.Windows.Input.Key.Escape) return;
         if (Keyboard.FocusedElement is TextBoxBase) { Keyboard.ClearFocus(); e.Handled = true; return; }
-        _collapseTimer.Stop();
         if (_alertActive) { DismissReminderAlert(); e.Handled = true; return; }
-        if (_isExpanded) { SetExpanded(false); e.Handled = true; }
     }
 
     private void ExpandButton_Click(object sender, RoutedEventArgs e) => SetExpanded(!_isExpanded);
@@ -232,8 +210,8 @@ public partial class MainWindow : Window
         CompactContent.Visibility = showPill ? Visibility.Visible : Visibility.Collapsed;
         ExpandedContent.Visibility = Visibility.Collapsed;
         IslandSurface.CornerRadius = showPill ? new CornerRadius(0, 0, 20, 20) : new CornerRadius(0, 0, 8, 8);
-        AnimateContentOpacity(CompactContent, showPill ? 1 : 0, animate);
-        AnimateContentOpacity(ExpandedContent, 0, animate);
+        CompactContent.Opacity = showPill ? 1 : 0;
+        ExpandedContent.Opacity = 0;
         AnimateWindowBounds(showPill ? (live ? LiveWidth : HoverWidth) : IdleWidth, showPill ? (live ? LiveHeight : HoverHeight) : IdleHeight, animate);
     }
 
@@ -244,14 +222,13 @@ public partial class MainWindow : Window
         _isExpanded = expanded;
         if (expanded)
         {
-            _collapseTimer.Stop();
             _previousPageName = _pages.FirstOrDefault(page => page.Visibility == Visibility.Visible)?.Name.Replace("Page", string.Empty) ?? "Home";
             IslandSurface.CornerRadius = new CornerRadius(0, 0, 28, 28);
             CompactContent.Visibility = Visibility.Collapsed;
             AlertContent.Visibility = Visibility.Collapsed;
             ExpandedContent.Visibility = Visibility.Visible;
-            AnimateContentOpacity(ExpandedContent, 1, true);
-            AnimateContentOpacity(CompactContent, 0, true);
+            ExpandedContent.Opacity = 1;
+            CompactContent.Opacity = 0;
             UpdateClockDisplay();
             AnimateWindowBounds(ExpandedWidth, GetExpandedHeightForCurrentPage());
             return;
@@ -261,67 +238,31 @@ public partial class MainWindow : Window
         SetCompactState(IslandSurface.IsMouseOver);
     }
 
-    private static void AnimateContentOpacity(UIElement element, double target, bool animate)
-    {
-        if (!animate) { element.Opacity = target; return; }
-        element.BeginAnimation(OpacityProperty, new DoubleAnimation(element.Opacity, target, TimeSpan.FromMilliseconds(150))
-        {
-            EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut }
-        });
-    }
 
     private void AnimateWindowBounds(double targetWidth, double targetHeight, bool animate = true)
     {
-        var targetLeft = GetCenteredLeft(targetWidth);
-        if (!animate)
-        {
-            BeginAnimation(WidthProperty, null);
-            BeginAnimation(HeightProperty, null);
-            BeginAnimation(LeftProperty, null);
-            Width = targetWidth;
-            Height = targetHeight;
-            Left = targetLeft;
-            return;
-        }
-
-        var currentWidth = ActualWidth;
-        var currentHeight = ActualHeight;
-        var currentLeft = Left;
-
-        if (_isTransitioning)
-        {
-            // Freeze the current rendered geometry before replacing an in-flight animation.
-            BeginAnimation(WidthProperty, null);
-            BeginAnimation(HeightProperty, null);
-            BeginAnimation(LeftProperty, null);
-            Width = currentWidth;
-            Height = currentHeight;
-            Left = currentLeft;
-        }
-
+        // Keep the top edge fixed; snap width and animate only the lower edge.
+        BeginAnimation(WidthProperty, null);
+        BeginAnimation(LeftProperty, null);
+        Width = targetWidth;
+        Left = GetCenteredLeft(targetWidth);
+        BeginAnimation(HeightProperty, null);
+        if (!animate) { Height = targetHeight; _isTransitioning = false; return; }
+        var currentHeight = Math.Max(ActualHeight, Height);
+        if (Math.Abs(currentHeight - targetHeight) < 0.5) { Height = targetHeight; _isTransitioning = false; return; }
         _isTransitioning = true;
-        var duration = new Duration(TransitionDuration);
-        // BackEase gives the panel a restrained spring-like settle similar to Nusa's CSS spring curve.
-        var easing = new CubicEase { EasingMode = EasingMode.EaseOut };
-
-        var widthAnimation = new DoubleAnimation(Width, targetWidth, duration) { EasingFunction = easing };
-        var heightAnimation = new DoubleAnimation(Height, targetHeight, duration) { EasingFunction = easing };
-        var leftAnimation = new DoubleAnimation(Left, targetLeft, duration) { EasingFunction = easing };
-
-        heightAnimation.Completed += (_, _) =>
+        var animation = new DoubleAnimation(currentHeight, targetHeight, new Duration(TransitionDuration))
         {
-            // Persist final bounds as base values, then release the animation clocks.
-            Width = targetWidth;
+            EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut },
+            FillBehavior = FillBehavior.Stop
+        };
+        animation.Completed += (_, _) =>
+        {
             Height = targetHeight;
-            Left = targetLeft;
-            BeginAnimation(WidthProperty, null);
             BeginAnimation(HeightProperty, null);
-            BeginAnimation(LeftProperty, null);
             _isTransitioning = false;
         };
-        BeginAnimation(WidthProperty, widthAnimation);
-        BeginAnimation(HeightProperty, heightAnimation);
-        BeginAnimation(LeftProperty, leftAnimation);
+        BeginAnimation(HeightProperty, animation);
     }
 
     private double GetExpandedHeightForCurrentPage()
@@ -853,7 +794,7 @@ public partial class MainWindow : Window
         if ((_mediaIsPlaying || _focusRunning) && CompactPillToggle.IsChecked.GetValueOrDefault(true))
         {
             CompactContent.Visibility = Visibility.Visible;
-            AnimateContentOpacity(CompactContent, 1, true);
+            CompactContent.Opacity = 1;
             CompactLiveContent.Visibility = Visibility.Visible;
             DormantContent.Visibility = Visibility.Collapsed;
             IslandSurface.CornerRadius = new CornerRadius(0, 0, 20, 20);
@@ -891,12 +832,11 @@ public partial class MainWindow : Window
     {
         _alertActive = true;
         _isExpanded = false;
-        _collapseTimer.Stop();
         AlertVerseReferenceText.Text = _currentBibleVerse?.Reference ?? "Daily Bible reading";
         CompactContent.Visibility = Visibility.Collapsed;
         ExpandedContent.Visibility = Visibility.Collapsed;
         AlertContent.Visibility = Visibility.Visible;
-        AnimateContentOpacity(AlertContent, 1, true);
+        AlertContent.Opacity = 1;
         IslandSurface.CornerRadius = new CornerRadius(0, 0, 24, 24);
         AnimateWindowBounds(AlertWidth, AlertHeight);
     }
@@ -905,7 +845,7 @@ public partial class MainWindow : Window
     {
         _alertActive = false;
         AlertContent.Visibility = Visibility.Collapsed;
-        AnimateContentOpacity(AlertContent, 0, true);
+        AlertContent.Opacity = 0;
         SetCompactState(false);
     }
 
@@ -1041,7 +981,6 @@ public partial class MainWindow : Window
         _focusTimer.Stop();
         _clockTimer.Stop();
         _mediaPlayer.Dispose();
-        _collapseTimer.Stop();
         _reminderScheduler.ReminderDue -= ReminderScheduler_ReminderDue;
         _reminderScheduler.Dispose();
         _reminderSettingsStore.Save(_reminderSettings);
