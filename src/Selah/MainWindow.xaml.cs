@@ -1086,9 +1086,12 @@ public partial class MainWindow : Window
             : $"{totalSeconds / 60}:{seconds:00}";
     }
 
-    private async void PlayerSeekBar_Seek(object sender, System.Windows.Input.MouseButtonEventArgs e)
+    private void PlayerSeekBar_Seek(object sender, System.Windows.Input.MouseButtonEventArgs e)
     {
-        await SeekToSelectedPositionAsync(PlayerSeekBar);
+        // Preview events run before Slider updates its Value. Defer until the
+        // current input event has completed so we seek to the clicked position.
+        Dispatcher.BeginInvoke(DispatcherPriority.Background, new Action(async () =>
+            await SeekToSelectedPositionAsync(PlayerSeekBar)));
     }
 
     private async void PlayerSeekBar_KeyUp(object sender, System.Windows.Input.KeyEventArgs e)
@@ -1096,9 +1099,10 @@ public partial class MainWindow : Window
         await SeekToSelectedPositionAsync(PlayerSeekBar);
     }
 
-    private async void DashboardSeekBar_Seek(object sender, System.Windows.Input.MouseButtonEventArgs e)
+    private void DashboardSeekBar_Seek(object sender, System.Windows.Input.MouseButtonEventArgs e)
     {
-        await SeekToSelectedPositionAsync(DashboardSeekBar);
+        Dispatcher.BeginInvoke(DispatcherPriority.Background, new Action(async () =>
+            await SeekToSelectedPositionAsync(DashboardSeekBar)));
     }
 
     private async Task SeekToSelectedPositionAsync(Slider seekBar)
@@ -1106,10 +1110,19 @@ public partial class MainWindow : Window
         if (!seekBar.IsEnabled)
             return;
 
-        await _mediaPlayer.SeekAsync(TimeSpan.FromSeconds(seekBar.Value));
-        _mediaPositionSeconds = seekBar.Value;
+        var requestedPosition = Math.Clamp(seekBar.Value, _mediaMinimumSeekSeconds, _mediaMaximumSeekSeconds);
+        var accepted = await _mediaPlayer.SeekAsync(TimeSpan.FromSeconds(requestedPosition));
+        if (!accepted)
+        {
+            PlayerStatusText.Text = "This media app rejected seeking";
+            return;
+        }
+
+        // Update optimistically. The next Windows timeline sample will reconcile
+        // the displayed position with the media provider's actual playback position.
+        _mediaPositionSeconds = requestedPosition;
         _mediaPositionUpdatedAt = DateTimeOffset.UtcNow;
-        await RefreshMediaAsync();
+        UpdateMediaProgress();
     }
 
     private async void PlayPause_Click(object sender, RoutedEventArgs e)
