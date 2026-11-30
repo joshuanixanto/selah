@@ -833,10 +833,13 @@ public partial class MainWindow : Window
                 : "Start audio on your PC";
 
             var artworkBytes = media?.ArtworkBytes;
-            if (artworkBytes is not null && (_lastArtworkBytes is null || !_lastArtworkBytes.AsSpan().SequenceEqual(artworkBytes)))
+            if (artworkBytes is not null &&
+                (_currentArtwork is null || _lastArtworkBytes is null || !_lastArtworkBytes.AsSpan().SequenceEqual(artworkBytes)))
             {
-                _currentArtwork = CreateArtwork(artworkBytes);
-                _lastArtworkBytes = artworkBytes.ToArray();
+                // Retry decoding on later refreshes if a provider returns an incomplete thumbnail stream.
+                var decodedArtwork = CreateArtwork(artworkBytes);
+                _currentArtwork = decodedArtwork;
+                _lastArtworkBytes = decodedArtwork is null ? null : artworkBytes.ToArray();
             }
             else if (artworkBytes is null)
             {
