@@ -751,8 +751,8 @@ public partial class MainWindow : Window
 
             PlayerTitleText.Text = hasSession ? media!.Title : "Nothing playing";
             PlayerArtistText.Text = hasSession
-                ? (string.IsNullOrWhiteSpace(media!.Artist) ? media!.AppName : media!.Artist + " · " + media!.AppName)
-                : "Open Spotify, browser, or another media app";
+                ? (string.IsNullOrWhiteSpace(media!.Artist) ? media!.AppName : media!.Artist)
+                : "Start music on your PC";
             PlayerStatusText.Text = hasSession ? media!.PlaybackStatus : "Waiting for a media session";
             DashboardNowPlayingTitle.Text = hasSession ? media!.Title : "Nothing playing";
             DashboardNowPlayingArtist.Text = hasSession
