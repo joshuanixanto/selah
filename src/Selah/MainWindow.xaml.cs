@@ -921,7 +921,7 @@ public partial class MainWindow : Window
     {
         if (_mediaDurationSeconds <= 0) return;
         var elapsed = _mediaIsPlaying ? (DateTime.UtcNow - _mediaPositionUpdatedAt).TotalSeconds : 0;
-        var upperBound = Math.Min(_mediaMaximumSeekSeconds, _mediaDurationSeconds);
+        var upperBound = Math.Max(_mediaMinimumSeekSeconds, Math.Min(_mediaMaximumSeekSeconds, _mediaDurationSeconds));
         var position = Math.Clamp(_mediaPositionSeconds + elapsed, _mediaMinimumSeekSeconds, upperBound);
 
         if (!PlayerSeekBar.IsMouseCaptureWithin) PlayerSeekBar.Value = position;
