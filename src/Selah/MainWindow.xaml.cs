@@ -2,6 +2,7 @@ using System.Collections.ObjectModel;
 using System.Collections.Specialized;
 using System.ComponentModel;
 using System.IO;
+using System.Text.Json;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
@@ -45,7 +46,10 @@ public partial class MainWindow : Window
     private readonly DispatcherTimer _focusTimer = new() { Interval = TimeSpan.FromSeconds(1) };
     private readonly DispatcherTimer _mediaRefreshTimer = new() { Interval = TimeSpan.FromSeconds(2) };
     private readonly MediaPlayerService _mediaPlayer = new();
-    private readonly ReminderSettings _reminderSettings = new();
+    private readonly ReminderSettingsStore _reminderSettingsStore = new();
+    private readonly ReminderSettings _reminderSettings;
+    private DateTime? _lastWeekStart;
+    private bool _equalizerIsAnimating;
     private readonly ReminderSchedulerService _reminderScheduler;
     private readonly DispatcherTimer _collapseTimer = new() { Interval = TimeSpan.FromMilliseconds(400) };
     private bool _mediaIsPlaying;
@@ -65,6 +69,9 @@ public partial class MainWindow : Window
 
     public MainWindow()
     {
+        _reminderSettings = _reminderSettingsStore.Load();
+        _bibleStreak = _reminderSettings.CurrentStreak;
+        _lastBibleReadDate = _reminderSettings.LastReadDate;
         InitializeComponent();
         _pages.Add(HomePage);
         _pages.Add(MusicPage);
@@ -140,7 +147,13 @@ public partial class MainWindow : Window
     private void CollapseTimer_Tick(object? sender, EventArgs e)
     {
         _collapseTimer.Stop();
-        if (_isPinned || Keyboard.FocusedElement is TextBoxBase || ThemePicker.IsDropDownOpen || SettingsTranslationCombo.IsDropDownOpen) return;
+        if (_isPinned) return;
+        if (Keyboard.FocusedElement is TextBoxBase || ThemePicker.IsDropDownOpen || SettingsTranslationCombo.IsDropDownOpen)
+        {
+            // Keep checking while a control owns focus; once it closes, collapse without requiring another mouse event.
+            _collapseTimer.Start();
+            return;
+        }
         _isExpanded = false;
         ExpandedContent.Visibility = Visibility.Collapsed;
         SetCompactState(false);
@@ -192,9 +205,13 @@ public partial class MainWindow : Window
         CompactClockText.Text = now.ToString("HH:mm");
         HomeDateText.Text = now.ToString("MMMM yyyy").ToUpperInvariant();
         var monday = now.Date.AddDays(-(((int)now.DayOfWeek + 6) % 7));
-        _weekDates.Clear();
-        for (var day = 0; day < 7; day++)
-            _weekDates.Add(monday.AddDays(day));
+        if (_lastWeekStart != monday)
+        {
+            _lastWeekStart = monday;
+            _weekDates.Clear();
+            for (var day = 0; day < 7; day++)
+                _weekDates.Add(monday.AddDays(day));
+        }
     }
 
     /// <summary>
@@ -719,9 +736,14 @@ public partial class MainWindow : Window
     private void BibleMarkRead_Click(object sender, RoutedEventArgs e)
     {
         var today = DateOnly.FromDateTime(DateTime.Today);
-        if (_lastBibleReadDate == today) return;
-        _bibleStreak = _lastBibleReadDate == today.AddDays(-1) ? _bibleStreak + 1 : 1;
+        if (_reminderSettings.LastReadDate == today) return;
+        _bibleStreak = _reminderSettings.LastReadDate == today.AddDays(-1)
+            ? _reminderSettings.CurrentStreak + 1
+            : 1;
         _lastBibleReadDate = today;
+        _reminderSettings.LastReadDate = today;
+        _reminderSettings.CurrentStreak = _bibleStreak;
+        _reminderSettingsStore.Save(_reminderSettings);
         BibleStreakText.Text = $"{_bibleStreak}-day streak";
     }
 
@@ -745,6 +767,7 @@ public partial class MainWindow : Window
         {
             var media = await _mediaPlayer.GetCurrentMediaAsync();
             var hasSession = media is not null;
+            var wasPlaying = _mediaIsPlaying;
             _mediaIsPlaying = media?.IsPlaying == true;
 
             PlayerTitleText.Text = hasSession ? media!.Title : "Nothing playing";
@@ -813,6 +836,7 @@ public partial class MainWindow : Window
                 PlayerDurationText.Text = "0:00";
             }
             UpdateCompactLiveContent();
+            if (wasPlaying != _mediaIsPlaying) UpdateEqualizerAnimation();
         }
         catch (Exception ex)
         {
@@ -823,21 +847,9 @@ public partial class MainWindow : Window
     private void UpdateCompactLiveContent()
     {
         if (!IsLoaded || _isExpanded || _alertActive) return;
-        CompactStatusText.Text = _focusRunning ? FocusTimeText.Text : "28°";
+        CompactStatusText.Text = _focusRunning ? FocusTimeText.Text : (_mediaIsPlaying ? "LIVE" : "—");
         CompactTrackTitle.Text = string.IsNullOrWhiteSpace(PlayerTitleText.Text) ? "Selah" : PlayerTitleText.Text;
-        if (_mediaIsPlaying)
-        {
-            EqBar1.BeginAnimation(FrameworkElement.HeightProperty, new DoubleAnimation(4, 10, TimeSpan.FromMilliseconds(320)) { AutoReverse = true, RepeatBehavior = RepeatBehavior.Forever });
-            EqBar2.BeginAnimation(FrameworkElement.HeightProperty, new DoubleAnimation(7, 13, TimeSpan.FromMilliseconds(410)) { AutoReverse = true, RepeatBehavior = RepeatBehavior.Forever });
-            EqBar3.BeginAnimation(FrameworkElement.HeightProperty, new DoubleAnimation(5, 11, TimeSpan.FromMilliseconds(360)) { AutoReverse = true, RepeatBehavior = RepeatBehavior.Forever });
-        }
-        else
-        {
-            EqBar1.BeginAnimation(FrameworkElement.HeightProperty, null);
-            EqBar2.BeginAnimation(FrameworkElement.HeightProperty, null);
-            EqBar3.BeginAnimation(FrameworkElement.HeightProperty, null);
-            EqBar1.Height = 6; EqBar2.Height = 11; EqBar3.Height = 8;
-        }
+        UpdateEqualizerAnimation();
         if ((_mediaIsPlaying || _focusRunning) && CompactPillToggle.IsChecked.GetValueOrDefault(true))
         {
             CompactContent.Visibility = Visibility.Visible;
@@ -850,7 +862,30 @@ public partial class MainWindow : Window
         else if (!_isHovered) SetCompactState(false);
     }
 
-    private void ReminderScheduler_ReminderDue(object? sender, EventArgs e) => ShowReminderAlert();
+    private void UpdateEqualizerAnimation()
+    {
+        if (_mediaIsPlaying)
+        {
+            if (_equalizerIsAnimating) return;
+            _equalizerIsAnimating = true;
+            EqBar1.BeginAnimation(FrameworkElement.HeightProperty, new DoubleAnimation(4, 10, TimeSpan.FromMilliseconds(320)) { AutoReverse = true, RepeatBehavior = RepeatBehavior.Forever });
+            EqBar2.BeginAnimation(FrameworkElement.HeightProperty, new DoubleAnimation(7, 13, TimeSpan.FromMilliseconds(410)) { AutoReverse = true, RepeatBehavior = RepeatBehavior.Forever });
+            EqBar3.BeginAnimation(FrameworkElement.HeightProperty, new DoubleAnimation(5, 11, TimeSpan.FromMilliseconds(360)) { AutoReverse = true, RepeatBehavior = RepeatBehavior.Forever });
+            return;
+        }
+
+        _equalizerIsAnimating = false;
+        EqBar1.BeginAnimation(FrameworkElement.HeightProperty, null);
+        EqBar2.BeginAnimation(FrameworkElement.HeightProperty, null);
+        EqBar3.BeginAnimation(FrameworkElement.HeightProperty, null);
+        EqBar1.Height = 6; EqBar2.Height = 11; EqBar3.Height = 8;
+    }
+
+    private void ReminderScheduler_ReminderDue(object? sender, EventArgs e)
+    {
+        _reminderSettingsStore.Save(_reminderSettings);
+        ShowReminderAlert();
+    }
 
     private void ShowReminderAlert()
     {
@@ -879,28 +914,28 @@ public partial class MainWindow : Window
     private void ReminderReadNow_Click(object sender, RoutedEventArgs e)
     {
         _alertActive = false;
-        _reminderSettings.LastReadDate = DateOnly.FromDateTime(DateTime.Today);
         BibleMarkRead_Click(sender, e);
         foreach (var page in _pages) page.Visibility = page == BiblePage ? Visibility.Visible : Visibility.Collapsed;
         SetActiveNavigation("Bible");
         SetExpanded(true);
     }
 
-    private void ContextPin_Click(object sender, RoutedEventArgs e) => _isPinned = !_isPinned;
+    private void ContextPin_Click(object sender, RoutedEventArgs e) => SetPinned(!_isPinned);
 
-    private void PinToggle_Click(object sender, RoutedEventArgs e)
+    private void PinToggle_Click(object sender, RoutedEventArgs e) => SetPinned(!_isPinned);
+
+    private void SetPinned(bool pinned)
     {
-        _isPinned = !_isPinned;
-        if (sender is Button button)
-        {
-            button.Foreground = _isPinned ? Brushes.White : Brushes.Gray;
-            button.ToolTip = _isPinned ? "Island pinned" : "Pin / unpin island";
-        }
+        _isPinned = pinned;
+        PinButton.Foreground = (Brush)(TryFindResource(pinned ? "PrimaryTextBrush" : "MutedTextBrush") ?? Brushes.Gray);
+        PinButton.ToolTip = pinned ? "Island pinned" : "Pin / unpin island";
+        PinButton.Content = pinned ? "◆" : "⌖";
     }
 
     private void ReminderToggle_Changed(object sender, RoutedEventArgs e)
     {
         _reminderSettings.IsEnabled = BibleReminderToggle.IsChecked == true;
+        _reminderSettingsStore.Save(_reminderSettings);
         _reminderScheduler.CheckNow();
     }
 
@@ -908,6 +943,7 @@ public partial class MainWindow : Window
     {
         if (sender is not TextBox input || !TimeOnly.TryParse(input.Text, out var time)) return;
         _reminderSettings.ReminderTime = time;
+        _reminderSettingsStore.Save(_reminderSettings);
         if (BibleReminderTimeInput.Text != time.ToString("HH:mm")) BibleReminderTimeInput.Text = time.ToString("HH:mm");
         if (SettingsReminderTimeInput.Text != time.ToString("HH:mm")) SettingsReminderTimeInput.Text = time.ToString("HH:mm");
         _reminderScheduler.CheckNow();
@@ -1008,6 +1044,7 @@ public partial class MainWindow : Window
         _collapseTimer.Stop();
         _reminderScheduler.ReminderDue -= ReminderScheduler_ReminderDue;
         _reminderScheduler.Dispose();
+        _reminderSettingsStore.Save(_reminderSettings);
         base.OnClosed(e);
     }
 
