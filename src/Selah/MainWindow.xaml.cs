@@ -43,7 +43,7 @@ public partial class MainWindow : Window
     private int _bibleStreak;
     private readonly DispatcherTimer _clockTimer = new() { Interval = TimeSpan.FromSeconds(1) };
     private readonly DispatcherTimer _focusTimer = new() { Interval = TimeSpan.FromSeconds(1) };
-    private readonly DispatcherTimer _mediaRefreshTimer = new() { Interval = TimeSpan.FromSeconds(2) };
+    private readonly DispatcherTimer _mediaRefreshTimer = new() { Interval = TimeSpan.FromSeconds(1) };
     private readonly MediaPlayerService _mediaPlayer = new();
     private readonly ReminderSettingsStore _reminderSettingsStore = new();
     private readonly ReminderSettings _reminderSettings;
@@ -51,6 +51,10 @@ public partial class MainWindow : Window
     private bool _equalizerIsAnimating;
     private readonly ReminderSchedulerService _reminderScheduler;
     private bool _mediaIsPlaying;
+    private bool _isRefreshingMedia;
+    private byte[]? _lastArtworkBytes;
+    private BitmapImage? _currentArtwork;
+    private int _focusSessionDurationSeconds = 25 * 60;
     private bool _isPinned;
     private bool _alertActive;
     private string _previousPageName = "Home";
@@ -88,7 +92,9 @@ public partial class MainWindow : Window
         _pages.Add(SettingsPage);
         TaskList.ItemsSource = _tasks;
         DashboardTaskList.ItemsSource = _tasks;
+        CalendarTaskList.ItemsSource = _tasks;
         HomeWeekStrip.ItemsSource = _weekDates;
+        CalendarWeekStrip.ItemsSource = _weekDates;
         _tasks.CollectionChanged += Tasks_CollectionChanged;
         BibleReminderToggle.Checked += ReminderToggle_Changed;
         BibleReminderToggle.Unchecked += ReminderToggle_Changed;
@@ -183,6 +189,7 @@ public partial class MainWindow : Window
         var now = DateTime.Now;
         CompactClockText.Text = now.ToString("HH:mm");
         HomeDateText.Text = now.ToString("MMMM yyyy").ToUpperInvariant();
+        CalendarDateText.Text = now.ToString("MMMM yyyy").ToUpperInvariant();
         var monday = now.Date.AddDays(-(((int)now.DayOfWeek + 6) % 7));
         if (_lastWeekStart != monday)
         {
@@ -390,12 +397,20 @@ public partial class MainWindow : Window
         };
 
         _selectedTaskDueAt = due;
-        TaskInput.ToolTip = $"Next task due: {due:ddd, HH:mm}";
+        TaskDueText.Text = $"Due {due:ddd, dd MMM · HH:mm}";
+        TaskInput.ToolTip = $"Task due {due:ddd, HH:mm}";
     }
 
     private void AddTask_Click(object sender, RoutedEventArgs e)
     {
         AddTask(TaskInput);
+    }
+
+    private void TaskInput_KeyDown(object sender, KeyEventArgs e)
+    {
+        if (e.Key != Key.Enter) return;
+        AddTask(TaskInput);
+        e.Handled = true;
     }
 
     private void DashboardAddTask_Click(object sender, RoutedEventArgs e)
@@ -415,7 +430,8 @@ public partial class MainWindow : Window
 
         var task = new TaskItem(parsed.Title, parsed.DueAt ?? _selectedTaskDueAt);
         _selectedTaskDueAt = null;
-        TaskInput.ToolTip = "What needs to get done?";
+        TaskDueText.Text = "No due time selected";
+        TaskInput.ToolTip = "Add a task…";
         task.PropertyChanged += Task_PropertyChanged;
         _tasks.Add(task);
         input.Clear();
@@ -498,16 +514,31 @@ public partial class MainWindow : Window
         HomeTaskCountText.Text = $"{pending} pending";
         DashboardTaskSummaryText.Text = $"{pending} open · {completed} done";
         TaskEmptyText.Visibility = _tasks.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
+        CalendarEmptyText.Visibility = _tasks.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
     }
 
     private void FocusStart_Click(object sender, RoutedEventArgs e)
     {
-        if (_focusRemainingSeconds <= 0) _focusRemainingSeconds = 25 * 60;
+        if (_focusRemainingSeconds <= 0) _focusRemainingSeconds = _focusSessionDurationSeconds;
         _focusRunning = true;
         _focusTimer.Start();
         FocusStatusText.Text = "Focus session in progress.";
         DashboardFocusTimeText.ToolTip = "Focus session running";
         UpdateCompactLiveContent();
+    }
+
+    private void FocusDuration_Click(object sender, RoutedEventArgs e)
+    {
+        if (sender is not Button { Tag: string minutesText } || !int.TryParse(minutesText, out var minutes) || minutes <= 0)
+            return;
+
+        _focusRunning = false;
+        _focusTimer.Stop();
+        _focusSessionDurationSeconds = minutes * 60;
+        _focusRemainingSeconds = _focusSessionDurationSeconds;
+        FocusStatusText.Text = $"{minutes}-minute session selected.";
+        DashboardFocusTimeText.ToolTip = "Focus session ready";
+        UpdateFocusDisplay();
     }
 
     private void FocusPause_Click(object sender, RoutedEventArgs e)
@@ -523,7 +554,7 @@ public partial class MainWindow : Window
     {
         _focusRunning = false;
         _focusTimer.Stop();
-        _focusRemainingSeconds = 25 * 60;
+        _focusRemainingSeconds = _focusSessionDurationSeconds;
         FocusStatusText.Text = "Ready when you are.";
         DashboardFocusTimeText.ToolTip = "Focus session ready";
         UpdateFocusDisplay();
@@ -705,6 +736,8 @@ public partial class MainWindow : Window
 
     private async Task RefreshMediaAsync()
     {
+        if (_isRefreshingMedia) return;
+        _isRefreshingMedia = true;
         try
         {
             var media = await _mediaPlayer.GetCurrentMediaAsync();
@@ -723,21 +756,34 @@ public partial class MainWindow : Window
                 : "Start audio on your PC";
             DashboardPlayerStatusText.Text = hasSession ? media!.PlaybackStatus : "Idle";
 
-            var artwork = CreateArtwork(media?.ArtworkBytes);
+            var artworkBytes = media?.ArtworkBytes;
+            if (artworkBytes is not null && (_lastArtworkBytes is null || !_lastArtworkBytes.AsSpan().SequenceEqual(artworkBytes)))
+            {
+                _currentArtwork = CreateArtwork(artworkBytes);
+                _lastArtworkBytes = artworkBytes.ToArray();
+            }
+            else if (artworkBytes is null)
+            {
+                _currentArtwork = null;
+                _lastArtworkBytes = null;
+            }
+
+            var artwork = _currentArtwork;
             MediaArtworkImage.Source = artwork;
             DashboardArtworkImage.Source = artwork;
             CompactArtworkImage.Source = artwork;
             CompactTrackTitle.Text = hasSession ? media!.Title : "Selah";
             DashboardArtworkImage.Visibility = artwork is null ? Visibility.Collapsed : Visibility.Visible;
             MediaArtworkImage.Visibility = artwork is null ? Visibility.Collapsed : Visibility.Visible;
+            MediaArtworkPlaceholder.Visibility = artwork is null ? Visibility.Visible : Visibility.Collapsed;
+            DashboardArtworkPlaceholder.Visibility = artwork is null ? Visibility.Visible : Visibility.Collapsed;
 
-            PreviousTrackButton.IsEnabled = hasSession;
-            NextTrackButton.IsEnabled = hasSession;
-            DashboardPreviousTrackButton.IsEnabled = hasSession;
-            DashboardNextTrackButton.IsEnabled = hasSession;
-            DashboardPlayPauseButton.IsEnabled = hasSession;
-            PlayPauseButton.IsEnabled = hasSession;
-            NextTrackButton.IsEnabled = hasSession;
+            PreviousTrackButton.IsEnabled = hasSession && media!.CanSkipPrevious;
+            NextTrackButton.IsEnabled = hasSession && media!.CanSkipNext;
+            DashboardPreviousTrackButton.IsEnabled = hasSession && media!.CanSkipPrevious;
+            DashboardNextTrackButton.IsEnabled = hasSession && media!.CanSkipNext;
+            DashboardPlayPauseButton.IsEnabled = hasSession && media!.CanPlayPause;
+            PlayPauseButton.IsEnabled = hasSession && media!.CanPlayPause;
             PlayPauseButton.Content = hasSession && media!.IsPlaying
                 ? ((char)0xE769).ToString()
                 : ((char)0xE768).ToString();
@@ -752,10 +798,10 @@ public partial class MainWindow : Window
 
                 PlayerSeekBar.Minimum = minimum;
                 PlayerSeekBar.Maximum = Math.Max(minimum + 0.1, maximum);
-                PlayerSeekBar.IsEnabled = maximum > minimum;
+                PlayerSeekBar.IsEnabled = media!.CanSeek && maximum > minimum;
                 DashboardSeekBar.Minimum = minimum;
                 DashboardSeekBar.Maximum = Math.Max(minimum + 0.1, maximum);
-                DashboardSeekBar.IsEnabled = maximum > minimum;
+                DashboardSeekBar.IsEnabled = media!.CanSeek && maximum > minimum;
                 if (!PlayerSeekBar.IsMouseCaptureWithin)
                     PlayerSeekBar.Value = Math.Clamp(media.Position.TotalSeconds, minimum, maximum);
                 if (!DashboardSeekBar.IsMouseCaptureWithin)
@@ -783,6 +829,10 @@ public partial class MainWindow : Window
         catch (Exception ex)
         {
             PlayerStatusText.Text = "Could not read media session: " + ex.Message;
+        }
+        finally
+        {
+            _isRefreshingMedia = false;
         }
     }
 
@@ -911,6 +961,8 @@ public partial class MainWindow : Window
             var image = new BitmapImage();
             image.BeginInit();
             image.CacheOption = BitmapCacheOption.OnLoad;
+            image.CreateOptions = BitmapCreateOptions.IgnoreImageCache;
+            image.DecodePixelWidth = 512;
             image.StreamSource = stream;
             image.EndInit();
             image.Freeze();
