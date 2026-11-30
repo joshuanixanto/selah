@@ -151,11 +151,11 @@ public sealed class MediaPlayerService : IDisposable
             await session.TrySkipNextAsync();
     }
 
-    public async Task SeekAsync(TimeSpan offsetFromStart)
+    public async Task<bool> SeekAsync(TimeSpan offsetFromStart)
     {
         var session = _activeSession ?? _manager?.GetCurrentSession();
         if (session is null)
-            return;
+            return false;
 
         var timeline = session.GetTimelineProperties();
         var target = timeline.StartTime + offsetFromStart;
@@ -164,7 +164,7 @@ public sealed class MediaPlayerService : IDisposable
         if (target > timeline.MaxSeekTime)
             target = timeline.MaxSeekTime;
 
-        await session.TryChangePlaybackPositionAsync(target.Ticks);
+        return await session.TryChangePlaybackPositionAsync(target.Ticks);
     }
 
     public void Dispose()
