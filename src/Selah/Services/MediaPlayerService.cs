@@ -23,6 +23,7 @@ public sealed record MediaSessionSnapshot(
 public sealed class MediaPlayerService : IDisposable
 {
     private GlobalSystemMediaTransportControlsSessionManager? _manager;
+    private GlobalSystemMediaTransportControlsSession? _activeSession;
     private bool _disposed;
 
     public async Task InitializeAsync()
@@ -47,6 +48,7 @@ public sealed class MediaPlayerService : IDisposable
         if (session is null)
             return null;
 
+        _activeSession = session;
         var properties = await session.TryGetMediaPropertiesAsync();
         var playback = session.GetPlaybackInfo();
         var controls = playback?.Controls;
@@ -109,28 +111,28 @@ public sealed class MediaPlayerService : IDisposable
 
     public async Task TogglePlayPauseAsync()
     {
-        var session = _manager?.GetCurrentSession();
+        var session = _activeSession ?? _manager?.GetCurrentSession();
         if (session is not null)
             await session.TryTogglePlayPauseAsync();
     }
 
     public async Task SkipPreviousAsync()
     {
-        var session = _manager?.GetCurrentSession();
+        var session = _activeSession ?? _manager?.GetCurrentSession();
         if (session is not null)
             await session.TrySkipPreviousAsync();
     }
 
     public async Task SkipNextAsync()
     {
-        var session = _manager?.GetCurrentSession();
+        var session = _activeSession ?? _manager?.GetCurrentSession();
         if (session is not null)
             await session.TrySkipNextAsync();
     }
 
     public async Task SeekAsync(TimeSpan offsetFromStart)
     {
-        var session = _manager?.GetCurrentSession();
+        var session = _activeSession ?? _manager?.GetCurrentSession();
         if (session is null)
             return;
 
