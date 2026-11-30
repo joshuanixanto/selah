@@ -59,7 +59,6 @@ public partial class MainWindow : Window
     private readonly ObservableCollection<DateTime> _weekDates = [];
     private bool _isExpanded;
     private bool _isHovered;
-    private bool _isTransitioning;
     private bool _focusRunning;
     private int _focusRemainingSeconds = 25 * 60;
     private DateTime? _selectedTaskDueAt;
@@ -248,11 +247,11 @@ public partial class MainWindow : Window
         Width = targetWidth;
         Left = GetCenteredLeft(targetWidth);
         BeginAnimation(HeightProperty, null);
-        if (!animate) { Height = targetHeight; _isTransitioning = false; return; }
+        if (!animate) { Height = targetHeight;  return; }
         var currentHeight = Math.Max(ActualHeight, Height);
         Height = currentHeight;
-        if (Math.Abs(currentHeight - targetHeight) < 0.5) { Height = targetHeight; _isTransitioning = false; return; }
-        _isTransitioning = true;
+        if (Math.Abs(currentHeight - targetHeight) < 0.5) { Height = targetHeight;  return; }
+        
         var animation = new DoubleAnimation(currentHeight, targetHeight, new Duration(TransitionDuration))
         {
             EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut },
@@ -262,7 +261,7 @@ public partial class MainWindow : Window
         {
             Height = targetHeight;
             BeginAnimation(HeightProperty, null);
-            _isTransitioning = false;
+            
         };
         BeginAnimation(HeightProperty, animation);
     }
