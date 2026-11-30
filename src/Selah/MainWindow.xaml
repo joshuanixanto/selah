@@ -306,26 +306,26 @@
         <!-- Compact media area: artwork, metadata and transport controls only. -->
         <Grid Grid.Column="0" Margin="2,0,18,0">
             <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="54"/>
+                <ColumnDefinition Width="62"/>
                 <ColumnDefinition Width="*"/>
             </Grid.ColumnDefinitions>
-            <Border Width="48" Height="48" CornerRadius="11" Background="{DynamicResource CardBackgroundBrush}" ClipToBounds="True" VerticalAlignment="Top">
+            <Border Width="56" Height="56" CornerRadius="12" Background="{DynamicResource CardBackgroundBrush}" ClipToBounds="True" VerticalAlignment="Top">
                 <Grid>
                     <TextBlock x:Name="DashboardArtworkPlaceholder" Text="♫" Foreground="{DynamicResource MutedTextBrush}" FontSize="20" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                     <Image x:Name="DashboardArtworkImage" Stretch="UniformToFill" Visibility="Collapsed"/>
                 </Grid>
             </Border>
-            <StackPanel Grid.Column="1" Margin="9,1,0,0" VerticalAlignment="Center">
+            <StackPanel Grid.Column="1" Margin="10,0,0,0" VerticalAlignment="Center">
                 <TextBlock Text="LISTENING" Foreground="{DynamicResource MutedTextBrush}" FontSize="7" FontWeight="SemiBold"/>
                 <TextBlock x:Name="DashboardNowPlayingTitle" Text="Nothing playing" Foreground="{DynamicResource PrimaryTextBrush}" FontSize="10" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" Margin="0,3,0,0"/>
                 <TextBlock x:Name="DashboardNowPlayingArtist" Text="Play something on your PC" Foreground="{DynamicResource MutedTextBrush}" FontSize="8" TextTrimming="CharacterEllipsis" Margin="0,1,0,0"/>
-                <StackPanel Orientation="Horizontal" Margin="-5,5,0,0">
+                <StackPanel Orientation="Horizontal" Margin="-5,3,0,0">
                     <Button x:Name="DashboardPreviousTrackButton" Style="{StaticResource TopNavButton}" Content="&#xE892;" FontFamily="Segoe MDL2 Assets" IsEnabled="False" Click="PreviousTrack_Click" ToolTip="Previous"/>
                     <Button x:Name="DashboardPlayPauseButton" Style="{StaticResource TopNavButton}" Content="&#xE768;" FontFamily="Segoe MDL2 Assets" IsEnabled="False" Click="PlayPause_Click" ToolTip="Play or pause"/>
                     <Button x:Name="DashboardNextTrackButton" Style="{StaticResource TopNavButton}" Content="&#xE893;" FontFamily="Segoe MDL2 Assets" IsEnabled="False" Click="NextTrack_Click" ToolTip="Next"/>
                 </StackPanel>
             </StackPanel>
-            <Slider Style="{StaticResource NusaSliderStyle}" x:Name="DashboardSeekBar" Grid.ColumnSpan="2" Minimum="0" Maximum="100" Value="0" IsEnabled="False" Height="10" VerticalAlignment="Bottom" Margin="0,0,0,1" PreviewMouseLeftButtonUp="DashboardSeekBar_Seek"/>
+            <Slider Style="{StaticResource NusaSliderStyle}" x:Name="DashboardSeekBar" Grid.ColumnSpan="2" Minimum="0" Maximum="100" Value="0" IsEnabled="False" Height="8" VerticalAlignment="Bottom" Margin="0,5,0,0" PreviewMouseLeftButtonUp="DashboardSeekBar_Seek" ToolTip="Playback position"/>
         </Grid>
 
         <Border Grid.Column="1" Width="1" HorizontalAlignment="Left" Background="{DynamicResource IslandBorderBrush}" Margin="0,3,0,3"/>
@@ -356,29 +356,38 @@
 <Grid.ColumnDefinitions><ColumnDefinition Width="126"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
 <Border Width="112" Height="112" CornerRadius="16" Background="{DynamicResource CardBackgroundBrush}" ClipToBounds="True" VerticalAlignment="Center"><Grid><TextBlock x:Name="MediaArtworkPlaceholder" Text="♫" Foreground="{DynamicResource MutedTextBrush}" FontSize="34" HorizontalAlignment="Center" VerticalAlignment="Center"/><Image x:Name="MediaArtworkImage" Stretch="UniformToFill" Visibility="Collapsed"/></Grid></Border>
 <Grid Grid.Column="1" Margin="14,0,0,0" VerticalAlignment="Center">
-<Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+<Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
 <TextBlock x:Name="PlayerStatusText" Text="WAITING FOR MEDIA" Foreground="{DynamicResource AccentBrush}" FontSize="8" FontWeight="SemiBold"/>
 <TextBlock x:Name="PlayerTitleText" Grid.Row="1" Text="Nothing playing" Foreground="{DynamicResource PrimaryTextBrush}" FontSize="13" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" MaxHeight="34" TextWrapping="Wrap" Margin="0,4,0,0"/>
 <TextBlock x:Name="PlayerArtistText" Grid.Row="2" Text="Start music on your PC" Foreground="{DynamicResource MutedTextBrush}" FontSize="9" TextTrimming="CharacterEllipsis" Margin="0,2,0,0"/>
-<StackPanel Grid.Row="3" Orientation="Horizontal" HorizontalAlignment="Left" Margin="0,7,0,1">
+<StackPanel Grid.Row="3" Orientation="Horizontal" HorizontalAlignment="Left" Margin="0,5,0,1">
 <Button x:Name="PreviousTrackButton" Style="{StaticResource TopNavButton}" Content="&#xE892;" FontFamily="Segoe MDL2 Assets" FontSize="15" IsEnabled="False" Click="PreviousTrack_Click"/>
 <Button x:Name="PlayPauseButton" Style="{StaticResource TopNavButton}" Content="&#xE768;" FontFamily="Segoe MDL2 Assets" FontSize="18" IsEnabled="False" Click="PlayPause_Click" Margin="10,0"/>
 <Button x:Name="NextTrackButton" Style="{StaticResource TopNavButton}" Content="&#xE893;" FontFamily="Segoe MDL2 Assets" FontSize="15" IsEnabled="False" Click="NextTrack_Click"/>
 </StackPanel>
-<Slider Grid.Row="4" Style="{StaticResource NusaSliderStyle}" x:Name="PlayerSeekBar" Minimum="0" Maximum="100" Value="0" IsEnabled="False" Height="12" PreviewMouseLeftButtonUp="PlayerSeekBar_Seek" KeyUp="PlayerSeekBar_KeyUp"/>
-<DockPanel Grid.Row="5"><TextBlock x:Name="PlayerPositionText" Text="0:00" Foreground="{DynamicResource MutedTextBrush}" FontSize="8" DockPanel.Dock="Left"/><TextBlock x:Name="PlayerDurationText" Text="0:00" Foreground="{DynamicResource MutedTextBrush}" FontSize="8" DockPanel.Dock="Right"/></DockPanel>
+<Grid Grid.Row="4" Margin="0,5,0,0"><Grid.ColumnDefinitions><ColumnDefinition Width="190"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+<StackPanel Grid.Column="0">
+<Slider Style="{StaticResource NusaSliderStyle}" x:Name="PlayerSeekBar" Minimum="0" Maximum="100" Value="0" IsEnabled="False" Height="12" PreviewMouseLeftButtonUp="PlayerSeekBar_Seek" KeyUp="PlayerSeekBar_KeyUp"/>
+<DockPanel><TextBlock x:Name="PlayerPositionText" Text="0:00" Foreground="{DynamicResource MutedTextBrush}" FontSize="8" DockPanel.Dock="Left"/><TextBlock x:Name="PlayerDurationText" Text="0:00" Foreground="{DynamicResource MutedTextBrush}" FontSize="8" DockPanel.Dock="Right"/></DockPanel>
+</StackPanel>
+<TextBlock Grid.Column="1" Text="LYRICS" Foreground="{DynamicResource MutedTextBrush}" FontSize="8" VerticalAlignment="Center" HorizontalAlignment="Center" ToolTip="Lyrics integration is not connected yet"/>
+</Grid>
 </Grid></Grid>
-
 <Grid x:Name="TasksPage" Visibility="Collapsed" Margin="4,2">
 <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
 <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="38"/></Grid.ColumnDefinitions>
-<TextBox x:Name="TaskInput" Style="{StaticResource PillTextBoxStyle}" Tag="＋" ToolTip="Add a task…" Height="34" FontSize="10" VerticalContentAlignment="Center" KeyDown="TaskInput_KeyDown"/>
+<TextBox x:Name="TaskInput" Tag="＋" ToolTip="Add a task…" Height="34" FontSize="10" VerticalContentAlignment="Center" KeyDown="TaskInput_KeyDown"/>
 <Button Grid.Column="1" Style="{StaticResource ActionButton}" Content="＋" FontSize="15" Padding="8,3" Click="AddTask_Click" ToolTip="Add task" Margin="7,0,0,0"/>
 </Grid>
 <StackPanel Grid.Row="1" Margin="0,8,0,0">
 <TextBlock Text="DUE" Foreground="{DynamicResource MutedTextBrush}" FontSize="8" FontWeight="SemiBold" Margin="2,0,0,5"/>
 <WrapPanel><Button Style="{StaticResource TopNavButton}" Content="30 min" Tag="30" Click="TaskSchedule_Click"/><Button Style="{StaticResource TopNavButton}" Content="1 hour" Tag="60" Click="TaskSchedule_Click"/><Button Style="{StaticResource TopNavButton}" Content="Tonight" Tag="Tonight" Click="TaskSchedule_Click"/><Button Style="{StaticResource TopNavButton}" Content="Tomorrow" Tag="Tomorrow" Click="TaskSchedule_Click"/></WrapPanel>
-<TextBlock x:Name="TaskDueText" Text="No due time selected" Foreground="{DynamicResource AccentBrush}" FontSize="8" Margin="2,2,0,0"/>
+<TextBlock x:Name="TaskDueText" Text="No due time selected" Foreground="{DynamicResource AccentBrush}" FontSize="8" Margin="2,2,0,4"/>
+<Grid Margin="2,2,0,0"><Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="82"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+<DatePicker x:Name="TaskDueDatePicker" Height="26" SelectedDateFormat="Short" ToolTip="Choose exact due date"/>
+<TextBox x:Name="TaskDueTimeInput" Grid.Column="1" Text="09:00" Height="26" Margin="5,0,0,0" ToolTip="Time (HH:mm)"/>
+<Button Grid.Column="2" Style="{StaticResource SecondaryButton}" Content="Set" Click="TaskSetSpecificDue_Click" Padding="8,3" Margin="5,0,0,0"/>
+</Grid>
 </StackPanel>
 <Grid Grid.Row="2" Margin="0,10,0,7"><Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
 <StackPanel><TextBlock Text="TASKS" Foreground="{DynamicResource MutedTextBrush}" FontSize="8" FontWeight="SemiBold"/><TextBlock x:Name="TaskSummaryText" Text="0 open · 0 done" Foreground="{DynamicResource PrimaryTextBrush}" FontSize="10" Margin="0,3,0,0"/></StackPanel>
@@ -391,15 +400,14 @@
 </Grid>
 
 <Grid x:Name="FocusPage" Visibility="Collapsed" Margin="4,2">
-<Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
-<Border Background="{DynamicResource CardBackgroundBrush}" CornerRadius="16" Padding="18,14"><StackPanel HorizontalAlignment="Center">
-<Border Width="32" Height="32" CornerRadius="10" Background="{DynamicResource IslandBorderBrush}"><TextBlock Text="◷" Foreground="{DynamicResource AccentBrush}" FontSize="20" HorizontalAlignment="Center" VerticalAlignment="Center"/></Border>
-<TextBlock x:Name="FocusTimeText" Text="25:00" Foreground="{DynamicResource PrimaryTextBrush}" FontSize="32" FontWeight="Light" HorizontalAlignment="Center" Margin="0,8,0,2"/>
-<TextBlock x:Name="FocusStatusText" Text="Ready to focus" Style="{StaticResource Muted}" HorizontalAlignment="Center" FontSize="9"/>
-<StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,10,0,0"><Button Style="{StaticResource ActionButton}" Content="Start" Click="FocusStart_Click"/><Button Style="{StaticResource SecondaryButton}" Content="Pause" Click="FocusPause_Click"/><Button Style="{StaticResource SecondaryButton}" Content="Reset" Click="FocusReset_Click"/></StackPanel>
-</StackPanel></Border>
-<TextBlock Grid.Row="1" Text="SESSION LENGTH" Foreground="{DynamicResource MutedTextBrush}" FontSize="8" FontWeight="SemiBold" Margin="2,10,0,5"/>
-<WrapPanel Grid.Row="2"><Button Style="{StaticResource TopNavButton}" Content="15 min" Tag="15" Click="FocusDuration_Click"/><Button Style="{StaticResource TopNavButton}" Content="25 min" Tag="25" Click="FocusDuration_Click"/><Button Style="{StaticResource TopNavButton}" Content="45 min" Tag="45" Click="FocusDuration_Click"/></WrapPanel>
+<Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+<Border Background="{DynamicResource CardBackgroundBrush}" CornerRadius="12" Padding="10,8">
+<Grid><Grid.ColumnDefinitions><ColumnDefinition Width="30"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+<Border Width="26" Height="26" CornerRadius="8" Background="{DynamicResource IslandBorderBrush}" VerticalAlignment="Center"><TextBlock Text="◷" Foreground="{DynamicResource AccentBrush}" FontSize="16" HorizontalAlignment="Center" VerticalAlignment="Center"/></Border>
+<StackPanel Grid.Column="1" Margin="9,0,0,0" VerticalAlignment="Center"><TextBlock x:Name="FocusTimeText" Text="25:00" Foreground="{DynamicResource PrimaryTextBrush}" FontSize="25" FontWeight="Light"/><TextBlock x:Name="FocusStatusText" Text="Ready to focus" Style="{StaticResource Muted}" FontSize="8"/></StackPanel>
+<StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center"><Button Style="{StaticResource ActionButton}" Content="Start" Click="FocusStart_Click" Padding="8,4"/><Button Style="{StaticResource SecondaryButton}" Content="Pause" Click="FocusPause_Click" Padding="8,4"/><Button Style="{StaticResource SecondaryButton}" Content="Reset" Click="FocusReset_Click" Padding="8,4"/></StackPanel>
+</Grid></Border>
+<WrapPanel Grid.Row="1" Margin="0,5,0,0" VerticalAlignment="Center"><TextBlock Text="SESSION" Foreground="{DynamicResource MutedTextBrush}" FontSize="8" VerticalAlignment="Center" Margin="2,0,8,0"/><Button Style="{StaticResource TopNavButton}" Content="15 min" Tag="15" Click="FocusDuration_Click"/><Button Style="{StaticResource TopNavButton}" Content="25 min" Tag="25" Click="FocusDuration_Click"/><Button Style="{StaticResource TopNavButton}" Content="45 min" Tag="45" Click="FocusDuration_Click"/></WrapPanel>
 </Grid>
 
 <StackPanel x:Name="ThemesPage" Visibility="Collapsed">
@@ -462,11 +470,11 @@
         <Border Grid.Column="1" Width="1" Background="#1AFFFFFF" HorizontalAlignment="Center" Margin="0,2"/>
         <StackPanel Grid.Column="2">
             <TextBlock Text="SCRIPTURE SEARCH" Foreground="{DynamicResource MutedTextBrush}" FontSize="8" FontWeight="Bold" Margin="0,0,0,7"/>
-            <DockPanel>
-                <Button DockPanel.Dock="Right" Style="{StaticResource ActionButton}" Content="⌕" Click="BibleSearch_Click" Padding="9,5" Margin="5,0,0,0"/>
-                <TextBox Style="{StaticResource PillTextBoxStyle}" Tag="⌕" x:Name="BibleSearchInput" Height="31" FontSize="9" VerticalContentAlignment="Center"
-                         ToolTip="Search a reference (John 3:16) or keyword (peace)" KeyDown="BibleSearchInput_KeyDown"/>
-            </DockPanel>
+            <ComboBox x:Name="BibleTranslationCombo" Height="27" Margin="0,0,0,6" SelectionChanged="BibleTranslation_SelectionChanged">
+                <ComboBoxItem Content="WEB · English" IsSelected="True"/><ComboBoxItem Content="TB · Indonesia"/><ComboBoxItem Content="NIV · English"/><ComboBoxItem Content="KJV · English"/>
+            </ComboBox>
+            <DockPanel><Button DockPanel.Dock="Right" Style="{StaticResource ActionButton}" Content="⌕" Click="BibleSearch_Click" Padding="9,5" Margin="5,0,0,0"/>
+                <TextBox Tag="⌕" x:Name="BibleSearchInput" Height="31" FontSize="9" VerticalContentAlignment="Center" ToolTip="Search a reference (John 3:16) or keyword (peace)" KeyDown="BibleSearchInput_KeyDown"/></DockPanel>
             <ListBox x:Name="BibleSearchResults" Height="112" Margin="0,7,0,9"
                      Background="Transparent" BorderThickness="0" Foreground="{DynamicResource PrimaryTextBrush}"
                      SelectionChanged="BibleSearchResults_SelectionChanged"
@@ -518,13 +526,19 @@
                                     <Border Style="{StaticResource Card}"><StackPanel><TextBlock Text="Clipboard" Style="{StaticResource Heading}"/><TextBlock Text="Coming soon · opt-in" Style="{StaticResource Muted}" FontSize="9"/></StackPanel></Border>
                                 </StackPanel>
                                 <Grid x:Name="CalendarPage" Visibility="Collapsed" Margin="4,2">
-<Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
-<DockPanel><StackPanel><TextBlock Text="CALENDAR" Foreground="{DynamicResource AccentBrush}" FontSize="8" FontWeight="SemiBold"/><TextBlock x:Name="CalendarDateText" Text="THIS WEEK" Foreground="{DynamicResource PrimaryTextBrush}" FontSize="14" FontWeight="SemiBold" Margin="0,3,0,0"/></StackPanel><TextBlock Text="LOCAL TASK VIEW" Foreground="{DynamicResource MutedTextBrush}" FontSize="8" VerticalAlignment="Center" DockPanel.Dock="Right"/></DockPanel>
-<Border Grid.Row="1" Background="{DynamicResource CardBackgroundBrush}" CornerRadius="12" Padding="8" Margin="0,10,0,8">
-<ItemsControl x:Name="CalendarWeekStrip"><ItemsControl.ItemsPanel><ItemsPanelTemplate><UniformGrid Rows="1" Columns="7"/></ItemsPanelTemplate></ItemsControl.ItemsPanel><ItemsControl.ItemTemplate><DataTemplate><StackPanel HorizontalAlignment="Center"><TextBlock Text="{Binding ., StringFormat={}{0:ddd}}" Foreground="{DynamicResource MutedTextBrush}" FontSize="7" HorizontalAlignment="Center"/><TextBlock Text="{Binding ., StringFormat={}{0:dd}}" Foreground="{DynamicResource PrimaryTextBrush}" FontSize="11" FontWeight="SemiBold" HorizontalAlignment="Center" Margin="0,3,0,0"/></StackPanel></DataTemplate></ItemsControl.ItemTemplate></ItemsControl>
-</Border>
-<DockPanel Grid.Row="2" Margin="2,2,2,6"><TextBlock Text="UPCOMING TASKS" Foreground="{DynamicResource MutedTextBrush}" FontSize="8" FontWeight="SemiBold"/><TextBlock Text="Due time" Foreground="{DynamicResource MutedTextBrush}" FontSize="8" DockPanel.Dock="Right"/></DockPanel>
-<Grid Grid.Row="3"><ListBox x:Name="CalendarTaskList" Background="Transparent" BorderThickness="0" ScrollViewer.VerticalScrollBarVisibility="Auto">
+<Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
+<DockPanel><StackPanel><TextBlock Text="CALENDAR" Foreground="{DynamicResource AccentBrush}" FontSize="8" FontWeight="SemiBold"/><TextBlock x:Name="CalendarDateText" Text="SELECT A DATE" Foreground="{DynamicResource PrimaryTextBrush}" FontSize="14" FontWeight="SemiBold" Margin="0,3,0,0"/></StackPanel><TextBlock Text="15 DAYS BEFORE · TODAY · 15 DAYS AFTER" Foreground="{DynamicResource MutedTextBrush}" FontSize="8" VerticalAlignment="Center" DockPanel.Dock="Right"/></DockPanel>
+<Border Grid.Row="1" Background="{DynamicResource CardBackgroundBrush}" CornerRadius="12" Padding="7" Margin="0,9,0,7"><ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
+<ItemsControl x:Name="CalendarWeekStrip"><ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Orientation="Horizontal"/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+<ItemsControl.ItemTemplate><DataTemplate><Button Click="CalendarDate_Click" Tag="{Binding}" Background="Transparent" BorderThickness="0" Padding="5,4" Margin="1,0"><Border Background="{DynamicResource IslandBorderBrush}" CornerRadius="8" Padding="5,4" MinWidth="32"><StackPanel><TextBlock Text="{Binding ., StringFormat={}{0:ddd}}" Foreground="{DynamicResource MutedTextBrush}" FontSize="7" HorizontalAlignment="Center"/><TextBlock Text="{Binding ., StringFormat={}{0:dd}}" Foreground="{DynamicResource PrimaryTextBrush}" FontSize="10" FontWeight="SemiBold" HorizontalAlignment="Center"/></StackPanel></Border></Button></DataTemplate></ItemsControl.ItemTemplate></ItemsControl>
+</ScrollViewer></Border>
+<TextBlock Grid.Row="2" Text="ADD REMINDER" Foreground="{DynamicResource MutedTextBrush}" FontSize="8" FontWeight="SemiBold" Margin="2,1,0,5"/>
+<Grid Grid.Row="3" Margin="0,0,0,8"><Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="72"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+<TextBox x:Name="CalendarReminderTitleInput" Text="Reminder" Height="28" ToolTip="Reminder title"/>
+<TextBox x:Name="CalendarReminderTimeInput" Grid.Column="1" Text="09:00" Height="28" Margin="5,0,0,0" ToolTip="Reminder time (HH:mm)"/>
+<Button Grid.Column="2" Style="{StaticResource ActionButton}" Content="Add" Click="CalendarAddReminder_Click" Padding="9,4" Margin="5,0,0,0"/></Grid>
+<DockPanel Grid.Row="4" Margin="2,2,2,6"><TextBlock Text="TASKS &amp; REMINDERS" Foreground="{DynamicResource MutedTextBrush}" FontSize="8" FontWeight="SemiBold"/><TextBlock Text="Due time" Foreground="{DynamicResource MutedTextBrush}" FontSize="8" DockPanel.Dock="Right"/></DockPanel>
+<Grid Grid.Row="4" Margin="0,20,0,0"><ListBox x:Name="CalendarTaskList" Background="Transparent" BorderThickness="0" ScrollViewer.VerticalScrollBarVisibility="Auto">
 <ListBox.ItemContainerStyle><Style TargetType="ListBoxItem"><Setter Property="Padding" Value="0"/><Setter Property="Margin" Value="0,0,0,5"/><Setter Property="HorizontalContentAlignment" Value="Stretch"/></Style></ListBox.ItemContainerStyle>
 <ListBox.ItemTemplate><DataTemplate><Border Background="{DynamicResource CardBackgroundBrush}" CornerRadius="10" Padding="9,7"><Grid><Grid.ColumnDefinitions><ColumnDefinition Width="3"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions><Border Background="{DynamicResource AccentBrush}" CornerRadius="2"/><StackPanel Grid.Column="1" Margin="8,0,0,0"><TextBlock Text="{Binding Title}" Foreground="{DynamicResource PrimaryTextBrush}" FontSize="10" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/><TextBlock Text="{Binding DueAt, StringFormat={}{0:ddd, dd MMM}}" Foreground="{DynamicResource MutedTextBrush}" FontSize="8" Margin="0,2,0,0"/></StackPanel><TextBlock Grid.Column="2" Text="{Binding DueAt, StringFormat={}{0:HH:mm}}" Foreground="{DynamicResource AccentBrush}" FontSize="9" VerticalAlignment="Center" Margin="8,0,0,0"/></Grid></Border></DataTemplate></ListBox.ItemTemplate>
 </ListBox><TextBlock x:Name="CalendarEmptyText" Text="No tasks yet. Add a task with a due time to see it here." Foreground="{DynamicResource MutedTextBrush}" FontSize="9" TextAlignment="Center" VerticalAlignment="Center" TextWrapping="Wrap" Margin="24,0"/>
