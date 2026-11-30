@@ -159,7 +159,8 @@ public partial class MainWindow : Window
             current = VisualTreeHelper.GetParent(current);
         }
 
-        SetExpanded(false);
+        // Clicking empty space inside the expanded island does not close it.
+        // It collapses automatically only when the pointer leaves the window.
         e.Handled = true;
     }
 
@@ -249,6 +250,7 @@ public partial class MainWindow : Window
         BeginAnimation(HeightProperty, null);
         if (!animate) { Height = targetHeight; _isTransitioning = false; return; }
         var currentHeight = Math.Max(ActualHeight, Height);
+        Height = currentHeight;
         if (Math.Abs(currentHeight - targetHeight) < 0.5) { Height = targetHeight; _isTransitioning = false; return; }
         _isTransitioning = true;
         var animation = new DoubleAnimation(currentHeight, targetHeight, new Duration(TransitionDuration))
