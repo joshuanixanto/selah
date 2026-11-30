@@ -24,10 +24,10 @@ public partial class MainWindow : Window
 {
     private const double IdleWidth = 112;
     private const double IdleHeight = 5;
-    private const double HoverWidth = 340;
-    private const double HoverHeight = 38;
-    private const double LiveWidth = 340;
-    private const double LiveHeight = 38;
+    private const double HoverWidth = 180;
+    private const double HoverHeight = 26;
+    private const double LiveWidth = 260;
+    private const double LiveHeight = 28;
     private const double AlertWidth = 460;
     private const double AlertHeight = 72;
     private const double ExpandedWidth = 780;
@@ -215,7 +215,7 @@ public partial class MainWindow : Window
     }
 
     /// <summary>
-    /// Controls the two compact states: a 6px idle notch and a small hover pill.
+    /// Controls the idle notch and the compact hover/live pill.
     /// The expanded dashboard is deliberately opened only by clicking the pill.
     /// </summary>
     private void SetCompactState(bool hovered, bool animate = true)
