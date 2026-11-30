@@ -325,7 +325,7 @@
                     <Button x:Name="DashboardNextTrackButton" Style="{StaticResource TopNavButton}" Content="&#xE893;" FontFamily="Segoe MDL2 Assets" IsEnabled="False" Click="NextTrack_Click" ToolTip="Next"/>
                 </StackPanel>
             </StackPanel>
-            <Slider Style="{StaticResource NusaSliderStyle}" x:Name="DashboardSeekBar" Grid.ColumnSpan="2" Minimum="0" Maximum="100" Value="0" IsEnabled="False" Height="8" VerticalAlignment="Bottom" Margin="0,5,0,0" PreviewMouseLeftButtonUp="DashboardSeekBar_Seek" ToolTip="Playback position"/>
+            <Slider Style="{StaticResource NusaSliderStyle}" x:Name="DashboardSeekBar" Grid.ColumnSpan="2" Minimum="0" Maximum="100" Value="0" IsEnabled="False" Height="8" VerticalAlignment="Bottom" Margin="0,5,0,0" IsMoveToPointEnabled="True" MouseLeftButtonUp="DashboardSeekBar_Seek" ToolTip="Playback position"/>
         </Grid>
 
         <Border Grid.Column="1" Width="1" HorizontalAlignment="Left" Background="{DynamicResource IslandBorderBrush}" Margin="0,3,0,3"/>
@@ -367,7 +367,7 @@
 </StackPanel>
 <Grid Grid.Row="4" Margin="0,5,0,0"><Grid.ColumnDefinitions><ColumnDefinition Width="190"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
 <StackPanel Grid.Column="0">
-<Slider Style="{StaticResource NusaSliderStyle}" x:Name="PlayerSeekBar" Minimum="0" Maximum="100" Value="0" IsEnabled="False" Height="12" PreviewMouseLeftButtonUp="PlayerSeekBar_Seek" KeyUp="PlayerSeekBar_KeyUp"/>
+<Slider Style="{StaticResource NusaSliderStyle}" x:Name="PlayerSeekBar" Minimum="0" Maximum="100" Value="0" IsEnabled="False" Height="12" IsMoveToPointEnabled="True" MouseLeftButtonUp="PlayerSeekBar_Seek" KeyUp="PlayerSeekBar_KeyUp"/>
 <DockPanel><TextBlock x:Name="PlayerPositionText" Text="0:00" Foreground="{DynamicResource MutedTextBrush}" FontSize="8" DockPanel.Dock="Left"/><TextBlock x:Name="PlayerDurationText" Text="0:00" Foreground="{DynamicResource MutedTextBrush}" FontSize="8" DockPanel.Dock="Right"/></DockPanel>
 </StackPanel>
 <TextBlock Grid.Column="1" Text="LYRICS" Foreground="{DynamicResource MutedTextBrush}" FontSize="8" VerticalAlignment="Center" HorizontalAlignment="Center" ToolTip="Lyrics integration is not connected yet"/>
