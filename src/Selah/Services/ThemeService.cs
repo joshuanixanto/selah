@@ -56,6 +56,7 @@ public sealed class ThemeService
         SetBrush(resources, "IslandBackgroundBrush", palette.Background);
         SetBrush(resources, "CardBackgroundBrush", palette.Surface);
         SetBrush(resources, "AccentBrush", palette.Primary);
+        SetBrush(resources, "AccentTextBrush", GetContrastingText(palette.Primary));
         SetBrush(resources, "SecondaryAccentBrush", palette.Secondary);
         // Keep text readable even when a custom palette pairs a light surface with light text.
         var textColor = EnsureContrastOnSurfaces(palette.Text, palette.Background, palette.Surface, 4.5);
@@ -119,6 +120,14 @@ public sealed class ThemeService
         var black = Colors.Black;
         var white = Colors.White;
         return ContrastRatio(black, background) >= ContrastRatio(white, background) ? "#000000" : "#FFFFFF";
+    }
+
+    private static string GetContrastingText(string backgroundHex)
+    {
+        var background = (Color)ColorConverter.ConvertFromString(backgroundHex);
+        return ContrastRatio(Colors.Black, background) >= ContrastRatio(Colors.White, background)
+            ? "#000000"
+            : "#FFFFFF";
     }
 
     private static string EnsureContrastOnSurfaces(string foregroundHex, string backgroundHex, string surfaceHex, double minimumRatio)
