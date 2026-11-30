@@ -53,7 +53,7 @@ public sealed class MediaPlayerService : IDisposable
         var playback = session.GetPlaybackInfo();
         var controls = playback?.Controls;
         var timeline = session.GetTimelineProperties();
-        var appName = session.SourceAppUserModelId;
+        var appName = GetFriendlyAppName(session.SourceAppUserModelId);
         var isPlaying = playback?.PlaybackStatus == GlobalSystemMediaTransportControlsSessionPlaybackStatus.Playing;
         var status = isPlaying ? "Playing" :
             playback?.PlaybackStatus == GlobalSystemMediaTransportControlsSessionPlaybackStatus.Paused ? "Paused" : "Stopped";
@@ -83,6 +83,24 @@ public sealed class MediaPlayerService : IDisposable
             controls?.IsPreviousEnabled == true,
             controls?.IsNextEnabled == true,
             controls?.IsPlaybackPositionEnabled == true);
+    }
+
+    private static string GetFriendlyAppName(string appUserModelId)
+    {
+        if (string.IsNullOrWhiteSpace(appUserModelId))
+            return "Windows media";
+
+        var normalized = appUserModelId.ToLowerInvariant();
+        if (normalized.Contains("spotify")) return "Spotify";
+        if (normalized.Contains("msedge")) return "Microsoft Edge";
+        if (normalized.Contains("chrome")) return "Google Chrome";
+        if (normalized.Contains("firefox")) return "Firefox";
+        if (normalized.Contains("vlc")) return "VLC";
+        if (normalized.Contains("music")) return "Music";
+
+        var appId = appUserModelId.Split('!').Last();
+        var displayName = Path.GetFileNameWithoutExtension(appId);
+        return string.IsNullOrWhiteSpace(displayName) ? "Windows media" : displayName;
     }
 
     private static async Task<byte[]?> ReadArtworkAsync(IRandomAccessStreamReference? thumbnail)
