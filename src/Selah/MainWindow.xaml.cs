@@ -552,10 +552,12 @@ public partial class MainWindow : Window
         HomeTaskCountText.Text = $"{pending} pending";
         DashboardTaskSummaryText.Text = $"{pending} open · {completed} done";
         TaskEmptyText.Visibility = _tasks.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
-        var upcomingTasks = _tasks.Where(task => task.DueAt.HasValue && !task.IsCompleted)
+        var calendarTasks = _tasks.Where(task => task.DueAt.HasValue &&
+                task.DueAt.Value.Date == _selectedCalendarDate.Date && !task.IsCompleted)
             .OrderBy(task => task.DueAt).ToList();
-        CalendarTaskList.ItemsSource = upcomingTasks;
-        CalendarEmptyText.Visibility = upcomingTasks.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
+        CalendarTaskList.ItemsSource = calendarTasks;
+        CalendarEmptyText.Text = $"No tasks or reminders for {_selectedCalendarDate:dd MMM}.";
+        CalendarEmptyText.Visibility = calendarTasks.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
     }
 
     private void FocusStart_Click(object sender, RoutedEventArgs e)
@@ -685,6 +687,7 @@ public partial class MainWindow : Window
         if (sender is not Button { Tag: DateTime date }) return;
         _selectedCalendarDate = date.Date;
         CalendarDateText.Text = date.ToString("dddd, dd MMMM yyyy").ToUpperInvariant();
+        UpdateTaskCount();
     }
 
     private void CalendarAddReminder_Click(object sender, RoutedEventArgs e)
