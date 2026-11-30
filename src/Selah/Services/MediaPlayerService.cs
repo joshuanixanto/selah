@@ -14,7 +14,11 @@ public sealed record MediaSessionSnapshot(
     TimeSpan Duration,
     TimeSpan StartTime,
     TimeSpan MinSeekTime,
-    TimeSpan MaxSeekTime);
+    TimeSpan MaxSeekTime,
+    bool CanPlayPause,
+    bool CanSkipPrevious,
+    bool CanSkipNext,
+    bool CanSeek);
 
 public sealed class MediaPlayerService : IDisposable
 {
@@ -33,15 +37,24 @@ public sealed class MediaPlayerService : IDisposable
 
         var session = _manager?.GetCurrentSession();
         if (session is null)
+        {
+            var sessions = _manager?.GetSessions();
+            session = sessions?
+                .FirstOrDefault(item => item.GetPlaybackInfo()?.PlaybackStatus == GlobalSystemMediaTransportControlsSessionPlaybackStatus.Playing)
+                ?? sessions?.FirstOrDefault();
+        }
+
+        if (session is null)
             return null;
 
         var properties = await session.TryGetMediaPropertiesAsync();
         var playback = session.GetPlaybackInfo();
+        var controls = playback?.Controls;
         var timeline = session.GetTimelineProperties();
         var appName = session.SourceAppUserModelId;
         var isPlaying = playback?.PlaybackStatus == GlobalSystemMediaTransportControlsSessionPlaybackStatus.Playing;
         var status = isPlaying ? "Playing" :
-            playback?.PlaybackStatus == GlobalSystemMediaTransportControlsSessionPlaybackStatus.Paused ? "Paused" : "Not playing";
+            playback?.PlaybackStatus == GlobalSystemMediaTransportControlsSessionPlaybackStatus.Paused ? "Paused" : "Stopped";
 
         var duration = timeline.EndTime > timeline.StartTime
             ? timeline.EndTime - timeline.StartTime
@@ -63,7 +76,11 @@ public sealed class MediaPlayerService : IDisposable
             duration,
             timeline.StartTime,
             timeline.MinSeekTime,
-            timeline.MaxSeekTime);
+            timeline.MaxSeekTime,
+            controls?.IsPlayEnabled == true || controls?.IsPauseEnabled == true,
+            controls?.IsPreviousEnabled == true,
+            controls?.IsNextEnabled == true,
+            controls?.IsPlaybackPositionEnabled == true);
     }
 
     private static async Task<byte[]?> ReadArtworkAsync(IRandomAccessStreamReference? thumbnail)
@@ -85,7 +102,7 @@ public sealed class MediaPlayerService : IDisposable
         }
         catch
         {
-            // Artwork is optional; metadata and playback controls should still work.
+            // Artwork is optional; keep playback metadata usable when the provider fails.
             return null;
         }
     }
