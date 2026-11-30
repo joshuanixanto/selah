@@ -44,6 +44,7 @@ public partial class MainWindow : Window
     private readonly DispatcherTimer _clockTimer = new() { Interval = TimeSpan.FromSeconds(1) };
     private readonly DispatcherTimer _focusTimer = new() { Interval = TimeSpan.FromSeconds(1) };
     private readonly DispatcherTimer _mediaRefreshTimer = new() { Interval = TimeSpan.FromSeconds(1) };
+    private readonly DispatcherTimer _mediaProgressTimer = new() { Interval = TimeSpan.FromMilliseconds(100) };
     private readonly MediaPlayerService _mediaPlayer = new();
     private readonly ReminderSettingsStore _reminderSettingsStore = new();
     private readonly ReminderSettings _reminderSettings;
@@ -61,6 +62,14 @@ public partial class MainWindow : Window
     private readonly List<FrameworkElement> _pages = [];
     private readonly ObservableCollection<TaskItem> _tasks = [];
     private readonly ObservableCollection<DateTime> _weekDates = [];
+    private readonly ObservableCollection<DateTime> _calendarDates = [];
+    private DateTime _selectedCalendarDate = DateTime.Today;
+    private double _mediaPositionSeconds;
+    private double _mediaDurationSeconds;
+    private DateTime _mediaPositionUpdatedAt = DateTime.UtcNow;
+    private double _mediaMinimumSeekSeconds;
+    private double _mediaMaximumSeekSeconds;
+    private bool _mediaCanSeek;
     private bool _isExpanded;
     private bool _isHovered;
     private bool _focusRunning;
@@ -94,7 +103,7 @@ public partial class MainWindow : Window
         DashboardTaskList.ItemsSource = _tasks;
         CalendarTaskList.ItemsSource = _tasks;
         HomeWeekStrip.ItemsSource = _weekDates;
-        CalendarWeekStrip.ItemsSource = _weekDates;
+        CalendarWeekStrip.ItemsSource = _calendarDates;
         _tasks.CollectionChanged += Tasks_CollectionChanged;
         BibleReminderToggle.Checked += ReminderToggle_Changed;
         BibleReminderToggle.Unchecked += ReminderToggle_Changed;
@@ -106,6 +115,7 @@ public partial class MainWindow : Window
         _reminderScheduler.ReminderDue += ReminderScheduler_ReminderDue;
         _focusTimer.Tick += FocusTimer_Tick;
         _mediaRefreshTimer.Tick += async (_, _) => await RefreshMediaAsync();
+        _mediaProgressTimer.Tick += (_, _) => UpdateMediaProgress();
         _clockTimer.Start();
         UpdateFocusDisplay();
 
@@ -124,6 +134,7 @@ public partial class MainWindow : Window
         IslandSurface.Height = double.NaN;
         PositionAtTopCenter();
         UpdateClockDisplay();
+        TaskDueDatePicker.SelectedDate = DateTime.Today;
         await LoadTasksAsync();
         await InitializeBibleAsync();
         SetActiveNavigation("Home");
@@ -189,7 +200,6 @@ public partial class MainWindow : Window
         var now = DateTime.Now;
         CompactClockText.Text = now.ToString("HH:mm");
         HomeDateText.Text = now.ToString("MMMM yyyy").ToUpperInvariant();
-        CalendarDateText.Text = now.ToString("MMMM yyyy").ToUpperInvariant();
         var monday = now.Date.AddDays(-(((int)now.DayOfWeek + 6) % 7));
         if (_lastWeekStart != monday)
         {
@@ -198,6 +208,16 @@ public partial class MainWindow : Window
             for (var day = 0; day < 7; day++)
                 _weekDates.Add(monday.AddDays(day));
         }
+
+        if (_calendarDates.Count != 31 || _calendarDates[15] != now.Date)
+        {
+            _calendarDates.Clear();
+            for (var day = -15; day <= 15; day++)
+                _calendarDates.Add(now.Date.AddDays(day));
+            _selectedCalendarDate = now.Date;
+        }
+        if (CalendarDateText is not null && _selectedCalendarDate == now.Date)
+            CalendarDateText.Text = now.ToString("dddd, dd MMMM yyyy").ToUpperInvariant();
     }
 
     /// <summary>
@@ -398,8 +418,23 @@ public partial class MainWindow : Window
         };
 
         _selectedTaskDueAt = due;
+        TaskDueDatePicker.SelectedDate = due.Date;
+        TaskDueTimeInput.Text = due.ToString("HH:mm");
         TaskDueText.Text = $"Due {due:ddd, dd MMM · HH:mm}";
         TaskInput.ToolTip = "Add a task…";
+    }
+
+    private void TaskSetSpecificDue_Click(object sender, RoutedEventArgs e)
+    {
+        if (TaskDueDatePicker.SelectedDate is not DateTime date ||
+            !TimeOnly.TryParse(TaskDueTimeInput.Text, out var time))
+        {
+            TaskDueText.Text = "Choose a date and enter time as HH:mm";
+            return;
+        }
+
+        _selectedTaskDueAt = date.Date.Add(time.ToTimeSpan());
+        TaskDueText.Text = $"Due {_selectedTaskDueAt:ddd, dd MMM · HH:mm}";
     }
 
     private void AddTask_Click(object sender, RoutedEventArgs e)
@@ -431,6 +466,8 @@ public partial class MainWindow : Window
 
         var task = new TaskItem(parsed.Title, parsed.DueAt ?? _selectedTaskDueAt);
         _selectedTaskDueAt = null;
+        TaskDueDatePicker.SelectedDate = DateTime.Today;
+        TaskDueTimeInput.Text = "09:00";
         TaskDueText.Text = "No due time selected";
         TaskInput.ToolTip = "Add a task…";
         task.PropertyChanged += Task_PropertyChanged;
@@ -643,6 +680,30 @@ public partial class MainWindow : Window
     }
 
 
+    private void CalendarDate_Click(object sender, RoutedEventArgs e)
+    {
+        if (sender is not Button { Tag: DateTime date }) return;
+        _selectedCalendarDate = date.Date;
+        CalendarDateText.Text = date.ToString("dddd, dd MMMM yyyy").ToUpperInvariant();
+    }
+
+    private void CalendarAddReminder_Click(object sender, RoutedEventArgs e)
+    {
+        var title = CalendarReminderTitleInput.Text.Trim();
+        if (title.Length == 0 || !TimeOnly.TryParse(CalendarReminderTimeInput.Text, out var time))
+        {
+            CalendarDateText.Text = "ENTER A TITLE AND TIME (HH:mm)";
+            return;
+        }
+
+        var dueAt = _selectedCalendarDate.Date.Add(time.ToTimeSpan());
+        var reminder = new TaskItem(title, dueAt);
+        reminder.PropertyChanged += Task_PropertyChanged;
+        _tasks.Add(reminder);
+        CalendarReminderTitleInput.Clear();
+        CalendarDateText.Text = $"REMINDER ADDED · {dueAt:ddd, dd MMM HH:mm}";
+    }
+
     private async Task InitializeBibleAsync()
     {
         try
@@ -670,6 +731,17 @@ public partial class MainWindow : Window
             {
                 EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut }
             });
+    }
+
+    private void BibleTranslation_SelectionChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (!IsLoaded || BibleTranslationCombo.SelectedItem is not ComboBoxItem item) return;
+        var selected = item.Content?.ToString() ?? string.Empty;
+        if (selected.StartsWith("WEB", StringComparison.OrdinalIgnoreCase)) return;
+
+        // The bundled offline data currently contains WEB only; never mislabel WEB as another translation.
+        BibleCopyStatusText.Text = $"{selected.Split('·')[0].Trim()} text is not installed. WEB remains the available offline translation.";
+        BibleTranslationCombo.SelectedIndex = 0;
     }
 
     private async void BibleRandom_Click(object sender, RoutedEventArgs e)
@@ -731,6 +803,7 @@ public partial class MainWindow : Window
             await _mediaPlayer.InitializeAsync();
             await RefreshMediaAsync();
             _mediaRefreshTimer.Start();
+            _mediaProgressTimer.Start();
         }
         catch (Exception ex)
         {
@@ -795,35 +868,36 @@ public partial class MainWindow : Window
 
             if (hasSession && media!.Duration > TimeSpan.Zero)
             {
-                var minimum = Math.Max(0, (media.MinSeekTime - media.StartTime).TotalSeconds);
-                var maximum = media.MaxSeekTime > media.StartTime
+                _mediaMinimumSeekSeconds = Math.Max(0, (media.MinSeekTime - media.StartTime).TotalSeconds);
+                _mediaMaximumSeekSeconds = media.MaxSeekTime > media.StartTime
                     ? (media.MaxSeekTime - media.StartTime).TotalSeconds
                     : media.Duration.TotalSeconds;
+                _mediaDurationSeconds = media.Duration.TotalSeconds;
+                _mediaPositionSeconds = media.Position.TotalSeconds;
+                _mediaPositionUpdatedAt = DateTime.UtcNow;
+                _mediaCanSeek = media.CanSeek && _mediaMaximumSeekSeconds > _mediaMinimumSeekSeconds;
 
-                PlayerSeekBar.Minimum = minimum;
-                PlayerSeekBar.Maximum = Math.Max(minimum + 0.1, maximum);
-                PlayerSeekBar.IsEnabled = media!.CanSeek && maximum > minimum;
-                DashboardSeekBar.Minimum = minimum;
-                DashboardSeekBar.Maximum = Math.Max(minimum + 0.1, maximum);
-                DashboardSeekBar.IsEnabled = media!.CanSeek && maximum > minimum;
-                if (!PlayerSeekBar.IsMouseCaptureWithin)
-                    PlayerSeekBar.Value = Math.Clamp(media.Position.TotalSeconds, minimum, maximum);
-                if (!DashboardSeekBar.IsMouseCaptureWithin)
-                    DashboardSeekBar.Value = Math.Clamp(media.Position.TotalSeconds, minimum, maximum);
-
-                PlayerPositionText.Text = FormatMediaTime(media.Position);
+                foreach (var seekBar in new[] { PlayerSeekBar, DashboardSeekBar })
+                {
+                    seekBar.Minimum = _mediaMinimumSeekSeconds;
+                    seekBar.Maximum = Math.Max(_mediaMinimumSeekSeconds + 0.1, _mediaMaximumSeekSeconds);
+                    seekBar.IsEnabled = _mediaCanSeek;
+                }
                 PlayerDurationText.Text = FormatMediaTime(media.Duration);
+                UpdateMediaProgress();
             }
             else
             {
-                PlayerSeekBar.Minimum = 0;
-                PlayerSeekBar.Maximum = 100;
-                PlayerSeekBar.Value = 0;
-                PlayerSeekBar.IsEnabled = false;
-                DashboardSeekBar.Minimum = 0;
-                DashboardSeekBar.Maximum = 100;
-                DashboardSeekBar.Value = 0;
-                DashboardSeekBar.IsEnabled = false;
+                _mediaPositionSeconds = 0;
+                _mediaDurationSeconds = 0;
+                _mediaCanSeek = false;
+                foreach (var seekBar in new[] { PlayerSeekBar, DashboardSeekBar })
+                {
+                    seekBar.Minimum = 0;
+                    seekBar.Maximum = 100;
+                    seekBar.Value = 0;
+                    seekBar.IsEnabled = false;
+                }
                 PlayerPositionText.Text = "0:00";
                 PlayerDurationText.Text = "0:00";
             }
@@ -838,6 +912,18 @@ public partial class MainWindow : Window
         {
             _isRefreshingMedia = false;
         }
+    }
+
+    private void UpdateMediaProgress()
+    {
+        if (_mediaDurationSeconds <= 0) return;
+        var elapsed = _mediaIsPlaying ? (DateTime.UtcNow - _mediaPositionUpdatedAt).TotalSeconds : 0;
+        var upperBound = Math.Min(_mediaMaximumSeekSeconds, _mediaDurationSeconds);
+        var position = Math.Clamp(_mediaPositionSeconds + elapsed, _mediaMinimumSeekSeconds, upperBound);
+
+        if (!PlayerSeekBar.IsMouseCaptureWithin) PlayerSeekBar.Value = position;
+        if (!DashboardSeekBar.IsMouseCaptureWithin) DashboardSeekBar.Value = position;
+        PlayerPositionText.Text = FormatMediaTime(TimeSpan.FromSeconds(position));
     }
 
     private void UpdateCompactLiveContent()
@@ -1011,6 +1097,8 @@ public partial class MainWindow : Window
             return;
 
         await _mediaPlayer.SeekAsync(TimeSpan.FromSeconds(seekBar.Value));
+        _mediaPositionSeconds = seekBar.Value;
+        _mediaPositionUpdatedAt = DateTime.UtcNow;
         await RefreshMediaAsync();
     }
 
@@ -1035,6 +1123,7 @@ public partial class MainWindow : Window
     protected override void OnClosed(EventArgs e)
     {
         _mediaRefreshTimer.Stop();
+        _mediaProgressTimer.Stop();
         _focusTimer.Stop();
         _clockTimer.Stop();
         _mediaPlayer.Dispose();
