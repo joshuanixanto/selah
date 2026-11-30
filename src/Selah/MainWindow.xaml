@@ -340,7 +340,6 @@
             <StackPanel Grid.Row="1" VerticalAlignment="Center">
                 <TextBlock Text="Tasks" Foreground="{DynamicResource PrimaryTextBrush}" FontSize="11" FontWeight="SemiBold"/>
                 <TextBlock x:Name="DashboardTaskSummaryText" Text="Nothing pending" Foreground="{DynamicResource MutedTextBrush}" FontSize="8" Margin="0,3,0,0"/>
-                <TextBlock x:Name="DashboardFocusStatusText" Text="Focus ready" Foreground="{DynamicResource MutedTextBrush}" FontSize="8" Margin="0,7,0,0"/>
             </StackPanel>
             <StackPanel Grid.Row="2" Orientation="Horizontal" Margin="-7,0,0,0">
                 <Button Style="{StaticResource TopNavButton}" Content="Tasks  ↗" Tag="Tasks" Click="Navigate_Click"/>
