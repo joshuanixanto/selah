@@ -73,6 +73,10 @@ public partial class MainWindow : Window
         _bibleStreak = _reminderSettings.CurrentStreak;
         _lastBibleReadDate = _reminderSettings.LastReadDate;
         InitializeComponent();
+        BibleReminderToggle.IsChecked = _reminderSettings.IsEnabled;
+        BibleReminderTimeInput.Text = _reminderSettings.ReminderTime.ToString("HH:mm");
+        SettingsReminderTimeInput.Text = _reminderSettings.ReminderTime.ToString("HH:mm");
+        BibleStreakText.Text = $"{_reminderSettings.CurrentStreak}-day streak";
         _pages.Add(HomePage);
         _pages.Add(MusicPage);
         _pages.Add(TasksPage);
