@@ -371,7 +371,8 @@ public partial class MainWindow : Window
             !int.TryParse(minutesText, out var minutes))
             return;
 
-        _focusRemainingSeconds = minutes * 60;
+        _focusSessionDurationSeconds = minutes * 60;
+        _focusRemainingSeconds = _focusSessionDurationSeconds;
         _focusRunning = true;
         _focusTimer.Start();
         UpdateFocusDisplay();
@@ -398,7 +399,7 @@ public partial class MainWindow : Window
 
         _selectedTaskDueAt = due;
         TaskDueText.Text = $"Due {due:ddd, dd MMM · HH:mm}";
-        TaskInput.ToolTip = $"Task due {due:ddd, HH:mm}";
+        TaskInput.ToolTip = "Add a task…";
     }
 
     private void AddTask_Click(object sender, RoutedEventArgs e)
@@ -514,7 +515,10 @@ public partial class MainWindow : Window
         HomeTaskCountText.Text = $"{pending} pending";
         DashboardTaskSummaryText.Text = $"{pending} open · {completed} done";
         TaskEmptyText.Visibility = _tasks.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
-        CalendarEmptyText.Visibility = _tasks.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
+        var upcomingTasks = _tasks.Where(task => task.DueAt.HasValue && !task.IsCompleted)
+            .OrderBy(task => task.DueAt).ToList();
+        CalendarTaskList.ItemsSource = upcomingTasks;
+        CalendarEmptyText.Visibility = upcomingTasks.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
     }
 
     private void FocusStart_Click(object sender, RoutedEventArgs e)
@@ -777,6 +781,7 @@ public partial class MainWindow : Window
             MediaArtworkImage.Visibility = artwork is null ? Visibility.Collapsed : Visibility.Visible;
             MediaArtworkPlaceholder.Visibility = artwork is null ? Visibility.Visible : Visibility.Collapsed;
             DashboardArtworkPlaceholder.Visibility = artwork is null ? Visibility.Visible : Visibility.Collapsed;
+            CompactArtworkPlaceholder.Visibility = artwork is null ? Visibility.Visible : Visibility.Collapsed;
 
             PreviousTrackButton.IsEnabled = hasSession && media!.CanSkipPrevious;
             NextTrackButton.IsEnabled = hasSession && media!.CanSkipNext;
