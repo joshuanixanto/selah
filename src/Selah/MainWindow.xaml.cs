@@ -41,7 +41,6 @@ public partial class MainWindow : Window
     private readonly BibleService _bibleService = new();
     private BibleVerse? _currentBibleVerse;
     private int _bibleStreak;
-    private DateOnly? _lastBibleReadDate;
     private readonly DispatcherTimer _clockTimer = new() { Interval = TimeSpan.FromSeconds(1) };
     private readonly DispatcherTimer _focusTimer = new() { Interval = TimeSpan.FromSeconds(1) };
     private readonly DispatcherTimer _mediaRefreshTimer = new() { Interval = TimeSpan.FromSeconds(2) };
@@ -71,7 +70,6 @@ public partial class MainWindow : Window
     {
         _reminderSettings = _reminderSettingsStore.Load();
         _bibleStreak = _reminderSettings.CurrentStreak;
-        _lastBibleReadDate = _reminderSettings.LastReadDate;
         InitializeComponent();
         BibleReminderToggle.IsChecked = _reminderSettings.IsEnabled;
         BibleReminderTimeInput.Text = _reminderSettings.ReminderTime.ToString("HH:mm");
@@ -744,7 +742,6 @@ public partial class MainWindow : Window
         _bibleStreak = _reminderSettings.LastReadDate == today.AddDays(-1)
             ? _reminderSettings.CurrentStreak + 1
             : 1;
-        _lastBibleReadDate = today;
         _reminderSettings.LastReadDate = today;
         _reminderSettings.CurrentStreak = _bibleStreak;
         _reminderSettingsStore.Save(_reminderSettings);
