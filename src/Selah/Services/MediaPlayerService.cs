@@ -1,3 +1,4 @@
+using System.IO;
 using Windows.Media.Control;
 using Windows.Storage.Streams;
 
@@ -14,11 +15,16 @@ public sealed record MediaSessionSnapshot(
     TimeSpan Duration,
     TimeSpan StartTime,
     TimeSpan MinSeekTime,
-    TimeSpan MaxSeekTime);
+    TimeSpan MaxSeekTime,
+    bool CanPlayPause,
+    bool CanSkipPrevious,
+    bool CanSkipNext,
+    bool CanSeek);
 
 public sealed class MediaPlayerService : IDisposable
 {
     private GlobalSystemMediaTransportControlsSessionManager? _manager;
+    private GlobalSystemMediaTransportControlsSession? _activeSession;
     private bool _disposed;
 
     public async Task InitializeAsync()
@@ -33,15 +39,25 @@ public sealed class MediaPlayerService : IDisposable
 
         var session = _manager?.GetCurrentSession();
         if (session is null)
+        {
+            var sessions = _manager?.GetSessions();
+            session = sessions?
+                .FirstOrDefault(item => item.GetPlaybackInfo()?.PlaybackStatus == GlobalSystemMediaTransportControlsSessionPlaybackStatus.Playing)
+                ?? sessions?.FirstOrDefault();
+        }
+
+        if (session is null)
             return null;
 
+        _activeSession = session;
         var properties = await session.TryGetMediaPropertiesAsync();
         var playback = session.GetPlaybackInfo();
+        var controls = playback?.Controls;
         var timeline = session.GetTimelineProperties();
-        var appName = session.SourceAppUserModelId;
+        var appName = GetFriendlyAppName(session.SourceAppUserModelId);
         var isPlaying = playback?.PlaybackStatus == GlobalSystemMediaTransportControlsSessionPlaybackStatus.Playing;
         var status = isPlaying ? "Playing" :
-            playback?.PlaybackStatus == GlobalSystemMediaTransportControlsSessionPlaybackStatus.Paused ? "Paused" : "Not playing";
+            playback?.PlaybackStatus == GlobalSystemMediaTransportControlsSessionPlaybackStatus.Paused ? "Paused" : "Stopped";
 
         var duration = timeline.EndTime > timeline.StartTime
             ? timeline.EndTime - timeline.StartTime
@@ -63,7 +79,29 @@ public sealed class MediaPlayerService : IDisposable
             duration,
             timeline.StartTime,
             timeline.MinSeekTime,
-            timeline.MaxSeekTime);
+            timeline.MaxSeekTime,
+            controls?.IsPlayEnabled == true || controls?.IsPauseEnabled == true,
+            controls?.IsPreviousEnabled == true,
+            controls?.IsNextEnabled == true,
+            controls?.IsPlaybackPositionEnabled == true);
+    }
+
+    private static string GetFriendlyAppName(string appUserModelId)
+    {
+        if (string.IsNullOrWhiteSpace(appUserModelId))
+            return "Windows media";
+
+        var normalized = appUserModelId.ToLowerInvariant();
+        if (normalized.Contains("spotify")) return "Spotify";
+        if (normalized.Contains("msedge")) return "Microsoft Edge";
+        if (normalized.Contains("chrome")) return "Google Chrome";
+        if (normalized.Contains("firefox")) return "Firefox";
+        if (normalized.Contains("vlc")) return "VLC";
+        if (normalized.Contains("music")) return "Music";
+
+        var appId = appUserModelId.Split('!').Last();
+        var displayName = Path.GetFileNameWithoutExtension(appId);
+        return string.IsNullOrWhiteSpace(displayName) ? "Windows media" : displayName;
     }
 
     private static async Task<byte[]?> ReadArtworkAsync(IRandomAccessStreamReference? thumbnail)
@@ -85,35 +123,35 @@ public sealed class MediaPlayerService : IDisposable
         }
         catch
         {
-            // Artwork is optional; metadata and playback controls should still work.
+            // Artwork is optional; keep playback metadata usable when the provider fails.
             return null;
         }
     }
 
     public async Task TogglePlayPauseAsync()
     {
-        var session = _manager?.GetCurrentSession();
+        var session = _activeSession ?? _manager?.GetCurrentSession();
         if (session is not null)
             await session.TryTogglePlayPauseAsync();
     }
 
     public async Task SkipPreviousAsync()
     {
-        var session = _manager?.GetCurrentSession();
+        var session = _activeSession ?? _manager?.GetCurrentSession();
         if (session is not null)
             await session.TrySkipPreviousAsync();
     }
 
     public async Task SkipNextAsync()
     {
-        var session = _manager?.GetCurrentSession();
+        var session = _activeSession ?? _manager?.GetCurrentSession();
         if (session is not null)
             await session.TrySkipNextAsync();
     }
 
     public async Task SeekAsync(TimeSpan offsetFromStart)
     {
-        var session = _manager?.GetCurrentSession();
+        var session = _activeSession ?? _manager?.GetCurrentSession();
         if (session is null)
             return;
 

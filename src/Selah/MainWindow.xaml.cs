@@ -23,16 +23,17 @@ public partial class MainWindow : Window
 {
     private const double IdleWidth = 112;
     private const double IdleHeight = 5;
-    private const double HoverWidth = 340;
-    private const double HoverHeight = 38;
-    private const double LiveWidth = 340;
-    private const double LiveHeight = 38;
+    private const double HoverWidth = 180;
+    private const double HoverHeight = 26;
+    private const double LiveWidth = 260;
+    private const double LiveHeight = 28;
     private const double AlertWidth = 460;
     private const double AlertHeight = 72;
     private const double ExpandedWidth = 780;
     private const double ExpandedHeight = 250;
     private const double TopOffset = 0;
-    private static readonly TimeSpan TransitionDuration = TimeSpan.FromMilliseconds(240);
+    // WPF's animation clock renders on the active compositor cadence.
+    private static readonly TimeSpan TransitionDuration = TimeSpan.FromMilliseconds(120);
 
     private readonly ThemeService _themeService = new();
     private readonly TaskService _taskService = new();
@@ -40,15 +41,20 @@ public partial class MainWindow : Window
     private readonly BibleService _bibleService = new();
     private BibleVerse? _currentBibleVerse;
     private int _bibleStreak;
-    private DateOnly? _lastBibleReadDate;
     private readonly DispatcherTimer _clockTimer = new() { Interval = TimeSpan.FromSeconds(1) };
     private readonly DispatcherTimer _focusTimer = new() { Interval = TimeSpan.FromSeconds(1) };
-    private readonly DispatcherTimer _mediaRefreshTimer = new() { Interval = TimeSpan.FromSeconds(2) };
+    private readonly DispatcherTimer _mediaRefreshTimer = new() { Interval = TimeSpan.FromSeconds(1) };
     private readonly MediaPlayerService _mediaPlayer = new();
-    private readonly ReminderSettings _reminderSettings = new();
+    private readonly ReminderSettingsStore _reminderSettingsStore = new();
+    private readonly ReminderSettings _reminderSettings;
+    private DateTime? _lastWeekStart;
+    private bool _equalizerIsAnimating;
     private readonly ReminderSchedulerService _reminderScheduler;
-    private readonly DispatcherTimer _collapseTimer = new() { Interval = TimeSpan.FromMilliseconds(400) };
     private bool _mediaIsPlaying;
+    private bool _isRefreshingMedia;
+    private byte[]? _lastArtworkBytes;
+    private BitmapImage? _currentArtwork;
+    private int _focusSessionDurationSeconds = 25 * 60;
     private bool _isPinned;
     private bool _alertActive;
     private string _previousPageName = "Home";
@@ -57,7 +63,6 @@ public partial class MainWindow : Window
     private readonly ObservableCollection<DateTime> _weekDates = [];
     private bool _isExpanded;
     private bool _isHovered;
-    private bool _isTransitioning;
     private bool _focusRunning;
     private int _focusRemainingSeconds = 25 * 60;
     private DateTime? _selectedTaskDueAt;
@@ -65,7 +70,13 @@ public partial class MainWindow : Window
 
     public MainWindow()
     {
+        _reminderSettings = _reminderSettingsStore.Load();
+        _bibleStreak = _reminderSettings.CurrentStreak;
         InitializeComponent();
+        BibleReminderToggle.IsChecked = _reminderSettings.IsEnabled;
+        BibleReminderTimeInput.Text = _reminderSettings.ReminderTime.ToString("HH:mm");
+        SettingsReminderTimeInput.Text = _reminderSettings.ReminderTime.ToString("HH:mm");
+        BibleStreakText.Text = $"{_reminderSettings.CurrentStreak}-day streak";
         _pages.Add(HomePage);
         _pages.Add(MusicPage);
         _pages.Add(TasksPage);
@@ -81,7 +92,9 @@ public partial class MainWindow : Window
         _pages.Add(SettingsPage);
         TaskList.ItemsSource = _tasks;
         DashboardTaskList.ItemsSource = _tasks;
+        CalendarTaskList.ItemsSource = _tasks;
         HomeWeekStrip.ItemsSource = _weekDates;
+        CalendarWeekStrip.ItemsSource = _weekDates;
         _tasks.CollectionChanged += Tasks_CollectionChanged;
         BibleReminderToggle.Checked += ReminderToggle_Changed;
         BibleReminderToggle.Unchecked += ReminderToggle_Changed;
@@ -89,7 +102,6 @@ public partial class MainWindow : Window
         SettingsReminderTimeInput.TextChanged += ReminderTime_TextChanged;
 
         _clockTimer.Tick += (_, _) => UpdateClockDisplay();
-        _collapseTimer.Tick += CollapseTimer_Tick;
         _reminderScheduler = new ReminderSchedulerService(_reminderSettings);
         _reminderScheduler.ReminderDue += ReminderScheduler_ReminderDue;
         _focusTimer.Tick += FocusTimer_Tick;
@@ -122,25 +134,12 @@ public partial class MainWindow : Window
 
     private void IslandSurface_MouseEnter(object sender, System.Windows.Input.MouseEventArgs e)
     {
-        _collapseTimer.Stop();
         if (!_isExpanded && !_alertActive) SetCompactState(true);
     }
 
-    private void IslandSurface_MouseLeave(object sender, System.Windows.Input.MouseEventArgs e) => ScheduleAutoCollapse();
-
-    private void Window_MouseLeave(object sender, System.Windows.Input.MouseEventArgs e) => ScheduleAutoCollapse();
-
-    private void ScheduleAutoCollapse()
+    private void Window_MouseLeave(object sender, System.Windows.Input.MouseEventArgs e)
     {
-        if (_isPinned || !AutoCollapseToggle.IsChecked.GetValueOrDefault() || _alertActive) return;
-        _collapseTimer.Stop();
-        _collapseTimer.Start();
-    }
-
-    private void CollapseTimer_Tick(object? sender, EventArgs e)
-    {
-        _collapseTimer.Stop();
-        if (_isPinned || Keyboard.FocusedElement is TextBoxBase || ThemePicker.IsDropDownOpen || SettingsTranslationCombo.IsDropDownOpen) return;
+        if (_isPinned || _alertActive) return;
         _isExpanded = false;
         ExpandedContent.Visibility = Visibility.Collapsed;
         SetCompactState(false);
@@ -165,7 +164,8 @@ public partial class MainWindow : Window
             current = VisualTreeHelper.GetParent(current);
         }
 
-        SetExpanded(false);
+        // Clicking empty space inside the expanded island does not close it.
+        // It collapses automatically only when the pointer leaves the window.
         e.Handled = true;
     }
 
@@ -173,9 +173,7 @@ public partial class MainWindow : Window
     {
         if (e.Key != System.Windows.Input.Key.Escape) return;
         if (Keyboard.FocusedElement is TextBoxBase) { Keyboard.ClearFocus(); e.Handled = true; return; }
-        _collapseTimer.Stop();
         if (_alertActive) { DismissReminderAlert(); e.Handled = true; return; }
-        if (_isExpanded) { SetExpanded(false); e.Handled = true; }
     }
 
     private void ExpandButton_Click(object sender, RoutedEventArgs e) => SetExpanded(!_isExpanded);
@@ -191,14 +189,19 @@ public partial class MainWindow : Window
         var now = DateTime.Now;
         CompactClockText.Text = now.ToString("HH:mm");
         HomeDateText.Text = now.ToString("MMMM yyyy").ToUpperInvariant();
+        CalendarDateText.Text = now.ToString("MMMM yyyy").ToUpperInvariant();
         var monday = now.Date.AddDays(-(((int)now.DayOfWeek + 6) % 7));
-        _weekDates.Clear();
-        for (var day = 0; day < 7; day++)
-            _weekDates.Add(monday.AddDays(day));
+        if (_lastWeekStart != monday)
+        {
+            _lastWeekStart = monday;
+            _weekDates.Clear();
+            for (var day = 0; day < 7; day++)
+                _weekDates.Add(monday.AddDays(day));
+        }
     }
 
     /// <summary>
-    /// Controls the two compact states: a 6px idle notch and a small hover pill.
+    /// Controls the idle notch and the compact hover/live pill.
     /// The expanded dashboard is deliberately opened only by clicking the pill.
     /// </summary>
     private void SetCompactState(bool hovered, bool animate = true)
@@ -214,8 +217,8 @@ public partial class MainWindow : Window
         CompactContent.Visibility = showPill ? Visibility.Visible : Visibility.Collapsed;
         ExpandedContent.Visibility = Visibility.Collapsed;
         IslandSurface.CornerRadius = showPill ? new CornerRadius(0, 0, 20, 20) : new CornerRadius(0, 0, 8, 8);
-        AnimateContentOpacity(CompactContent, showPill ? 1 : 0, animate);
-        AnimateContentOpacity(ExpandedContent, 0, animate);
+        CompactContent.Opacity = showPill ? 1 : 0;
+        ExpandedContent.Opacity = 0;
         AnimateWindowBounds(showPill ? (live ? LiveWidth : HoverWidth) : IdleWidth, showPill ? (live ? LiveHeight : HoverHeight) : IdleHeight, animate);
     }
 
@@ -226,14 +229,13 @@ public partial class MainWindow : Window
         _isExpanded = expanded;
         if (expanded)
         {
-            _collapseTimer.Stop();
             _previousPageName = _pages.FirstOrDefault(page => page.Visibility == Visibility.Visible)?.Name.Replace("Page", string.Empty) ?? "Home";
             IslandSurface.CornerRadius = new CornerRadius(0, 0, 28, 28);
             CompactContent.Visibility = Visibility.Collapsed;
             AlertContent.Visibility = Visibility.Collapsed;
             ExpandedContent.Visibility = Visibility.Visible;
-            AnimateContentOpacity(ExpandedContent, 1, true);
-            AnimateContentOpacity(CompactContent, 0, true);
+            ExpandedContent.Opacity = 1;
+            CompactContent.Opacity = 0;
             UpdateClockDisplay();
             AnimateWindowBounds(ExpandedWidth, GetExpandedHeightForCurrentPage());
             return;
@@ -243,67 +245,32 @@ public partial class MainWindow : Window
         SetCompactState(IslandSurface.IsMouseOver);
     }
 
-    private static void AnimateContentOpacity(UIElement element, double target, bool animate)
-    {
-        if (!animate) { element.Opacity = target; return; }
-        element.BeginAnimation(OpacityProperty, new DoubleAnimation(element.Opacity, target, TimeSpan.FromMilliseconds(150))
-        {
-            EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut }
-        });
-    }
 
     private void AnimateWindowBounds(double targetWidth, double targetHeight, bool animate = true)
     {
-        var targetLeft = GetCenteredLeft(targetWidth);
-        if (!animate)
+        // Keep the top edge fixed; snap width and animate only the lower edge.
+        BeginAnimation(WidthProperty, null);
+        BeginAnimation(LeftProperty, null);
+        Width = targetWidth;
+        Left = GetCenteredLeft(targetWidth);
+        BeginAnimation(HeightProperty, null);
+        if (!animate) { Height = targetHeight;  return; }
+        var currentHeight = Math.Max(ActualHeight, Height);
+        Height = currentHeight;
+        if (Math.Abs(currentHeight - targetHeight) < 0.5) { Height = targetHeight;  return; }
+        
+        var animation = new DoubleAnimation(currentHeight, targetHeight, new Duration(TransitionDuration))
         {
-            BeginAnimation(WidthProperty, null);
-            BeginAnimation(HeightProperty, null);
-            BeginAnimation(LeftProperty, null);
-            Width = targetWidth;
-            Height = targetHeight;
-            Left = targetLeft;
-            return;
-        }
-
-        var currentWidth = ActualWidth;
-        var currentHeight = ActualHeight;
-        var currentLeft = Left;
-
-        if (_isTransitioning)
-        {
-            // Freeze the current rendered geometry before replacing an in-flight animation.
-            BeginAnimation(WidthProperty, null);
-            BeginAnimation(HeightProperty, null);
-            BeginAnimation(LeftProperty, null);
-            Width = currentWidth;
-            Height = currentHeight;
-            Left = currentLeft;
-        }
-
-        _isTransitioning = true;
-        var duration = new Duration(TransitionDuration);
-        // BackEase gives the panel a restrained spring-like settle similar to Nusa's CSS spring curve.
-        var easing = new CubicEase { EasingMode = EasingMode.EaseOut };
-
-        var widthAnimation = new DoubleAnimation(Width, targetWidth, duration) { EasingFunction = easing };
-        var heightAnimation = new DoubleAnimation(Height, targetHeight, duration) { EasingFunction = easing };
-        var leftAnimation = new DoubleAnimation(Left, targetLeft, duration) { EasingFunction = easing };
-
-        heightAnimation.Completed += (_, _) =>
-        {
-            // Persist final bounds as base values, then release the animation clocks.
-            Width = targetWidth;
-            Height = targetHeight;
-            Left = targetLeft;
-            BeginAnimation(WidthProperty, null);
-            BeginAnimation(HeightProperty, null);
-            BeginAnimation(LeftProperty, null);
-            _isTransitioning = false;
+            EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut },
+            FillBehavior = FillBehavior.Stop
         };
-        BeginAnimation(WidthProperty, widthAnimation);
-        BeginAnimation(HeightProperty, heightAnimation);
-        BeginAnimation(LeftProperty, leftAnimation);
+        animation.Completed += (_, _) =>
+        {
+            Height = targetHeight;
+            BeginAnimation(HeightProperty, null);
+            
+        };
+        BeginAnimation(HeightProperty, animation);
     }
 
     private double GetExpandedHeightForCurrentPage()
@@ -404,7 +371,8 @@ public partial class MainWindow : Window
             !int.TryParse(minutesText, out var minutes))
             return;
 
-        _focusRemainingSeconds = minutes * 60;
+        _focusSessionDurationSeconds = minutes * 60;
+        _focusRemainingSeconds = _focusSessionDurationSeconds;
         _focusRunning = true;
         _focusTimer.Start();
         UpdateFocusDisplay();
@@ -430,12 +398,20 @@ public partial class MainWindow : Window
         };
 
         _selectedTaskDueAt = due;
-        TaskInput.ToolTip = $"Next task due: {due:ddd, HH:mm}";
+        TaskDueText.Text = $"Due {due:ddd, dd MMM · HH:mm}";
+        TaskInput.ToolTip = "Add a task…";
     }
 
     private void AddTask_Click(object sender, RoutedEventArgs e)
     {
         AddTask(TaskInput);
+    }
+
+    private void TaskInput_KeyDown(object sender, KeyEventArgs e)
+    {
+        if (e.Key != Key.Enter) return;
+        AddTask(TaskInput);
+        e.Handled = true;
     }
 
     private void DashboardAddTask_Click(object sender, RoutedEventArgs e)
@@ -455,7 +431,8 @@ public partial class MainWindow : Window
 
         var task = new TaskItem(parsed.Title, parsed.DueAt ?? _selectedTaskDueAt);
         _selectedTaskDueAt = null;
-        TaskInput.ToolTip = "What needs to get done?";
+        TaskDueText.Text = "No due time selected";
+        TaskInput.ToolTip = "Add a task…";
         task.PropertyChanged += Task_PropertyChanged;
         _tasks.Add(task);
         input.Clear();
@@ -538,16 +515,34 @@ public partial class MainWindow : Window
         HomeTaskCountText.Text = $"{pending} pending";
         DashboardTaskSummaryText.Text = $"{pending} open · {completed} done";
         TaskEmptyText.Visibility = _tasks.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
+        var upcomingTasks = _tasks.Where(task => task.DueAt.HasValue && !task.IsCompleted)
+            .OrderBy(task => task.DueAt).ToList();
+        CalendarTaskList.ItemsSource = upcomingTasks;
+        CalendarEmptyText.Visibility = upcomingTasks.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
     }
 
     private void FocusStart_Click(object sender, RoutedEventArgs e)
     {
-        if (_focusRemainingSeconds <= 0) _focusRemainingSeconds = 25 * 60;
+        if (_focusRemainingSeconds <= 0) _focusRemainingSeconds = _focusSessionDurationSeconds;
         _focusRunning = true;
         _focusTimer.Start();
         FocusStatusText.Text = "Focus session in progress.";
         DashboardFocusTimeText.ToolTip = "Focus session running";
         UpdateCompactLiveContent();
+    }
+
+    private void FocusDuration_Click(object sender, RoutedEventArgs e)
+    {
+        if (sender is not Button { Tag: string minutesText } || !int.TryParse(minutesText, out var minutes) || minutes <= 0)
+            return;
+
+        _focusRunning = false;
+        _focusTimer.Stop();
+        _focusSessionDurationSeconds = minutes * 60;
+        _focusRemainingSeconds = _focusSessionDurationSeconds;
+        FocusStatusText.Text = $"{minutes}-minute session selected.";
+        DashboardFocusTimeText.ToolTip = "Focus session ready";
+        UpdateFocusDisplay();
     }
 
     private void FocusPause_Click(object sender, RoutedEventArgs e)
@@ -563,7 +558,7 @@ public partial class MainWindow : Window
     {
         _focusRunning = false;
         _focusTimer.Stop();
-        _focusRemainingSeconds = 25 * 60;
+        _focusRemainingSeconds = _focusSessionDurationSeconds;
         FocusStatusText.Text = "Ready when you are.";
         DashboardFocusTimeText.ToolTip = "Focus session ready";
         UpdateFocusDisplay();
@@ -719,9 +714,13 @@ public partial class MainWindow : Window
     private void BibleMarkRead_Click(object sender, RoutedEventArgs e)
     {
         var today = DateOnly.FromDateTime(DateTime.Today);
-        if (_lastBibleReadDate == today) return;
-        _bibleStreak = _lastBibleReadDate == today.AddDays(-1) ? _bibleStreak + 1 : 1;
-        _lastBibleReadDate = today;
+        if (_reminderSettings.LastReadDate == today) return;
+        _bibleStreak = _reminderSettings.LastReadDate == today.AddDays(-1)
+            ? _reminderSettings.CurrentStreak + 1
+            : 1;
+        _reminderSettings.LastReadDate = today;
+        _reminderSettings.CurrentStreak = _bibleStreak;
+        _reminderSettingsStore.Save(_reminderSettings);
         BibleStreakText.Text = $"{_bibleStreak}-day streak";
     }
 
@@ -741,16 +740,19 @@ public partial class MainWindow : Window
 
     private async Task RefreshMediaAsync()
     {
+        if (_isRefreshingMedia) return;
+        _isRefreshingMedia = true;
         try
         {
             var media = await _mediaPlayer.GetCurrentMediaAsync();
             var hasSession = media is not null;
+            var wasPlaying = _mediaIsPlaying;
             _mediaIsPlaying = media?.IsPlaying == true;
 
             PlayerTitleText.Text = hasSession ? media!.Title : "Nothing playing";
             PlayerArtistText.Text = hasSession
-                ? (string.IsNullOrWhiteSpace(media!.Artist) ? media!.AppName : media!.Artist + " · " + media!.AppName)
-                : "Open Spotify, browser, or another media app";
+                ? (string.IsNullOrWhiteSpace(media!.Artist) ? media!.AppName : media!.Artist)
+                : "Start music on your PC";
             PlayerStatusText.Text = hasSession ? media!.PlaybackStatus : "Waiting for a media session";
             DashboardNowPlayingTitle.Text = hasSession ? media!.Title : "Nothing playing";
             DashboardNowPlayingArtist.Text = hasSession
@@ -758,21 +760,35 @@ public partial class MainWindow : Window
                 : "Start audio on your PC";
             DashboardPlayerStatusText.Text = hasSession ? media!.PlaybackStatus : "Idle";
 
-            var artwork = CreateArtwork(media?.ArtworkBytes);
+            var artworkBytes = media?.ArtworkBytes;
+            if (artworkBytes is not null && (_lastArtworkBytes is null || !_lastArtworkBytes.AsSpan().SequenceEqual(artworkBytes)))
+            {
+                _currentArtwork = CreateArtwork(artworkBytes);
+                _lastArtworkBytes = artworkBytes.ToArray();
+            }
+            else if (artworkBytes is null)
+            {
+                _currentArtwork = null;
+                _lastArtworkBytes = null;
+            }
+
+            var artwork = _currentArtwork;
             MediaArtworkImage.Source = artwork;
             DashboardArtworkImage.Source = artwork;
             CompactArtworkImage.Source = artwork;
             CompactTrackTitle.Text = hasSession ? media!.Title : "Selah";
             DashboardArtworkImage.Visibility = artwork is null ? Visibility.Collapsed : Visibility.Visible;
             MediaArtworkImage.Visibility = artwork is null ? Visibility.Collapsed : Visibility.Visible;
+            MediaArtworkPlaceholder.Visibility = artwork is null ? Visibility.Visible : Visibility.Collapsed;
+            DashboardArtworkPlaceholder.Visibility = artwork is null ? Visibility.Visible : Visibility.Collapsed;
+            CompactArtworkPlaceholder.Visibility = artwork is null ? Visibility.Visible : Visibility.Collapsed;
 
-            PreviousTrackButton.IsEnabled = hasSession;
-            NextTrackButton.IsEnabled = hasSession;
-            DashboardPreviousTrackButton.IsEnabled = hasSession;
-            DashboardNextTrackButton.IsEnabled = hasSession;
-            DashboardPlayPauseButton.IsEnabled = hasSession;
-            PlayPauseButton.IsEnabled = hasSession;
-            NextTrackButton.IsEnabled = hasSession;
+            PreviousTrackButton.IsEnabled = hasSession && media!.CanSkipPrevious;
+            NextTrackButton.IsEnabled = hasSession && media!.CanSkipNext;
+            DashboardPreviousTrackButton.IsEnabled = hasSession && media!.CanSkipPrevious;
+            DashboardNextTrackButton.IsEnabled = hasSession && media!.CanSkipNext;
+            DashboardPlayPauseButton.IsEnabled = hasSession && media!.CanPlayPause;
+            PlayPauseButton.IsEnabled = hasSession && media!.CanPlayPause;
             PlayPauseButton.Content = hasSession && media!.IsPlaying
                 ? ((char)0xE769).ToString()
                 : ((char)0xE768).ToString();
@@ -787,10 +803,10 @@ public partial class MainWindow : Window
 
                 PlayerSeekBar.Minimum = minimum;
                 PlayerSeekBar.Maximum = Math.Max(minimum + 0.1, maximum);
-                PlayerSeekBar.IsEnabled = maximum > minimum;
+                PlayerSeekBar.IsEnabled = media!.CanSeek && maximum > minimum;
                 DashboardSeekBar.Minimum = minimum;
                 DashboardSeekBar.Maximum = Math.Max(minimum + 0.1, maximum);
-                DashboardSeekBar.IsEnabled = maximum > minimum;
+                DashboardSeekBar.IsEnabled = media!.CanSeek && maximum > minimum;
                 if (!PlayerSeekBar.IsMouseCaptureWithin)
                     PlayerSeekBar.Value = Math.Clamp(media.Position.TotalSeconds, minimum, maximum);
                 if (!DashboardSeekBar.IsMouseCaptureWithin)
@@ -813,35 +829,28 @@ public partial class MainWindow : Window
                 PlayerDurationText.Text = "0:00";
             }
             UpdateCompactLiveContent();
+            if (wasPlaying != _mediaIsPlaying) UpdateEqualizerAnimation();
         }
         catch (Exception ex)
         {
             PlayerStatusText.Text = "Could not read media session: " + ex.Message;
+        }
+        finally
+        {
+            _isRefreshingMedia = false;
         }
     }
 
     private void UpdateCompactLiveContent()
     {
         if (!IsLoaded || _isExpanded || _alertActive) return;
-        CompactStatusText.Text = _focusRunning ? FocusTimeText.Text : "28°";
+        CompactStatusText.Text = _focusRunning ? FocusTimeText.Text : (_mediaIsPlaying ? "LIVE" : "—");
         CompactTrackTitle.Text = string.IsNullOrWhiteSpace(PlayerTitleText.Text) ? "Selah" : PlayerTitleText.Text;
-        if (_mediaIsPlaying)
-        {
-            EqBar1.BeginAnimation(FrameworkElement.HeightProperty, new DoubleAnimation(4, 10, TimeSpan.FromMilliseconds(320)) { AutoReverse = true, RepeatBehavior = RepeatBehavior.Forever });
-            EqBar2.BeginAnimation(FrameworkElement.HeightProperty, new DoubleAnimation(7, 13, TimeSpan.FromMilliseconds(410)) { AutoReverse = true, RepeatBehavior = RepeatBehavior.Forever });
-            EqBar3.BeginAnimation(FrameworkElement.HeightProperty, new DoubleAnimation(5, 11, TimeSpan.FromMilliseconds(360)) { AutoReverse = true, RepeatBehavior = RepeatBehavior.Forever });
-        }
-        else
-        {
-            EqBar1.BeginAnimation(FrameworkElement.HeightProperty, null);
-            EqBar2.BeginAnimation(FrameworkElement.HeightProperty, null);
-            EqBar3.BeginAnimation(FrameworkElement.HeightProperty, null);
-            EqBar1.Height = 6; EqBar2.Height = 11; EqBar3.Height = 8;
-        }
+        UpdateEqualizerAnimation();
         if ((_mediaIsPlaying || _focusRunning) && CompactPillToggle.IsChecked.GetValueOrDefault(true))
         {
             CompactContent.Visibility = Visibility.Visible;
-            AnimateContentOpacity(CompactContent, 1, true);
+            CompactContent.Opacity = 1;
             CompactLiveContent.Visibility = Visibility.Visible;
             DormantContent.Visibility = Visibility.Collapsed;
             IslandSurface.CornerRadius = new CornerRadius(0, 0, 20, 20);
@@ -850,18 +859,40 @@ public partial class MainWindow : Window
         else if (!_isHovered) SetCompactState(false);
     }
 
-    private void ReminderScheduler_ReminderDue(object? sender, EventArgs e) => ShowReminderAlert();
+    private void UpdateEqualizerAnimation()
+    {
+        if (_mediaIsPlaying)
+        {
+            if (_equalizerIsAnimating) return;
+            _equalizerIsAnimating = true;
+            EqBar1.BeginAnimation(FrameworkElement.HeightProperty, new DoubleAnimation(4, 10, TimeSpan.FromMilliseconds(320)) { AutoReverse = true, RepeatBehavior = RepeatBehavior.Forever });
+            EqBar2.BeginAnimation(FrameworkElement.HeightProperty, new DoubleAnimation(7, 13, TimeSpan.FromMilliseconds(410)) { AutoReverse = true, RepeatBehavior = RepeatBehavior.Forever });
+            EqBar3.BeginAnimation(FrameworkElement.HeightProperty, new DoubleAnimation(5, 11, TimeSpan.FromMilliseconds(360)) { AutoReverse = true, RepeatBehavior = RepeatBehavior.Forever });
+            return;
+        }
+
+        _equalizerIsAnimating = false;
+        EqBar1.BeginAnimation(FrameworkElement.HeightProperty, null);
+        EqBar2.BeginAnimation(FrameworkElement.HeightProperty, null);
+        EqBar3.BeginAnimation(FrameworkElement.HeightProperty, null);
+        EqBar1.Height = 6; EqBar2.Height = 11; EqBar3.Height = 8;
+    }
+
+    private void ReminderScheduler_ReminderDue(object? sender, EventArgs e)
+    {
+        _reminderSettingsStore.Save(_reminderSettings);
+        ShowReminderAlert();
+    }
 
     private void ShowReminderAlert()
     {
         _alertActive = true;
         _isExpanded = false;
-        _collapseTimer.Stop();
         AlertVerseReferenceText.Text = _currentBibleVerse?.Reference ?? "Daily Bible reading";
         CompactContent.Visibility = Visibility.Collapsed;
         ExpandedContent.Visibility = Visibility.Collapsed;
         AlertContent.Visibility = Visibility.Visible;
-        AnimateContentOpacity(AlertContent, 1, true);
+        AlertContent.Opacity = 1;
         IslandSurface.CornerRadius = new CornerRadius(0, 0, 24, 24);
         AnimateWindowBounds(AlertWidth, AlertHeight);
     }
@@ -870,7 +901,7 @@ public partial class MainWindow : Window
     {
         _alertActive = false;
         AlertContent.Visibility = Visibility.Collapsed;
-        AnimateContentOpacity(AlertContent, 0, true);
+        AlertContent.Opacity = 0;
         SetCompactState(false);
     }
 
@@ -879,28 +910,28 @@ public partial class MainWindow : Window
     private void ReminderReadNow_Click(object sender, RoutedEventArgs e)
     {
         _alertActive = false;
-        _reminderSettings.LastReadDate = DateOnly.FromDateTime(DateTime.Today);
         BibleMarkRead_Click(sender, e);
         foreach (var page in _pages) page.Visibility = page == BiblePage ? Visibility.Visible : Visibility.Collapsed;
         SetActiveNavigation("Bible");
         SetExpanded(true);
     }
 
-    private void ContextPin_Click(object sender, RoutedEventArgs e) => _isPinned = !_isPinned;
+    private void ContextPin_Click(object sender, RoutedEventArgs e) => SetPinned(!_isPinned);
 
-    private void PinToggle_Click(object sender, RoutedEventArgs e)
+    private void PinToggle_Click(object sender, RoutedEventArgs e) => SetPinned(!_isPinned);
+
+    private void SetPinned(bool pinned)
     {
-        _isPinned = !_isPinned;
-        if (sender is Button button)
-        {
-            button.Foreground = _isPinned ? Brushes.White : Brushes.Gray;
-            button.ToolTip = _isPinned ? "Island pinned" : "Pin / unpin island";
-        }
+        _isPinned = pinned;
+        PinButton.Foreground = (Brush)(TryFindResource(pinned ? "PrimaryTextBrush" : "MutedTextBrush") ?? Brushes.Gray);
+        PinButton.ToolTip = pinned ? "Island pinned" : "Pin / unpin island";
+        PinButton.Content = pinned ? "◆" : "⌖";
     }
 
     private void ReminderToggle_Changed(object sender, RoutedEventArgs e)
     {
         _reminderSettings.IsEnabled = BibleReminderToggle.IsChecked == true;
+        _reminderSettingsStore.Save(_reminderSettings);
         _reminderScheduler.CheckNow();
     }
 
@@ -908,6 +939,7 @@ public partial class MainWindow : Window
     {
         if (sender is not TextBox input || !TimeOnly.TryParse(input.Text, out var time)) return;
         _reminderSettings.ReminderTime = time;
+        _reminderSettingsStore.Save(_reminderSettings);
         if (BibleReminderTimeInput.Text != time.ToString("HH:mm")) BibleReminderTimeInput.Text = time.ToString("HH:mm");
         if (SettingsReminderTimeInput.Text != time.ToString("HH:mm")) SettingsReminderTimeInput.Text = time.ToString("HH:mm");
         _reminderScheduler.CheckNow();
@@ -934,6 +966,8 @@ public partial class MainWindow : Window
             var image = new BitmapImage();
             image.BeginInit();
             image.CacheOption = BitmapCacheOption.OnLoad;
+            image.CreateOptions = BitmapCreateOptions.IgnoreImageCache;
+            image.DecodePixelWidth = 512;
             image.StreamSource = stream;
             image.EndInit();
             image.Freeze();
@@ -1005,9 +1039,9 @@ public partial class MainWindow : Window
         _focusTimer.Stop();
         _clockTimer.Stop();
         _mediaPlayer.Dispose();
-        _collapseTimer.Stop();
         _reminderScheduler.ReminderDue -= ReminderScheduler_ReminderDue;
         _reminderScheduler.Dispose();
+        _reminderSettingsStore.Save(_reminderSettings);
         base.OnClosed(e);
     }
 
