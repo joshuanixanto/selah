@@ -58,8 +58,8 @@ public sealed class ThemeService
         SetBrush(resources, "AccentBrush", palette.Primary);
         SetBrush(resources, "SecondaryAccentBrush", palette.Secondary);
         // Keep text readable even when a custom palette pairs a light surface with light text.
-        var textColor = EnsureContrast(palette.Text, palette.Background, 4.5);
-        var mutedColor = EnsureContrast(palette.Muted, palette.Background, 3.0);
+        var textColor = EnsureContrastOnSurfaces(palette.Text, palette.Background, palette.Surface, 4.5);
+        var mutedColor = EnsureContrastOnSurfaces(palette.Muted, palette.Background, palette.Surface, 3.0);
         SetBrush(resources, "PrimaryTextBrush", textColor);
         SetBrush(resources, "MutedTextBrush", mutedColor);
         SetBrush(resources, "IslandBorderBrush", palette.Border);
@@ -119,6 +119,22 @@ public sealed class ThemeService
         var black = Colors.Black;
         var white = Colors.White;
         return ContrastRatio(black, background) >= ContrastRatio(white, background) ? "#000000" : "#FFFFFF";
+    }
+
+    private static string EnsureContrastOnSurfaces(string foregroundHex, string backgroundHex, string surfaceHex, double minimumRatio)
+    {
+        var foreground = (Color)ColorConverter.ConvertFromString(foregroundHex);
+        var background = (Color)ColorConverter.ConvertFromString(backgroundHex);
+        var surface = (Color)ColorConverter.ConvertFromString(surfaceHex);
+        if (ContrastRatio(foreground, background) >= minimumRatio &&
+            ContrastRatio(foreground, surface) >= minimumRatio)
+            return foregroundHex;
+
+        var black = Colors.Black;
+        var white = Colors.White;
+        var blackScore = Math.Min(ContrastRatio(black, background), ContrastRatio(black, surface));
+        var whiteScore = Math.Min(ContrastRatio(white, background), ContrastRatio(white, surface));
+        return blackScore >= whiteScore ? "#000000" : "#FFFFFF";
     }
 
     private static double ContrastRatio(Color first, Color second)
