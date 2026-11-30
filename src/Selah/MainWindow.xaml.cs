@@ -66,7 +66,7 @@ public partial class MainWindow : Window
     private DateTime _selectedCalendarDate = DateTime.Today;
     private double _mediaPositionSeconds;
     private double _mediaDurationSeconds;
-    private DateTime _mediaPositionUpdatedAt = DateTime.UtcNow;
+    private DateTimeOffset _mediaPositionUpdatedAt = DateTimeOffset.UtcNow;
     private double _mediaMinimumSeekSeconds;
     private double _mediaMaximumSeekSeconds;
     private bool _mediaCanSeek;
@@ -880,7 +880,9 @@ public partial class MainWindow : Window
                     : media.Duration.TotalSeconds;
                 _mediaDurationSeconds = media.Duration.TotalSeconds;
                 _mediaPositionSeconds = media.Position.TotalSeconds;
-                _mediaPositionUpdatedAt = DateTime.UtcNow;
+                // Use the timestamp attached to the Windows timeline sample, not the time
+                // at which this async refresh happened to finish.
+                _mediaPositionUpdatedAt = media.PositionTimestamp;
                 _mediaCanSeek = media.CanSeek && _mediaMaximumSeekSeconds > _mediaMinimumSeekSeconds;
 
                 foreach (var seekBar in new[] { PlayerSeekBar, DashboardSeekBar })
@@ -923,7 +925,9 @@ public partial class MainWindow : Window
     private void UpdateMediaProgress()
     {
         if (_mediaDurationSeconds <= 0) return;
-        var elapsed = _mediaIsPlaying ? (DateTime.UtcNow - _mediaPositionUpdatedAt).TotalSeconds : 0;
+        var elapsed = _mediaIsPlaying
+            ? Math.Max(0, (DateTimeOffset.UtcNow - _mediaPositionUpdatedAt).TotalSeconds)
+            : 0;
         var upperBound = Math.Max(_mediaMinimumSeekSeconds, Math.Min(_mediaMaximumSeekSeconds, _mediaDurationSeconds));
         var position = Math.Clamp(_mediaPositionSeconds + elapsed, _mediaMinimumSeekSeconds, upperBound);
 
@@ -1104,7 +1108,7 @@ public partial class MainWindow : Window
 
         await _mediaPlayer.SeekAsync(TimeSpan.FromSeconds(seekBar.Value));
         _mediaPositionSeconds = seekBar.Value;
-        _mediaPositionUpdatedAt = DateTime.UtcNow;
+        _mediaPositionUpdatedAt = DateTimeOffset.UtcNow;
         await RefreshMediaAsync();
     }
 
