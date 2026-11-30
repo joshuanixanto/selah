@@ -194,7 +194,6 @@
             BorderThickness="1,0,1,1" CornerRadius="0,0,28,28" Padding="0"
             ClipToBounds="True"
             MouseEnter="IslandSurface_MouseEnter"
-            MouseLeave="IslandSurface_MouseLeave"
             MouseLeftButtonDown="IslandSurface_MouseLeftButtonDown">
         <Border.ContextMenu><ContextMenu Style="{StaticResource NusaContextMenuStyle}"><MenuItem Header="Pin / Unpin Island" Style="{StaticResource NusaMenuItemStyle}" Click="ContextPin_Click"/><MenuItem Header="Random Bible Verse" Style="{StaticResource NusaMenuItemStyle}" Click="BibleRandom_Click"/><MenuItem Header="Settings" Style="{StaticResource NusaMenuItemStyle}" Click="ContextSettings_Click"/><Separator Background="{DynamicResource IslandBorderBrush}"/><MenuItem Header="Exit Selah" Style="{StaticResource NusaMenuItemStyle}" Click="ContextExit_Click"/></ContextMenu></Border.ContextMenu>
 
@@ -506,8 +505,7 @@
                                     <StackPanel Grid.Column="2" Margin="16,0,0,0">
                                         <TextBlock Text="ISLAND BEHAVIOR" Foreground="{DynamicResource AccentBrush}" FontSize="8" FontWeight="Bold" Margin="0,0,0,10"/>
                                         <DockPanel Margin="0,6"><TextBlock Text="Show Compact Live Pill" Foreground="{DynamicResource PrimaryTextBrush}" FontSize="9" VerticalAlignment="Center"/><ToggleButton x:Name="CompactPillToggle" Style="{StaticResource NusaToggleSwitchStyle}" IsChecked="True" DockPanel.Dock="Right"/></DockPanel>
-                                        <DockPanel Margin="0,6"><TextBlock Text="Auto-Collapse on Mouse Leave" Foreground="{DynamicResource PrimaryTextBrush}" FontSize="9" VerticalAlignment="Center"/><ToggleButton x:Name="AutoCollapseToggle" Style="{StaticResource NusaToggleSwitchStyle}" IsChecked="True" DockPanel.Dock="Right"/></DockPanel>
-                                        <DockPanel Margin="0,6"><TextBlock Text="Launch on Windows Startup" Foreground="{DynamicResource PrimaryTextBrush}" FontSize="9" VerticalAlignment="Center"/><ToggleButton x:Name="StartupToggle" Style="{StaticResource NusaToggleSwitchStyle}" IsChecked="False" DockPanel.Dock="Right"/></DockPanel>
+                                                                                <DockPanel Margin="0,6"><TextBlock Text="Launch on Windows Startup" Foreground="{DynamicResource PrimaryTextBrush}" FontSize="9" VerticalAlignment="Center"/><ToggleButton x:Name="StartupToggle" Style="{StaticResource NusaToggleSwitchStyle}" IsChecked="False" DockPanel.Dock="Right"/></DockPanel>
                                     </StackPanel>
                                 </Grid>
                                 <StackPanel x:Name="MirrorPage" Visibility="Collapsed">
