@@ -758,7 +758,6 @@ public partial class MainWindow : Window
             DashboardNowPlayingArtist.Text = hasSession
                 ? (string.IsNullOrWhiteSpace(media!.Artist) ? media!.AppName : media!.Artist)
                 : "Start audio on your PC";
-            DashboardPlayerStatusText.Text = hasSession ? media!.PlaybackStatus : "Idle";
 
             var artworkBytes = media?.ArtworkBytes;
             if (artworkBytes is not null && (_lastArtworkBytes is null || !_lastArtworkBytes.AsSpan().SequenceEqual(artworkBytes)))
