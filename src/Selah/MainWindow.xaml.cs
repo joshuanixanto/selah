@@ -24,6 +24,7 @@ public partial class MainWindow : Window
     private readonly MediaPlayerService _mediaPlayer = new();
     private readonly LyricsService _lyricsService = new();
     private LyricsDocument? _currentLyrics;
+    private int _lastRenderedLyricIndex = int.MinValue;
     private readonly DispatcherTimer _refreshTimer = new() { Interval = TimeSpan.FromSeconds(1) };
     private readonly DispatcherTimer _progressTimer = new() { Interval = TimeSpan.FromMilliseconds(16) };
     private MediaSessionSnapshot? _snapshot;
@@ -336,6 +337,7 @@ public partial class MainWindow : Window
             TrackArtist.Text = snapshot.Artist;
             SourceAppText.Text = snapshot.AppName.ToUpperInvariant();
             _currentLyrics = await _lyricsService.GetLyricsAsync(snapshot.Title, snapshot.Artist, snapshot.Duration);
+            _lastRenderedLyricIndex = int.MinValue;
             RenderLyrics(0);
             PlayPauseButton.Content = snapshot.IsPlaying ? "\uE769" : "\uE768";
             var canSeek = snapshot.CanSeek && snapshot.Duration > TimeSpan.Zero;
@@ -376,17 +378,41 @@ public partial class MainWindow : Window
 
     private void RenderLyrics(double positionSeconds)
     {
-        LyricsStatusText.Inlines.Clear();
-        if (_currentLyrics is null) { LyricsStatusText.Text = "Lyrics not found for this track"; return; }
-        if (!_currentLyrics.IsSynced) { LyricsStatusText.Text = _currentLyrics.PlainText ?? "Lyrics unavailable"; return; }
+        if (_currentLyrics is null)
+        {
+            if (_lastRenderedLyricIndex == -1) return;
+            LyricsStatusText.Text = "Lyrics not found for this track";
+            _lastRenderedLyricIndex = -1;
+            return;
+        }
+
+        if (!_currentLyrics.IsSynced)
+        {
+            if (_lastRenderedLyricIndex == -2) return;
+            LyricsStatusText.Text = _currentLyrics.PlainText ?? "Lyrics unavailable";
+            _lastRenderedLyricIndex = -2;
+            return;
+        }
+
         var lines = _currentLyrics.Lines;
-        if (lines.Count == 0) { LyricsStatusText.Text = "Lyrics unavailable"; return; }
+        if (lines.Count == 0)
+        {
+            LyricsStatusText.Text = "Lyrics unavailable";
+            _lastRenderedLyricIndex = -1;
+            return;
+        }
+
         var activeIndex = -1;
         for (var i = 0; i < lines.Count; i++)
         {
             if (lines[i].Timestamp.TotalSeconds <= positionSeconds) activeIndex = i;
             else break;
         }
+
+        if (activeIndex == _lastRenderedLyricIndex) return;
+        _lastRenderedLyricIndex = activeIndex;
+        LyricsStatusText.Inlines.Clear();
+
         var first = Math.Max(0, activeIndex - 1);
         var last = Math.Min(lines.Count - 1, Math.Max(activeIndex + 4, 4));
         for (var i = first; i <= last; i++)
@@ -394,7 +420,9 @@ public partial class MainWindow : Window
             var lineText = string.IsNullOrWhiteSpace(lines[i].Text) ? "♪" : lines[i].Text;
             LyricsStatusText.Inlines.Add(new System.Windows.Documents.Run(lineText + Environment.NewLine)
             {
-                Foreground = i == activeIndex ? (Brush)FindResource("PrimaryTextBrush") : (Brush)FindResource("MutedTextBrush"),
+                Foreground = i == activeIndex
+                    ? (Brush)FindResource("PrimaryTextBrush")
+                    : (Brush)FindResource("MutedTextBrush"),
                 FontWeight = i == activeIndex ? FontWeights.SemiBold : FontWeights.Normal
             });
         }

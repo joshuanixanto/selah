@@ -176,7 +176,6 @@
                     </Grid>
                 </Grid>
 
-                <TextBlock x:Name="StatusText" Visibility="Collapsed"/>
             </Grid>
         </Grid>
     </Border>
