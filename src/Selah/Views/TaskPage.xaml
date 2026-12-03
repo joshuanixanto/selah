@@ -8,7 +8,7 @@
             <Setter Property="CaretBrush" Value="#C5B78B"/>
             <Setter Property="BorderBrush" Value="#302F25"/>
             <Setter Property="BorderThickness" Value="1"/>
-            <Setter Property="Padding" Value="11,7"/>
+            <Setter Property="Padding" Value="9,1"/>
             <Setter Property="FontSize" Value="10.5"/>
             <Setter Property="VerticalContentAlignment" Value="Center"/>
             <Setter Property="Template">
@@ -22,7 +22,7 @@
                                 <ScrollViewer x:Name="PART_ContentHost"
                                               Margin="{TemplateBinding Padding}"/>
                                 <TextBlock Text="{TemplateBinding Tag}"
-                                           Margin="{TemplateBinding Padding}"
+                                           Margin="9,0"
                                            VerticalAlignment="Center"
                                            Foreground="#777566"
                                            IsHitTestVisible="False">
