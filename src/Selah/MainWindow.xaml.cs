@@ -32,6 +32,8 @@ public partial class MainWindow : Window
     private bool _seekCommitQueued;
     private bool _hasMedia;
     private string? _artworkFingerprint;
+    private TimeSpan? _pendingSeekPosition;
+    private DateTimeOffset _pendingSeekExpiresAt;
 
     public MainWindow()
     {
@@ -40,6 +42,8 @@ public partial class MainWindow : Window
         _progressTimer.Tick += (_, _) => UpdateProgress();
 
         // Listen even when the Slider's internal Thumb marks the routed event handled.
+        SeekSlider.AddHandler(PreviewMouseLeftButtonUpEvent,
+            new MouseButtonEventHandler(SeekSlider_MouseLeftButtonUp), true);
         SeekSlider.AddHandler(MouseLeftButtonUpEvent,
             new MouseButtonEventHandler(SeekSlider_MouseLeftButtonUp), true);
         SeekSlider.AddHandler(Thumb.DragCompletedEvent,
@@ -285,6 +289,34 @@ public partial class MainWindow : Window
         try
         {
             var snapshot = await _mediaPlayer.GetCurrentMediaAsync();
+            if (snapshot is not null && _pendingSeekPosition is { } pending)
+            {
+                var providerPosition = snapshot.Position;
+                if (Math.Abs((providerPosition - pending).TotalSeconds) <= 2.0)
+                {
+                    _pendingSeekPosition = null;
+                }
+                else if (DateTimeOffset.UtcNow < _pendingSeekExpiresAt)
+                {
+                    // Some media providers acknowledge a seek before publishing
+                    // the updated timeline. Keep the requested position visible
+                    // briefly instead of snapping the slider back to stale data.
+                    snapshot = snapshot with
+                    {
+                        Position = pending,
+                        PositionTimestamp = DateTimeOffset.UtcNow
+                    };
+                }
+                else
+                {
+                    _pendingSeekPosition = null;
+                }
+            }
+            else if (snapshot is null)
+            {
+                _pendingSeekPosition = null;
+            }
+
             _snapshot = snapshot;
             _hasMedia = snapshot is not null;
 
@@ -398,6 +430,8 @@ public partial class MainWindow : Window
             var accepted = await _mediaPlayer.SeekAsync(requested);
             if (accepted)
             {
+                _pendingSeekPosition = requested;
+                _pendingSeekExpiresAt = DateTimeOffset.UtcNow.AddSeconds(2.5);
                 _snapshot = _snapshot with
                 {
                     Position = requested,
@@ -408,7 +442,8 @@ public partial class MainWindow : Window
             }
             else
             {
-                StatusText.Text = "The active media app rejected seeking";
+                _pendingSeekPosition = null;
+                StatusText.Text = "This media app rejected the seek request";
                 _isSeeking = false;
                 _seekCommitQueued = false;
                 await RefreshMediaAsync();
@@ -416,6 +451,7 @@ public partial class MainWindow : Window
         }
         catch (Exception ex)
         {
+            _pendingSeekPosition = null;
             StatusText.Text = "Seek failed: " + ex.Message;
             _isSeeking = false;
             _seekCommitQueued = false;

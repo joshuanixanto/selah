@@ -3,12 +3,12 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              StartupUri="MainWindow.xaml">
     <Application.Resources>
-        <SolidColorBrush x:Key="IslandBrush" Color="#050505"/>
-        <SolidColorBrush x:Key="SurfaceBrush" Color="#151515"/>
-        <SolidColorBrush x:Key="SurfaceHoverBrush" Color="#222222"/>
-        <SolidColorBrush x:Key="PrimaryTextBrush" Color="#F5F5F5"/>
-        <SolidColorBrush x:Key="MutedTextBrush" Color="#858585"/>
-        <SolidColorBrush x:Key="AccentBrush" Color="#B8F28B"/>
-        <SolidColorBrush x:Key="BorderBrush" Color="#242424"/>
+        <SolidColorBrush x:Key="IslandBrush" Color="#080907"/>
+        <SolidColorBrush x:Key="SurfaceBrush" Color="#151710"/>
+        <SolidColorBrush x:Key="SurfaceHoverBrush" Color="#22251B"/>
+        <SolidColorBrush x:Key="PrimaryTextBrush" Color="#F1EEE5"/>
+        <SolidColorBrush x:Key="MutedTextBrush" Color="#969486"/>
+        <SolidColorBrush x:Key="AccentBrush" Color="#C5B78B"/>
+        <SolidColorBrush x:Key="BorderBrush" Color="#302F25"/>
     </Application.Resources>
 </Application>

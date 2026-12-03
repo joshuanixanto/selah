@@ -106,8 +106,8 @@ public sealed class MediaPlayerService : IDisposable
 
     private GlobalSystemMediaTransportControlsSession? GetSession()
     {
-        var current = _manager?.GetCurrentSession();
-        if (current is not null) _activeSession = current;
+        // Keep commands bound to the session whose metadata/timeline is currently
+        // displayed. RefreshMediaAsync selects a new active session when needed.
         return _activeSession;
     }
 
