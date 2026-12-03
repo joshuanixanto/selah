@@ -10,9 +10,9 @@
     <RootNamespace>Selah</RootNamespace>
   </PropertyGroup>
   <ItemGroup>
-    <Resource Include="Assets//Fonts//Inter.ttf" />
-    <Resource Include="Assets//Fonts//CormorantGaramond.ttf" />
-    <Content Include="Assets//Fonts//Inter-OFL.txt" CopyToOutputDirectory="PreserveNewest" />
-    <Content Include="Assets//Fonts//CormorantGaramond-OFL.txt" CopyToOutputDirectory="PreserveNewest" />
+    <Resource Include="Assets/Fonts/Inter.ttf" />
+    <Resource Include="Assets/Fonts/CormorantGaramond.ttf" />
+    <Content Include="Assets/Fonts/Inter-OFL.txt" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="Assets/Fonts/CormorantGaramond-OFL.txt" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>
