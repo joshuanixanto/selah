@@ -257,6 +257,7 @@ public partial class MainWindow : Window
         if (_snapshot is null || !SeekSlider.IsEnabled)
         {
             _isSeeking = false;
+            _seekCommitQueued = false;
             return;
         }
 
@@ -279,12 +280,16 @@ public partial class MainWindow : Window
             else
             {
                 StatusText.Text = "The active media app rejected seeking";
+                _isSeeking = false;
+                _seekCommitQueued = false;
                 await RefreshMediaAsync();
             }
         }
         catch (Exception ex)
         {
             StatusText.Text = "Seek failed: " + ex.Message;
+            _isSeeking = false;
+            _seekCommitQueued = false;
             await RefreshMediaAsync();
         }
         finally
