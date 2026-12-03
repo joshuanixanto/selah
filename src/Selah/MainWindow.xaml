@@ -112,6 +112,9 @@
                                 Background="#1B1C15" HorizontalAlignment="Left"
                                 VerticalAlignment="Top" ClipToBounds="True">
                             <Grid>
+                                <Grid.Clip>
+                                    <RectangleGeometry Rect="0,0,164,164" RadiusX="25" RadiusY="25"/>
+                                </Grid.Clip>
                                 <TextBlock Text="♫" FontFamily="Georgia" FontSize="38"
                                            Foreground="{StaticResource AccentBrush}"
                                            HorizontalAlignment="Center" VerticalAlignment="Center"/>
