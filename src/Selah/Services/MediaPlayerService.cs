@@ -85,23 +85,39 @@ public sealed class MediaPlayerService : IDisposable
         var session = GetSession();
         if (session is null) return false;
 
-        var timeline = session.GetTimelineProperties();
-        var duration = timeline.EndTime - timeline.StartTime;
-        if (duration <= TimeSpan.Zero) return false;
+        // Browser media sessions can transiently reject a position change while
+        // their timeline is being refreshed. Re-read the timeline and retry a
+        // small, bounded number of times instead of requiring repeated user input.
+        var retryDelays = new[] { 0, 120, 240 };
+        foreach (var delayMs in retryDelays)
+        {
+            if (delayMs > 0)
+                await Task.Delay(delayMs);
 
-        var requested = TimeSpan.FromTicks(Math.Clamp(positionFromStart.Ticks, 0, duration.Ticks));
-        var target = timeline.StartTime + requested;
+            var timeline = session.GetTimelineProperties();
+            var duration = timeline.EndTime - timeline.StartTime;
+            if (duration <= TimeSpan.Zero)
+                continue;
 
-        // Min/MaxSeekTime can be unset or inconsistent in some media providers.
-        // Use them only when they describe a valid range; otherwise use StartTime/EndTime.
-        var min = timeline.MinSeekTime;
-        var max = timeline.MaxSeekTime;
-        if (max > min)
-            target = TimeSpan.FromTicks(Math.Clamp(target.Ticks, min.Ticks, max.Ticks));
-        else
-            target = TimeSpan.FromTicks(Math.Clamp(target.Ticks, timeline.StartTime.Ticks, timeline.EndTime.Ticks));
+            var requested = TimeSpan.FromTicks(
+                Math.Clamp(positionFromStart.Ticks, 0, duration.Ticks));
+            var target = timeline.StartTime + requested;
 
-        return await session.TryChangePlaybackPositionAsync(target.Ticks);
+            // Min/MaxSeekTime can be unset or inconsistent in some media providers.
+            // Use them only when they describe a valid range; otherwise use StartTime/EndTime.
+            var min = timeline.MinSeekTime;
+            var max = timeline.MaxSeekTime;
+            if (max > min)
+                target = TimeSpan.FromTicks(Math.Clamp(target.Ticks, min.Ticks, max.Ticks));
+            else
+                target = TimeSpan.FromTicks(Math.Clamp(
+                    target.Ticks, timeline.StartTime.Ticks, timeline.EndTime.Ticks));
+
+            if (await session.TryChangePlaybackPositionAsync(target.Ticks))
+                return true;
+        }
+
+        return false;
     }
 
     private GlobalSystemMediaTransportControlsSession? GetSession()
