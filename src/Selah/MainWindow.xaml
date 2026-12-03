@@ -15,7 +15,7 @@
             <Setter Property="Background" Value="#171811"/>
             <Setter Property="BorderBrush" Value="#302F25"/>
             <Setter Property="BorderThickness" Value="1"/>
-            <Setter Property="FontFamily" Value="Segoe Fluent Icons"/>
+            <Setter Property="FontFamily" Value="Segoe MDL2 Assets"/>
             <Setter Property="FontSize" Value="14"/>
             <Setter Property="Cursor" Value="Hand"/>
             <Setter Property="Template">
@@ -48,9 +48,10 @@
                 <Setter.Value>
                     <ControlTemplate TargetType="Slider">
                         <Grid x:Name="Root" Height="22" Background="Transparent">
+                            <Border Height="3" Background="#35362C" CornerRadius="2" VerticalAlignment="Center"/>
                             <Track x:Name="PART_Track" VerticalAlignment="Center" IsDirectionReversed="False">
                                 <Track.DecreaseRepeatButton>
-                                    <RepeatButton Command="Slider.DecreaseLarge" IsTabStop="False"
+                                    <RepeatButton Command="{x:Static Slider.DecreaseLarge}" IsTabStop="False"
                                                   Background="Transparent" BorderThickness="0" Height="4"/>
                                 </Track.DecreaseRepeatButton>
                                 <Track.Thumb>
@@ -66,7 +67,7 @@
                                     </Thumb>
                                 </Track.Thumb>
                                 <Track.IncreaseRepeatButton>
-                                    <RepeatButton Command="Slider.IncreaseLarge" IsTabStop="False"
+                                    <RepeatButton Command="{x:Static Slider.IncreaseLarge}" IsTabStop="False"
                                                   Background="Transparent" BorderThickness="0" Height="4"/>
                                 </Track.IncreaseRepeatButton>
                             </Track>
@@ -130,7 +131,7 @@
                         <TextBlock Text="Ⅱ" FontFamily="Georgia" Foreground="{StaticResource AccentBrush}"
                                    FontSize="12" Margin="0,0,8,0"/>
                         <TextBlock Text="SELAH" Foreground="{StaticResource PrimaryTextBrush}"
-                                   FontSize="9" FontWeight="Bold" CharacterSpacing="180"/>
+                                   FontSize="9" FontWeight="Bold"/>
                         <TextBlock Text="  /  A MOMENT TO LISTEN" Foreground="{StaticResource MutedTextBrush}"
                                    FontSize="8" VerticalAlignment="Center"/>
                     </StackPanel>
@@ -171,7 +172,7 @@
                         </Grid.RowDefinitions>
                         <StackPanel Orientation="Horizontal">
                             <TextBlock Text="LYRICS" Foreground="{StaticResource MutedTextBrush}"
-                                       FontSize="8" FontWeight="SemiBold" CharacterSpacing="130"/>
+                                       FontSize="8" FontWeight="SemiBold"/>
                             <Border Background="#1D1E17" CornerRadius="7" Padding="7,2" Margin="8,-3,0,0">
                                 <TextBlock Text="SOON" Foreground="{StaticResource AccentBrush}" FontSize="7"/>
                             </Border>
