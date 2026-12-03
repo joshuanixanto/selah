@@ -132,7 +132,7 @@
                                    FontSize="8" FontWeight="SemiBold"/>
                         <TextBlock x:Name="LyricsStatusText" Grid.Row="1"
                                    Text="Let the music settle. Lyrics will find their place here."
-                                   Foreground="#A09D8E" FontSize="11.5" LineHeight="18.5"
+                                   Foreground="#A09D8E" FontSize="14.5" LineHeight="22"
                                    TextWrapping="Wrap" Margin="0,1,4,0" VerticalAlignment="Top"/>
                         <StackPanel Grid.Row="2" VerticalAlignment="Bottom">
                             <Canvas x:Name="SeekBarSurface" Height="22" Background="Transparent"
