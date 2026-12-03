@@ -190,8 +190,8 @@
                 </Grid>
 
             </Grid>
-                </Grid>
                 <views:TaskPage x:Name="TaskPageContent" Visibility="Collapsed"/>
+            </Grid>
         </Grid>
     </Border>
 </Window>
