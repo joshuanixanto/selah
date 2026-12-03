@@ -68,6 +68,50 @@
                 </Setter.Value>
             </Setter>
         </Style>
+        <Style x:Key="TaskCheckBox" TargetType="CheckBox">
+            <Setter Property="Width" Value="16"/>
+            <Setter Property="Height" Value="16"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+            <Setter Property="HorizontalAlignment" Value="Center"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="CheckBox">
+                        <Border x:Name="CheckSurface"
+                                Width="16" Height="16"
+                                Background="#171811"
+                                BorderBrush="#625E49"
+                                BorderThickness="1"
+                                CornerRadius="5">
+                            <Path x:Name="CheckMark"
+                                  Data="M 3,8 L 6.5,11.5 L 13,4.5"
+                                  Stroke="#17170F"
+                                  StrokeThickness="1.8"
+                                  StrokeStartLineCap="Round"
+                                  StrokeEndLineCap="Round"
+                                  StrokeLineJoin="Round"
+                                  Visibility="Collapsed"
+                                  HorizontalAlignment="Center"
+                                  VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="CheckSurface" Property="BorderBrush" Value="#C5B78B"/>
+                                <Setter TargetName="CheckSurface" Property="Background" Value="#24251B"/>
+                            </Trigger>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="CheckSurface" Property="Background" Value="#C5B78B"/>
+                                <Setter TargetName="CheckSurface" Property="BorderBrush" Value="#C5B78B"/>
+                                <Setter TargetName="CheckMark" Property="Visibility" Value="Visible"/>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter TargetName="CheckSurface" Property="Opacity" Value="0.45"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
         <Style x:Key="TaskActionButton" TargetType="Button">
             <Setter Property="Foreground" Value="#17170F"/>
             <Setter Property="Background" Value="#C5B78B"/>
@@ -167,7 +211,22 @@
                 </ListBox.ItemContainerStyle>
                 <ListBox.ItemTemplate>
                     <DataTemplate>
-                        <Border Background="#11120D" CornerRadius="9" Padding="9,6">
+                        <Border x:Name="TaskCardBorder" Background="#11120D"
+                                BorderBrush="#24251B" BorderThickness="1"
+                                CornerRadius="10" Padding="10,7">
+                            <Border.Style>
+                                <Style TargetType="Border">
+                                    <Setter Property="Background" Value="#11120D"/>
+                                    <Setter Property="BorderBrush" Value="#24251B"/>
+                                    <Setter Property="BorderThickness" Value="1"/>
+                                    <Style.Triggers>
+                                        <Trigger Property="IsMouseOver" Value="True">
+                                            <Setter Property="Background" Value="#171811"/>
+                                            <Setter Property="BorderBrush" Value="#454231"/>
+                                        </Trigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Border.Style>
                             <Grid>
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="22"/>
@@ -175,14 +234,10 @@
                                     <ColumnDefinition Width="26"/>
                                     <ColumnDefinition Width="26"/>
                                 </Grid.ColumnDefinitions>
-                                <CheckBox IsChecked="{Binding IsCompleted, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                                          VerticalAlignment="Center"
+                                <CheckBox Style="{StaticResource TaskCheckBox}"
+                                          IsChecked="{Binding IsCompleted, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                                           Checked="TaskCompletion_Changed"
-                                          Unchecked="TaskCompletion_Changed">
-                                    <CheckBox.LayoutTransform>
-                                        <ScaleTransform ScaleX="0.85" ScaleY="0.85"/>
-                                    </CheckBox.LayoutTransform>
-                                </CheckBox>
+                                          Unchecked="TaskCompletion_Changed"/>
                                 <StackPanel Grid.Column="1" VerticalAlignment="Center">
                                     <TextBlock Text="{Binding Title}"
                                                FontSize="12" TextTrimming="CharacterEllipsis">
