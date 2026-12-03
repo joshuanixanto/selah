@@ -3,6 +3,8 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              StartupUri="MainWindow.xaml">
     <Application.Resources>
+        <FontFamily x:Key="InterFont">pack://application:,,,/Assets/Fonts/#Inter</FontFamily>
+        <FontFamily x:Key="CormorantFont">pack://application:,,,/Assets/Fonts/#Cormorant Garamond</FontFamily>
         <SolidColorBrush x:Key="IslandBrush" Color="#080907"/>
         <SolidColorBrush x:Key="SurfaceBrush" Color="#151710"/>
         <SolidColorBrush x:Key="SurfaceHoverBrush" Color="#22251B"/>
