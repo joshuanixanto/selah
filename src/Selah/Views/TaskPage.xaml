@@ -20,10 +20,10 @@
                                 CornerRadius="10">
                             <Grid>
                                 <ScrollViewer x:Name="PART_ContentHost"
-                                              Margin="9,0" VerticalAlignment="Center"/>
+                                              Margin="{TemplateBinding Padding}" VerticalAlignment="Center"/>
                                 <TextBlock Text="{TemplateBinding Tag}"
                                            FontSize="{TemplateBinding FontSize}"
-                                           Margin="9,0"
+                                           Margin="{TemplateBinding Padding}"
                                            VerticalAlignment="Center"
                                            Foreground="#777566"
                                            IsHitTestVisible="False">
@@ -123,18 +123,18 @@
         <Grid Grid.Row="1" Margin="0,2,0,5">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="*"/>
-                <ColumnDefinition Width="98"/>
+                <ColumnDefinition Width="82"/>
                 <ColumnDefinition Width="58"/>
                 <ColumnDefinition Width="26"/>
                 <ColumnDefinition Width="34"/>
             </Grid.ColumnDefinitions>
             <TextBox x:Name="TaskTitleInput" Style="{StaticResource TaskInput}"
-                     Margin="0,0,6,0" Tag="Add a task..."
+                     Margin="0,0,6,0" Tag="Add a task..." Padding="12,0"
                      KeyDown="TaskTitleInput_KeyDown"/>
             <TextBox x:Name="DueDateInput" Grid.Column="1" Style="{StaticResource TaskInput}"
-                     Margin="0,0,6,0" FontSize="9" Tag="DD/MM/YYYY" TextChanged="DueDateInput_TextChanged" PreviewKeyDown="DateTimeInput_PreviewKeyDown"/>
+                     Margin="0,0,6,0" FontSize="9" Padding="6,0" Tag="DD/MM/YYYY" TextChanged="DueDateInput_TextChanged" PreviewKeyDown="DateTimeInput_PreviewKeyDown"/>
             <TextBox x:Name="DueTimeInput" Grid.Column="2" Style="{StaticResource TaskInput}"
-                     Margin="0,0,6,0" FontSize="9" Tag="HH:MM" TextChanged="DueTimeInput_TextChanged" PreviewKeyDown="DateTimeInput_PreviewKeyDown"/>
+                     Margin="0,0,6,0" FontSize="9" Padding="4,0" Tag="HH:MM" TextChanged="DueTimeInput_TextChanged" PreviewKeyDown="DateTimeInput_PreviewKeyDown"/>
             <Button x:Name="CancelEditButton" Grid.Column="3" Content="×"
                     Visibility="Collapsed" Background="Transparent" BorderThickness="0"
                     Foreground="#969486" FontSize="15" Cursor="Hand"
