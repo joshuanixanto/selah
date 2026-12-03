@@ -143,43 +143,63 @@ public partial class MainWindow : Window
 
     private void AnimateWindowTo(double width, double height, int durationMs, Action? completed = null)
     {
-        // Animate the window's horizontal position together with its size.
-        // Previously Left jumped to the final centered position immediately,
-        // while Width was still changing; that mismatch looked like a visual hitch.
+        // Run the transition in two distinct phases:
+        // 1. Resize horizontally and keep the current height.
+        // 2. Only after width/centering finishes, animate the height.
+        // This makes opening feel like "widen, then drop" and closing
+        // like "narrow, then rise" instead of moving on both axes at once.
+        var startWidth = ActualWidth;
+        var startHeight = ActualHeight;
+        var startLeft = Left;
+
+        // Stop previous clocks and preserve their current rendered values.
+        // This also makes rapid pointer re-entry reverse from the current size.
+        BeginAnimation(WidthProperty, null);
+        BeginAnimation(HeightProperty, null);
+        BeginAnimation(LeftProperty, null);
+        Width = startWidth;
+        Height = startHeight;
+        Left = startLeft;
+        Top = 0;
+
         var duration = TimeSpan.FromMilliseconds(durationMs);
         var easing = new SineEase { EasingMode = EasingMode.EaseInOut };
         var targetLeft = (SystemParameters.PrimaryScreenWidth - width) / 2;
 
-        var widthAnimation = new DoubleAnimation(ActualWidth, width, duration)
+        var widthAnimation = new DoubleAnimation(startWidth, width, duration)
         {
             EasingFunction = easing,
             FillBehavior = FillBehavior.Stop
         };
-        var heightAnimation = new DoubleAnimation(ActualHeight, height, duration)
-        {
-            EasingFunction = easing,
-            FillBehavior = FillBehavior.Stop
-        };
-        var leftAnimation = new DoubleAnimation(Left, targetLeft, duration)
+        var leftAnimation = new DoubleAnimation(startLeft, targetLeft, duration)
         {
             EasingFunction = easing,
             FillBehavior = FillBehavior.Stop
         };
 
         widthAnimation.Completed += (_, _) => Width = width;
-        heightAnimation.Completed += (_, _) =>
-        {
-            Height = height;
-            completed?.Invoke();
-        };
         leftAnimation.Completed += (_, _) => Left = targetLeft;
 
-        // BeginAnimation replaces any in-flight animation on the same property,
-        // so rapid hover/click/leave transitions start from the current visual value.
+        // Phase one: finish the width and horizontal centering before moving vertically.
+        widthAnimation.Completed += (_, _) =>
+        {
+            var heightAnimation = new DoubleAnimation(startHeight, height, duration)
+            {
+                EasingFunction = new SineEase { EasingMode = EasingMode.EaseInOut },
+                FillBehavior = FillBehavior.Stop
+            };
+
+            heightAnimation.Completed += (_, _) =>
+            {
+                Height = height;
+                completed?.Invoke();
+            };
+
+            BeginAnimation(HeightProperty, heightAnimation);
+        };
+
         BeginAnimation(WidthProperty, widthAnimation);
-        BeginAnimation(HeightProperty, heightAnimation);
         BeginAnimation(LeftProperty, leftAnimation);
-        Top = 0;
     }
 
     private void PositionWindow(double width, double height)
