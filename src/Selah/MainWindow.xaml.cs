@@ -124,7 +124,7 @@ public partial class MainWindow : Window
             HoverPeekContent.Opacity = 1;
             NotchContent.Visibility = Visibility.Visible;
             _isClosing = false;
-        });
+        }, heightFirst: true);
     }
 
     private void IslandSurface_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
@@ -141,19 +141,15 @@ public partial class MainWindow : Window
         e.Handled = true;
     }
 
-    private void AnimateWindowTo(double width, double height, int durationMs, Action? completed = null)
+    private void AnimateWindowTo(double width, double height, int durationMs, Action? completed = null, bool heightFirst = false)
     {
-        // Run the transition in two distinct phases:
-        // 1. Resize horizontally and keep the current height.
-        // 2. Only after width/centering finishes, animate the height.
-        // This makes opening feel like "widen, then drop" and closing
-        // like "narrow, then rise" instead of moving on both axes at once.
+        // Opening: widen first, then change height.
+        // Closing: change height first, then narrow.
         var startWidth = ActualWidth;
         var startHeight = ActualHeight;
         var startLeft = Left;
 
-        // Stop previous clocks and preserve their current rendered values.
-        // This also makes rapid pointer re-entry reverse from the current size.
+        // Preserve the current rendered size when cancelling an in-flight transition.
         BeginAnimation(WidthProperty, null);
         BeginAnimation(HeightProperty, null);
         BeginAnimation(LeftProperty, null);
@@ -163,43 +159,50 @@ public partial class MainWindow : Window
         Top = 0;
 
         var duration = TimeSpan.FromMilliseconds(durationMs);
-        var easing = new SineEase { EasingMode = EasingMode.EaseInOut };
         var targetLeft = (SystemParameters.PrimaryScreenWidth - width) / 2;
 
-        var widthAnimation = new DoubleAnimation(startWidth, width, duration)
+        void AnimateWidth(Action? next)
         {
-            EasingFunction = easing,
-            FillBehavior = FillBehavior.Stop
-        };
-        var leftAnimation = new DoubleAnimation(startLeft, targetLeft, duration)
-        {
-            EasingFunction = easing,
-            FillBehavior = FillBehavior.Stop
-        };
-
-        widthAnimation.Completed += (_, _) => Width = width;
-        leftAnimation.Completed += (_, _) => Left = targetLeft;
-
-        // Phase one: finish the width and horizontal centering before moving vertically.
-        widthAnimation.Completed += (_, _) =>
-        {
-            var heightAnimation = new DoubleAnimation(startHeight, height, duration)
+            var widthAnimation = new DoubleAnimation(ActualWidth, width, duration)
+            {
+                EasingFunction = new SineEase { EasingMode = EasingMode.EaseInOut },
+                FillBehavior = FillBehavior.Stop
+            };
+            var leftAnimation = new DoubleAnimation(Left, targetLeft, duration)
             {
                 EasingFunction = new SineEase { EasingMode = EasingMode.EaseInOut },
                 FillBehavior = FillBehavior.Stop
             };
 
+            widthAnimation.Completed += (_, _) =>
+            {
+                Width = width;
+                next?.Invoke();
+            };
+            leftAnimation.Completed += (_, _) => Left = targetLeft;
+            BeginAnimation(WidthProperty, widthAnimation);
+            BeginAnimation(LeftProperty, leftAnimation);
+        }
+
+        void AnimateHeight(Action? next)
+        {
+            var heightAnimation = new DoubleAnimation(ActualHeight, height, duration)
+            {
+                EasingFunction = new SineEase { EasingMode = EasingMode.EaseInOut },
+                FillBehavior = FillBehavior.Stop
+            };
             heightAnimation.Completed += (_, _) =>
             {
                 Height = height;
-                completed?.Invoke();
+                next?.Invoke();
             };
-
             BeginAnimation(HeightProperty, heightAnimation);
-        };
+        }
 
-        BeginAnimation(WidthProperty, widthAnimation);
-        BeginAnimation(LeftProperty, leftAnimation);
+        if (heightFirst)
+            AnimateHeight(() => AnimateWidth(completed));
+        else
+            AnimateWidth(() => AnimateHeight(completed));
     }
 
     private void PositionWindow(double width, double height)
