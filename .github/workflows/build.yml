@@ -2,7 +2,7 @@ name: Build Selah
 
 on:
   push:
-    branches: [main, "music-player", "task-management"]
+    branches: ["*"]
   pull_request:
     branches: [main]
   workflow_dispatch:

@@ -57,24 +57,30 @@ public partial class TaskPage : UserControl
     {
         if (DueDateInput.Text == DatePlaceholder)
             DueDateInput.Clear();
+        DueDateInput.Foreground = (System.Windows.Media.Brush)new System.Windows.Media.BrushConverter().ConvertFromString("#F1EEE5")!;
     }
 
     private void DueDateInput_LostKeyboardFocus(object sender, KeyboardFocusChangedEventArgs e)
     {
         if (string.IsNullOrWhiteSpace(DueDateInput.Text))
             DueDateInput.Text = DatePlaceholder;
+        if (DueDateInput.Text == DatePlaceholder)
+            DueDateInput.Foreground = (System.Windows.Media.Brush)new System.Windows.Media.BrushConverter().ConvertFromString("#969486")!;
     }
 
     private void DueTimeInput_GotKeyboardFocus(object sender, KeyboardFocusChangedEventArgs e)
     {
         if (DueTimeInput.Text == TimePlaceholder)
             DueTimeInput.Clear();
+        DueTimeInput.Foreground = (System.Windows.Media.Brush)new System.Windows.Media.BrushConverter().ConvertFromString("#F1EEE5")!;
     }
 
     private void DueTimeInput_LostKeyboardFocus(object sender, KeyboardFocusChangedEventArgs e)
     {
         if (string.IsNullOrWhiteSpace(DueTimeInput.Text))
             DueTimeInput.Text = TimePlaceholder;
+        if (DueTimeInput.Text == TimePlaceholder)
+            DueTimeInput.Foreground = (System.Windows.Media.Brush)new System.Windows.Media.BrushConverter().ConvertFromString("#969486")!;
     }
 
     private void TaskTitleInput_KeyDown(object sender, KeyEventArgs e)
@@ -130,8 +136,12 @@ public partial class TaskPage : UserControl
 
         var task = new TaskItem { Title = title, DueAt = dueAt };
         _tasks.Insert(0, task);
-        _taskService.Save(_tasks);
+        PersistTasks();
         TaskTitleInput.Clear();
+        DueDateInput.Text = DatePlaceholder;
+        DueDateInput.Foreground = (System.Windows.Media.Brush)new System.Windows.Media.BrushConverter().ConvertFromString("#969486")!;
+        DueTimeInput.Text = TimePlaceholder;
+        DueTimeInput.Foreground = (System.Windows.Media.Brush)new System.Windows.Media.BrushConverter().ConvertFromString("#969486")!;
         TaskTitleInput.Focus();
         TaskStatusText.Text = "Task added";
         RefreshTaskCount();
@@ -141,7 +151,7 @@ public partial class TaskPage : UserControl
     {
         if (IsLoaded)
         {
-            _taskService.Save(_tasks);
+            PersistTasks();
             RefreshTaskCount();
         }
     }
@@ -152,9 +162,22 @@ public partial class TaskPage : UserControl
             return;
 
         _tasks.Remove(task);
-        _taskService.Save(_tasks);
+        PersistTasks();
         TaskStatusText.Text = "Task deleted";
         RefreshTaskCount();
+    }
+
+
+    private void PersistTasks()
+    {
+        try
+        {
+            _taskService.Save(_tasks);
+        }
+        catch
+        {
+            TaskStatusText.Text = "Unable to save tasks";
+        }
     }
 
     private void RefreshTaskCount()
