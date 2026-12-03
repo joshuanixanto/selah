@@ -155,11 +155,11 @@
                                     LostMouseCapture="SeekBar_LostMouseCapture"
                                     SizeChanged="SeekBar_SizeChanged">
                                 <Border Height="3" Background="#35362C" CornerRadius="2"
-                                        Canvas.Left="6" VerticalAlignment="Center"
+                                        Canvas.Left="6" Canvas.Top="9.5"
                                         Width="0" x:Name="SeekTrack"/>
                                 <Border x:Name="SeekProgress" Height="3" Width="0"
                                         Background="{StaticResource AccentBrush}" CornerRadius="2"
-                                        Canvas.Left="6" VerticalAlignment="Center"/>
+                                        Canvas.Left="6" Canvas.Top="9.5"/>
                                 <Ellipse x:Name="SeekThumb" Width="12" Height="12"
                                          Fill="#F1EEE5" Stroke="{StaticResource AccentBrush}"
                                          StrokeThickness="2" Canvas.Left="0" Canvas.Top="5"/>
