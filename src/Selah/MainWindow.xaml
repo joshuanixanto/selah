@@ -1,6 +1,7 @@
 <Window x:Class="Selah.MainWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:views="clr-namespace:Selah.Views"
         Title="Selah" Width="112" Height="7" MinWidth="112" MinHeight="7"
         MaxWidth="580" MaxHeight="360"
         WindowStyle="None" ResizeMode="NoResize" AllowsTransparency="True"
@@ -84,7 +85,10 @@
                 </Grid>
             </Grid>
 
-            <Grid x:Name="ExpandedContent" Visibility="Collapsed" Margin="16,11,16,11">
+            <Grid x:Name="ExpandedContent" Visibility="Collapsed" Margin="16,11,16,11" Background="Transparent"
+                  PreviewMouseLeftButtonDown="ExpandedContent_PreviewMouseLeftButtonDown"
+                  PreviewMouseLeftButtonUp="ExpandedContent_PreviewMouseLeftButtonUp">
+                <Grid x:Name="PlayerPageContent">
                 <Grid.RowDefinitions>
                     <RowDefinition Height="24"/>
                     <RowDefinition Height="*"/>
@@ -186,6 +190,8 @@
                 </Grid>
 
             </Grid>
+                </Grid>
+                <views:TaskPage x:Name="TaskPageContent" Visibility="Collapsed"/>
         </Grid>
     </Border>
 </Window>

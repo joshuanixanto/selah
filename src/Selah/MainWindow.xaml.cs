@@ -158,8 +158,56 @@ public partial class MainWindow : Window
             ExpandedContent.Opacity = 1;
             HoverPeekContent.Opacity = 1;
             NotchContent.Visibility = Visibility.Visible;
+            ShowPlayerPage();
             _isClosing = false;
         }
+    }
+
+
+    private Point? _pageSwipeStart;
+    private bool _showingTasks;
+
+    private void ExpandedContent_PreviewMouseLeftButtonDown(object sender, MouseButtonEventArgs e)
+    {
+        if (!_isExpanded)
+            return;
+
+        _pageSwipeStart = e.GetPosition(ExpandedContent);
+    }
+
+    private void ExpandedContent_PreviewMouseLeftButtonUp(object sender, MouseButtonEventArgs e)
+    {
+        if (!_isExpanded || _pageSwipeStart is not { } start)
+            return;
+
+        _pageSwipeStart = null;
+        var end = e.GetPosition(ExpandedContent);
+        var deltaX = end.X - start.X;
+        var deltaY = end.Y - start.Y;
+
+        // Require a deliberate horizontal gesture so ordinary clicks on media
+        // controls and task rows do not accidentally change pages.
+        if (Math.Abs(deltaX) < 72 || Math.Abs(deltaX) < Math.Abs(deltaY) * 1.25)
+            return;
+
+        if (deltaX < 0 && !_showingTasks)
+            ShowTasksPage();
+        else if (deltaX > 0 && _showingTasks)
+            ShowPlayerPage();
+    }
+
+    private void ShowTasksPage()
+    {
+        _showingTasks = true;
+        PlayerPageContent.Visibility = Visibility.Collapsed;
+        TaskPageContent.Visibility = Visibility.Visible;
+    }
+
+    private void ShowPlayerPage()
+    {
+        _showingTasks = false;
+        TaskPageContent.Visibility = Visibility.Collapsed;
+        PlayerPageContent.Visibility = Visibility.Visible;
     }
 
     private void IslandSurface_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
