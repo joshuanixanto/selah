@@ -25,6 +25,8 @@ public partial class MainWindow : Window
     private readonly DispatcherTimer _progressTimer = new() { Interval = TimeSpan.FromMilliseconds(150) };
     private MediaSessionSnapshot? _snapshot;
     private bool _isExpanded;
+    private bool _isClosing;
+    private int _transitionVersion;
     private bool _isRefreshing;
     private bool _isSeeking;
     private bool _seekCommitQueued;
@@ -55,25 +57,71 @@ public partial class MainWindow : Window
 
     private void Window_MouseEnter(object sender, MouseEventArgs e)
     {
-        if (_isExpanded || HoverPeekContent.Visibility == Visibility.Visible)
+        if (_isExpanded)
             return;
 
+        if (!_isClosing && HoverPeekContent.Visibility == Visibility.Visible)
+            return;
+
+        // A pointer re-entry cancels the pending close and reverses from the
+        // current animated size instead of allowing two transitions to compete.
+        _transitionVersion++;
+        _isClosing = false;
         NotchContent.Visibility = Visibility.Collapsed;
         HoverPeekContent.Visibility = Visibility.Visible;
+        HoverPeekContent.BeginAnimation(OpacityProperty, null);
+        HoverPeekContent.Opacity = 1;
         AnimateWindowTo(PeekWidth, PeekHeight, 190);
     }
 
     private void Window_MouseLeave(object sender, MouseEventArgs e)
     {
-        if (_isExpanded)
-        {
-            _isExpanded = false;
-            ExpandedContent.Visibility = Visibility.Collapsed;
-        }
+        CloseToIdle();
+    }
 
-        HoverPeekContent.Visibility = Visibility.Collapsed;
-        NotchContent.Visibility = Visibility.Visible;
-        AnimateWindowTo(IdleWidth, IdleHeight, 150);
+    private void CloseToIdle()
+    {
+        if (_isClosing)
+            return;
+
+        _isClosing = true;
+        _isExpanded = false;
+        var transition = ++_transitionVersion;
+
+        // Fade the current content first so it does not appear to be abruptly
+        // cut off while the transparent window is shrinking around it.
+        var visibleContent = ExpandedContent.Visibility == Visibility.Visible
+            ? ExpandedContent
+            : HoverPeekContent;
+        var fadeOut = new DoubleAnimation(visibleContent.Opacity, 0,
+            TimeSpan.FromMilliseconds(85))
+        {
+            EasingFunction = new SineEase { EasingMode = EasingMode.EaseIn },
+            FillBehavior = FillBehavior.Stop
+        };
+        fadeOut.Completed += (_, _) =>
+        {
+            if (transition != _transitionVersion || !_isClosing)
+                return;
+
+            visibleContent.Opacity = 1;
+            visibleContent.Visibility = Visibility.Collapsed;
+            NotchContent.Visibility = Visibility.Visible;
+        };
+        visibleContent.BeginAnimation(OpacityProperty, fadeOut);
+
+        AnimateWindowTo(IdleWidth, IdleHeight, 220, () =>
+        {
+            if (transition != _transitionVersion || !_isClosing)
+                return;
+
+            ExpandedContent.Visibility = Visibility.Collapsed;
+            HoverPeekContent.Visibility = Visibility.Collapsed;
+            ExpandedContent.Opacity = 1;
+            HoverPeekContent.Opacity = 1;
+            NotchContent.Visibility = Visibility.Visible;
+            _isClosing = false;
+        });
     }
 
     private void IslandSurface_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
@@ -81,6 +129,8 @@ public partial class MainWindow : Window
         if (_isExpanded)
             return;
 
+        _transitionVersion++;
+        _isClosing = false;
         _isExpanded = true;
         HoverPeekContent.Visibility = Visibility.Collapsed;
         ExpandedContent.Visibility = Visibility.Visible;
@@ -88,7 +138,7 @@ public partial class MainWindow : Window
         e.Handled = true;
     }
 
-    private void AnimateWindowTo(double width, double height, int durationMs)
+    private void AnimateWindowTo(double width, double height, int durationMs, Action? completed = null)
     {
         // Animate the window's horizontal position together with its size.
         // Previously Left jumped to the final centered position immediately,
@@ -114,7 +164,11 @@ public partial class MainWindow : Window
         };
 
         widthAnimation.Completed += (_, _) => Width = width;
-        heightAnimation.Completed += (_, _) => Height = height;
+        heightAnimation.Completed += (_, _) =>
+        {
+            Height = height;
+            completed?.Invoke();
+        };
         leftAnimation.Completed += (_, _) => Left = targetLeft;
 
         // BeginAnimation replaces any in-flight animation on the same property,
@@ -158,6 +212,8 @@ public partial class MainWindow : Window
 
     private void Collapse_Click(object sender, RoutedEventArgs e)
     {
+        _transitionVersion++;
+        _isClosing = false;
         _isExpanded = false;
         ExpandedContent.Visibility = Visibility.Collapsed;
         HoverPeekContent.Visibility = Visibility.Visible;
