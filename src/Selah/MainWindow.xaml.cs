@@ -3,6 +3,7 @@ using System.Security.Cryptography;
 using System.Windows;
 using System.Windows.Controls.Primitives;
 using System.Windows.Input;
+using System.Windows.Media;
 using System.Windows.Media.Animation;
 using System.Windows.Media.Imaging;
 using System.Windows.Threading;
@@ -380,8 +381,40 @@ public partial class MainWindow : Window
 
     private void SeekSlider_PreviewMouseLeftButtonDown(object sender, MouseButtonEventArgs e)
     {
-        if (SeekSlider.IsEnabled)
+        if (!SeekSlider.IsEnabled)
+            return;
+
+        // Clicking the track must seek to the clicked coordinate. The default
+        // RepeatButton behavior only applies a large step, so handle track clicks
+        // ourselves while leaving Thumb dragging to WPF.
+        var thumb = SeekSlider.Template.FindName("Thumb", SeekSlider) as Thumb;
+        if (thumb?.IsMouseOver == true)
+        {
             _isSeeking = true;
+            return;
+        }
+
+        var track = SeekSlider.Template.FindName("PART_Track", SeekSlider) as Track;
+        if (track is null || track.ActualWidth <= 0)
+            return;
+
+        var thumbWidth = track.Thumb?.ActualWidth ?? 12;
+        if (thumbWidth <= 0)
+            thumbWidth = 12;
+
+        var pointer = e.GetPosition(track);
+        var usableWidth = Math.Max(1, track.ActualWidth - thumbWidth);
+        var ratio = Math.Clamp((pointer.X - thumbWidth / 2) / usableWidth, 0, 1);
+        if (track.IsDirectionReversed)
+            ratio = 1 - ratio;
+
+        _isSeeking = true;
+        SeekSlider.Value = SeekSlider.Minimum +
+            ratio * (SeekSlider.Maximum - SeekSlider.Minimum);
+
+        // Prevent the template's RepeatButton from applying its unrelated
+        // IncreaseLarge/DecreaseLarge command after we set the exact value.
+        e.Handled = true;
     }
 
     private void SeekSlider_MouseLeftButtonUp(object sender, MouseButtonEventArgs e)
