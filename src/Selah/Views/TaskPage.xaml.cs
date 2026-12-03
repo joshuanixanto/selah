@@ -17,6 +17,8 @@ public partial class TaskPage : UserControl
     private ICollectionView? _tasksView;
     private string _activeFilter = "Today";
     private TaskItem? _editingTask;
+    private bool _formattingDateInput;
+    private bool _formattingTimeInput;
 
     public TaskPage()
     {
@@ -100,6 +102,60 @@ public partial class TaskPage : UserControl
         }
     }
 
+    private void DueDateInput_TextChanged(object sender, TextChangedEventArgs e)
+    {
+        if (_formattingDateInput || sender is not TextBox input)
+            return;
+
+        var digitsBeforeCaret = input.Text.Take(input.CaretIndex).Count(char.IsDigit);
+        var digits = new string(input.Text.Where(char.IsDigit).Take(8).ToArray());
+        var formatted = digits.Length switch
+        {
+            <= 2 => digits,
+            <= 4 => $"{digits[..2]}/{digits[2..]}",
+            _ => $"{digits[..2]}/{digits[2..4]}/{digits[4..]}"
+        };
+
+        _formattingDateInput = true;
+        input.Text = formatted;
+        input.CaretIndex = GetFormattedCaretIndex(digitsBeforeCaret, 2, 4, formatted.Length);
+        _formattingDateInput = false;
+    }
+
+    private void DueTimeInput_TextChanged(object sender, TextChangedEventArgs e)
+    {
+        if (_formattingTimeInput || sender is not TextBox input)
+            return;
+
+        var digitsBeforeCaret = input.Text.Take(input.CaretIndex).Count(char.IsDigit);
+        var digits = new string(input.Text.Where(char.IsDigit).Take(4).ToArray());
+        var formatted = digits.Length <= 2 ? digits : $"{digits[..2]}:{digits[2..]}";
+
+        _formattingTimeInput = true;
+        input.Text = formatted;
+        input.CaretIndex = GetFormattedCaretIndex(digitsBeforeCaret, 2, -1, formatted.Length);
+        _formattingTimeInput = false;
+    }
+
+    private static int GetFormattedCaretIndex(int digitCount, int firstSeparatorAfter, int secondSeparatorAfter, int textLength)
+    {
+        var caret = digitCount;
+        if (digitCount > firstSeparatorAfter)
+            caret++;
+        if (secondSeparatorAfter > 0 && digitCount > secondSeparatorAfter)
+            caret++;
+        return Math.Min(caret, textLength);
+    }
+
+    private void DateTimeInput_PreviewKeyDown(object sender, KeyEventArgs e)
+    {
+        if (sender is not TextBox input || input.SelectionLength != 0 || input.CaretIndex == 0)
+            return;
+
+        if (e.Key == Key.Back && input.Text[input.CaretIndex - 1] is '/' or ':')
+            input.CaretIndex--;
+    }
+
     private void AddTask_Click(object sender, RoutedEventArgs e)
     {
         var title = TaskTitleInput.Text.Trim();
@@ -117,11 +173,10 @@ public partial class TaskPage : UserControl
 
         if (hasDate)
         {
-            if (!DateTime.TryParseExact(dateText,
-                    new[] { "d MMM yyyy", "dd MMM yyyy", "yyyy-MM-dd" },
+            if (!DateTime.TryParseExact(dateText, "dd/MM/yyyy",
                     CultureInfo.InvariantCulture, DateTimeStyles.None, out var date))
             {
-                TaskStatusText.Text = "Date format: 04 Dec 2026";
+                TaskStatusText.Text = "Date format: DD/MM/YYYY";
                 return;
             }
 
@@ -188,7 +243,7 @@ public partial class TaskPage : UserControl
 
         if (task.DueAt is { } dueAt)
         {
-            DueDateInput.Text = dueAt.ToString("dd MMM yyyy", CultureInfo.InvariantCulture);
+            DueDateInput.Text = dueAt.ToString("dd/MM/yyyy", CultureInfo.InvariantCulture);
             DueTimeInput.Text = dueAt.TimeOfDay == TimeSpan.Zero
                 ? string.Empty
                 : dueAt.ToString("HH:mm", CultureInfo.InvariantCulture);

@@ -8,7 +8,7 @@
             <Setter Property="CaretBrush" Value="#C5B78B"/>
             <Setter Property="BorderBrush" Value="#302F25"/>
             <Setter Property="BorderThickness" Value="1"/>
-            <Setter Property="Padding" Value="9,1"/>
+            <Setter Property="Padding" Value="9,0"/>
             <Setter Property="FontSize" Value="10.5"/>
             <Setter Property="VerticalContentAlignment" Value="Center"/>
             <Setter Property="Template">
@@ -20,8 +20,9 @@
                                 CornerRadius="10">
                             <Grid>
                                 <ScrollViewer x:Name="PART_ContentHost"
-                                              Margin="{TemplateBinding Padding}"/>
+                                              Margin="9,0" VerticalAlignment="Center"/>
                                 <TextBlock Text="{TemplateBinding Tag}"
+                                           FontSize="{TemplateBinding FontSize}"
                                            Margin="9,0"
                                            VerticalAlignment="Center"
                                            Foreground="#777566"
@@ -131,9 +132,9 @@
                      Margin="0,0,6,0" Tag="Add a task..."
                      KeyDown="TaskTitleInput_KeyDown"/>
             <TextBox x:Name="DueDateInput" Grid.Column="1" Style="{StaticResource TaskInput}"
-                     Margin="0,0,6,0" FontSize="9" Tag="dd MMM yyyy"/>
+                     Margin="0,0,6,0" FontSize="9" Tag="DD/MM/YYYY" TextChanged="DueDateInput_TextChanged" PreviewKeyDown="DateTimeInput_PreviewKeyDown"/>
             <TextBox x:Name="DueTimeInput" Grid.Column="2" Style="{StaticResource TaskInput}"
-                     Margin="0,0,6,0" FontSize="9" Tag="HH:mm"/>
+                     Margin="0,0,6,0" FontSize="9" Tag="HH:MM" TextChanged="DueTimeInput_TextChanged" PreviewKeyDown="DateTimeInput_PreviewKeyDown"/>
             <Button x:Name="CancelEditButton" Grid.Column="3" Content="×"
                     Visibility="Collapsed" Background="Transparent" BorderThickness="0"
                     Foreground="#969486" FontSize="15" Cursor="Hand"

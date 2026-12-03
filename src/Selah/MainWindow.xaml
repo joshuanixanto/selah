@@ -156,12 +156,12 @@
                             <RowDefinition Height="*"/>
                             <RowDefinition Height="36"/>
                         </Grid.RowDefinitions>
-                        <Border Grid.Row="0" Width="164" Height="164" CornerRadius="25"
+                        <Border Grid.Row="0" Width="164" Height="164" CornerRadius="18"
                                 Background="#1B1C15" HorizontalAlignment="Left"
                                 VerticalAlignment="Top" ClipToBounds="True">
                             <Grid>
                                 <Grid.Clip>
-                                    <RectangleGeometry Rect="0,0,164,164" RadiusX="25" RadiusY="25"/>
+                                    <RectangleGeometry Rect="0,0,164,164" RadiusX="18" RadiusY="18"/>
                                 </Grid.Clip>
                                 <TextBlock Text="♫" FontFamily="Georgia" FontSize="38"
                                            Foreground="{StaticResource AccentBrush}"
