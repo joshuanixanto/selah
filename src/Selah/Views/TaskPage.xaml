@@ -144,12 +144,8 @@
                 <RowDefinition Height="24"/>
                 <RowDefinition Height="25"/>
             </Grid.RowDefinitions>
-            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                <TextBlock Text="TASKS" Foreground="#F1EEE5" FontSize="11.5"
-                           FontWeight="SemiBold" VerticalAlignment="Center"/>
-                <TextBlock x:Name="TaskCountText" Text="0" Foreground="#969486"
-                           FontSize="10" Margin="7,0,0,0" VerticalAlignment="Center"/>
-            </StackPanel>
+            <TextBlock x:Name="TaskCountText" Text="0" Foreground="#969486"
+                       FontSize="10" VerticalAlignment="Center"/>
             <TextBlock Text="SWIPE RIGHT FOR PLAYER" Foreground="#777566"
                        FontSize="8" HorizontalAlignment="Right" VerticalAlignment="Center"/>
             <StackPanel Grid.Row="1" Orientation="Horizontal" VerticalAlignment="Center">
