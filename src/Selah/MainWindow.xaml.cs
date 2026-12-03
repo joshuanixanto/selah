@@ -88,20 +88,20 @@ public partial class MainWindow : Window
             return;
 
         _isClosing = true;
+        var wasExpanded = _isExpanded;
         _isExpanded = false;
         var transition = ++_transitionVersion;
 
-        // Fade the current content first so it does not appear to be abruptly
-        // cut off while the transparent window is shrinking around it.
-        var visibleContent = ExpandedContent.Visibility == Visibility.Visible
-            ? ExpandedContent
-            : HoverPeekContent;
+        // Closing reverses the opening path. If the full player is open,
+        // return to the same compact hover state first, then return to idle.
+        var visibleContent = wasExpanded ? ExpandedContent : HoverPeekContent;
         var fadeOut = new DoubleAnimation(visibleContent.Opacity, 0,
             TimeSpan.FromMilliseconds(85))
         {
             EasingFunction = new SineEase { EasingMode = EasingMode.EaseIn },
             FillBehavior = FillBehavior.Stop
         };
+
         fadeOut.Completed += (_, _) =>
         {
             if (transition != _transitionVersion || !_isClosing)
@@ -109,22 +109,54 @@ public partial class MainWindow : Window
 
             visibleContent.Opacity = 1;
             visibleContent.Visibility = Visibility.Collapsed;
-            NotchContent.Visibility = Visibility.Visible;
+
+            if (wasExpanded)
+            {
+                // Restore the hover/peek UI as the intermediate closing state.
+                HoverPeekContent.BeginAnimation(OpacityProperty, null);
+                HoverPeekContent.Opacity = 1;
+                HoverPeekContent.Visibility = Visibility.Visible;
+
+                // Reverse expanded -> peek: rise to peek height, then narrow.
+                AnimateWindowTo(PeekWidth, PeekHeight, 220, () =>
+                {
+                    if (transition != _transitionVersion || !_isClosing)
+                        return;
+
+                    // Reverse hover -> idle: rise to notch height, then narrow.
+                    AnimateWindowTo(IdleWidth, IdleHeight, 220, () =>
+                    {
+                        if (transition != _transitionVersion || !_isClosing)
+                            return;
+
+                        FinishClose();
+                    }, heightFirst: true);
+                }, heightFirst: true);
+            }
+            else
+            {
+                // Hover -> idle is the direct reverse of the hover opening sequence.
+                AnimateWindowTo(IdleWidth, IdleHeight, 220, () =>
+                {
+                    if (transition != _transitionVersion || !_isClosing)
+                        return;
+
+                    FinishClose();
+                }, heightFirst: true);
+            }
         };
+
         visibleContent.BeginAnimation(OpacityProperty, fadeOut);
 
-        AnimateWindowTo(IdleWidth, IdleHeight, 220, () =>
+        void FinishClose()
         {
-            if (transition != _transitionVersion || !_isClosing)
-                return;
-
             ExpandedContent.Visibility = Visibility.Collapsed;
             HoverPeekContent.Visibility = Visibility.Collapsed;
             ExpandedContent.Opacity = 1;
             HoverPeekContent.Opacity = 1;
             NotchContent.Visibility = Visibility.Visible;
             _isClosing = false;
-        }, heightFirst: true);
+        }
     }
 
     private void IslandSurface_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
