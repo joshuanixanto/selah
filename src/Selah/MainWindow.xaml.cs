@@ -415,9 +415,11 @@ public partial class MainWindow : Window
         SeekSlider.Value = SeekSlider.Minimum +
             ratio * (SeekSlider.Maximum - SeekSlider.Minimum);
 
-        // Prevent the template's RepeatButton from applying its unrelated
-        // IncreaseLarge/DecreaseLarge command after we set the exact value.
+        // The custom track template can consume mouse-up before it reaches
+        // the Slider handler. Queue the seek immediately after WPF applies
+        // this exact click position; thumb dragging remains handled separately.
         e.Handled = true;
+        QueueSeekCommit();
     }
 
     private void SeekSlider_MouseLeftButtonUp(object sender, MouseButtonEventArgs e)
