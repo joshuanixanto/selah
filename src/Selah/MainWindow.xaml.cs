@@ -68,6 +68,9 @@ public partial class MainWindow : Window
         _transitionVersion++;
         _isClosing = false;
         NotchContent.Visibility = Visibility.Collapsed;
+        ExpandedContent.BeginAnimation(OpacityProperty, null);
+        ExpandedContent.Opacity = 1;
+        ExpandedContent.Visibility = Visibility.Collapsed;
         HoverPeekContent.Visibility = Visibility.Visible;
         HoverPeekContent.BeginAnimation(OpacityProperty, null);
         HoverPeekContent.Opacity = 1;
