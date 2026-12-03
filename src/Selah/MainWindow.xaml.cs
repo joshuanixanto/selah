@@ -1,7 +1,9 @@
 using System.IO;
 using System.Security.Cryptography;
 using System.Windows;
+using System.Windows.Controls.Primitives;
 using System.Windows.Input;
+using System.Windows.Media.Animation;
 using System.Windows.Media.Imaging;
 using System.Windows.Threading;
 using Selah.Models;
@@ -11,14 +13,16 @@ namespace Selah;
 
 public partial class MainWindow : Window
 {
-    private const double MiniWidth = 360;
-    private const double MiniHeight = 52;
-    private const double ExpandedWidth = 700;
-    private const double ExpandedHeight = 380;
+    private const double IdleWidth = 112;
+    private const double IdleHeight = 7;
+    private const double PeekWidth = 326;
+    private const double PeekHeight = 68;
+    private const double ExpandedWidth = 560;
+    private const double ExpandedHeight = 326;
 
     private readonly MediaPlayerService _mediaPlayer = new();
     private readonly DispatcherTimer _refreshTimer = new() { Interval = TimeSpan.FromSeconds(1) };
-    private readonly DispatcherTimer _progressTimer = new() { Interval = TimeSpan.FromMilliseconds(200) };
+    private readonly DispatcherTimer _progressTimer = new() { Interval = TimeSpan.FromMilliseconds(150) };
     private MediaSessionSnapshot? _snapshot;
     private bool _isExpanded;
     private bool _isRefreshing;
@@ -31,11 +35,18 @@ public partial class MainWindow : Window
         InitializeComponent();
         _refreshTimer.Tick += async (_, _) => await RefreshMediaAsync();
         _progressTimer.Tick += (_, _) => UpdateProgress();
+
+        // Listen even when the Slider's internal Thumb marks the routed event handled.
+        SeekSlider.AddHandler(MouseLeftButtonUpEvent,
+            new MouseButtonEventHandler(SeekSlider_MouseLeftButtonUp), true);
+        SeekSlider.AddHandler(Thumb.DragCompletedEvent,
+            new DragCompletedEventHandler(SeekSlider_DragCompleted), true);
     }
 
     private async void Window_Loaded(object sender, RoutedEventArgs e)
     {
-        PositionWindow(112, 7);
+        PositionWindow(IdleWidth, IdleHeight);
+        StartWaveformAnimations();
         _refreshTimer.Start();
         _progressTimer.Start();
         await RefreshMediaAsync();
@@ -43,12 +54,12 @@ public partial class MainWindow : Window
 
     private void Window_MouseEnter(object sender, MouseEventArgs e)
     {
-        if (_isExpanded) return;
-        _isExpanded = true;
-        ExpandedContent.Visibility = Visibility.Visible;
-        MiniPlayerContent.Visibility = Visibility.Collapsed;
+        if (_isExpanded || HoverPeekContent.Visibility == Visibility.Visible)
+            return;
+
         NotchContent.Visibility = Visibility.Collapsed;
-        PositionWindow(ExpandedWidth, ExpandedHeight);
+        HoverPeekContent.Visibility = Visibility.Visible;
+        AnimateWindowTo(PeekWidth, PeekHeight, 190);
     }
 
     private void Window_MouseLeave(object sender, MouseEventArgs e)
@@ -59,51 +70,87 @@ public partial class MainWindow : Window
             ExpandedContent.Visibility = Visibility.Collapsed;
         }
 
-        if (_hasMedia)
+        HoverPeekContent.Visibility = Visibility.Collapsed;
+        NotchContent.Visibility = Visibility.Visible;
+        AnimateWindowTo(IdleWidth, IdleHeight, 150);
+    }
+
+    private void IslandSurface_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
+    {
+        if (_isExpanded)
+            return;
+
+        _isExpanded = true;
+        HoverPeekContent.Visibility = Visibility.Collapsed;
+        ExpandedContent.Visibility = Visibility.Visible;
+        AnimateWindowTo(ExpandedWidth, ExpandedHeight, 210);
+        e.Handled = true;
+    }
+
+    private void AnimateWindowTo(double width, double height, int durationMs)
+    {
+        var easing = new CubicEase { EasingMode = EasingMode.EaseOut };
+        var widthAnimation = new DoubleAnimation(ActualWidth, width, TimeSpan.FromMilliseconds(durationMs))
         {
-            MiniPlayerContent.Visibility = Visibility.Visible;
-            NotchContent.Visibility = Visibility.Collapsed;
-            PositionWindow(MiniWidth, MiniHeight);
-        }
-        else
+            EasingFunction = easing,
+            FillBehavior = FillBehavior.Stop
+        };
+        var heightAnimation = new DoubleAnimation(ActualHeight, height, TimeSpan.FromMilliseconds(durationMs))
         {
-            MiniPlayerContent.Visibility = Visibility.Collapsed;
-            NotchContent.Visibility = Visibility.Visible;
-            PositionWindow(112, 7);
-        }
+            EasingFunction = easing,
+            FillBehavior = FillBehavior.Stop
+        };
+
+        widthAnimation.Completed += (_, _) => Width = width;
+        heightAnimation.Completed += (_, _) => Height = height;
+        BeginAnimation(WidthProperty, widthAnimation);
+        BeginAnimation(HeightProperty, heightAnimation);
+        Left = (SystemParameters.PrimaryScreenWidth - width) / 2;
+        Top = 0;
     }
 
     private void PositionWindow(double width, double height)
     {
+        BeginAnimation(WidthProperty, null);
+        BeginAnimation(HeightProperty, null);
         Width = width;
         Height = height;
         Left = (SystemParameters.PrimaryScreenWidth - width) / 2;
         Top = 0;
     }
 
-    private void Collapse_Click(object sender, RoutedEventArgs e) => Collapse();
+    private void StartWaveformAnimations()
+    {
+        AnimateWave(Wave1, 5, 15, 330, 0);
+        AnimateWave(Wave2, 7, 20, 410, 70);
+        AnimateWave(Wave3, 8, 22, 360, 130);
+        AnimateWave(Wave4, 6, 17, 440, 40);
+        AnimateWave(Wave5, 4, 13, 310, 100);
+    }
 
-    private void Collapse()
+    private static void AnimateWave(System.Windows.Shapes.Rectangle bar, double from, double to, int duration, int delay)
+    {
+        var animation = new DoubleAnimation(from, to, TimeSpan.FromMilliseconds(duration))
+        {
+            AutoReverse = true,
+            RepeatBehavior = RepeatBehavior.Forever,
+            BeginTime = TimeSpan.FromMilliseconds(delay),
+            EasingFunction = new SineEase { EasingMode = EasingMode.EaseInOut }
+        };
+        bar.BeginAnimation(HeightProperty, animation);
+    }
+
+    private void Collapse_Click(object sender, RoutedEventArgs e)
     {
         _isExpanded = false;
         ExpandedContent.Visibility = Visibility.Collapsed;
-        if (_hasMedia)
-        {
-            MiniPlayerContent.Visibility = Visibility.Visible;
-            NotchContent.Visibility = Visibility.Collapsed;
-            PositionWindow(MiniWidth, MiniHeight);
-        }
-        else
-        {
-            MiniPlayerContent.Visibility = Visibility.Collapsed;
-            NotchContent.Visibility = Visibility.Visible;
-            PositionWindow(112, 7);
-        }
+        HoverPeekContent.Visibility = Visibility.Visible;
+        AnimateWindowTo(PeekWidth, PeekHeight, 170);
     }
 
     private async Task RefreshMediaAsync()
     {
-        if (_isRefreshing) return;
+        if (_isRefreshing || _isSeeking) return;
         _isRefreshing = true;
         try
         {
@@ -125,8 +172,8 @@ public partial class MainWindow : Window
                 SeekSlider.Value = 0;
                 DurationText.Text = "0:00";
                 PositionText.Text = "0:00";
-                PlayPauseButton.Content = "▶";
-                if (!_isExpanded) Collapse();
+                PlayPauseButton.Content = "\uE768";
+                Waveform.Visibility = Visibility.Collapsed;
                 return;
             }
 
@@ -136,10 +183,11 @@ public partial class MainWindow : Window
             TrackArtist.Text = snapshot.Artist;
             SourceAppText.Text = snapshot.AppName.ToUpperInvariant();
             StatusText.Text = snapshot.IsPlaying ? "Playing" : "Paused";
-            PlayPauseButton.Content = snapshot.IsPlaying ? "Ⅱ" : "▶";
+            PlayPauseButton.Content = snapshot.IsPlaying ? "\uE769" : "\uE768";
             SeekSlider.IsEnabled = snapshot.CanSeek && snapshot.Duration > TimeSpan.Zero;
             SeekSlider.Maximum = Math.Max(1, snapshot.Duration.TotalSeconds);
             DurationText.Text = FormatTime(snapshot.Duration);
+            Waveform.Visibility = snapshot.IsPlaying ? Visibility.Visible : Visibility.Collapsed;
             SetArtwork(snapshot.ArtworkBytes);
             UpdateProgress();
         }
@@ -168,35 +216,67 @@ public partial class MainWindow : Window
         PositionText.Text = FormatTime(TimeSpan.FromSeconds(position));
     }
 
-    private async void SeekSlider_PreviewMouseLeftButtonUp(object sender, MouseButtonEventArgs e)
+    private void SeekSlider_PreviewMouseLeftButtonDown(object sender, MouseButtonEventArgs e)
     {
-        await CommitSeekAsync();
+        if (SeekSlider.IsEnabled)
+            _isSeeking = true;
     }
 
-    private async void SeekSlider_PreviewKeyUp(object sender, KeyEventArgs e)
+    private void SeekSlider_MouseLeftButtonUp(object sender, MouseButtonEventArgs e)
+    {
+        QueueSeekCommit();
+    }
+
+    private void SeekSlider_DragCompleted(object sender, DragCompletedEventArgs e)
+    {
+        QueueSeekCommit();
+    }
+
+    private void SeekSlider_PreviewKeyUp(object sender, KeyEventArgs e)
     {
         if (e.Key is Key.Left or Key.Right or Key.Home or Key.End or Key.PageDown or Key.PageUp)
-            await CommitSeekAsync();
+        {
+            _isSeeking = true;
+            QueueSeekCommit();
+        }
+    }
+
+    private void QueueSeekCommit()
+    {
+        if (!_isSeeking) return;
+
+        // Run after WPF's Slider/Thumb finishes applying the pointer position.
+        Dispatcher.BeginInvoke(DispatcherPriority.Background,
+            new Action(async () => await CommitSeekAsync()));
     }
 
     private async Task CommitSeekAsync()
     {
-        if (_snapshot is null || !SeekSlider.IsEnabled) return;
-        _isSeeking = true;
-        var requested = TimeSpan.FromSeconds(Math.Clamp(SeekSlider.Value, 0, _snapshot.Duration.TotalSeconds));
+        if (_snapshot is null || !SeekSlider.IsEnabled)
+        {
+            _isSeeking = false;
+            return;
+        }
+
+        var requested = TimeSpan.FromSeconds(Math.Clamp(
+            SeekSlider.Value, 0, _snapshot.Duration.TotalSeconds));
 
         try
         {
             var accepted = await _mediaPlayer.SeekAsync(requested);
             if (accepted)
             {
-                _snapshot = _snapshot with { Position = requested, PositionTimestamp = DateTimeOffset.UtcNow };
+                _snapshot = _snapshot with
+                {
+                    Position = requested,
+                    PositionTimestamp = DateTimeOffset.UtcNow
+                };
                 PositionText.Text = FormatTime(requested);
                 StatusText.Text = _snapshot.IsPlaying ? "Playing" : "Paused";
             }
             else
             {
-                StatusText.Text = "The active media app does not accept seeking";
+                StatusText.Text = "The active media app rejected seeking";
                 await RefreshMediaAsync();
             }
         }

@@ -40,23 +40,15 @@ public sealed class MediaPlayerService : IDisposable
         var playback = session.GetPlaybackInfo();
         var controls = playback?.Controls;
         var timeline = session.GetTimelineProperties();
-        var duration = timeline.EndTime > timeline.StartTime
-            ? timeline.EndTime - timeline.StartTime
-            : TimeSpan.Zero;
-        var position = timeline.Position > timeline.StartTime
-            ? timeline.Position - timeline.StartTime
-            : TimeSpan.Zero;
-
-        if (duration > TimeSpan.Zero && position > duration)
-            position = duration;
-
-        var isPlaying = playback?.PlaybackStatus == GlobalSystemMediaTransportControlsSessionPlaybackStatus.Playing;
+        var duration = timeline.EndTime > timeline.StartTime ? timeline.EndTime - timeline.StartTime : TimeSpan.Zero;
+        var position = timeline.Position > timeline.StartTime ? timeline.Position - timeline.StartTime : TimeSpan.Zero;
+        if (duration > TimeSpan.Zero) position = TimeSpan.FromTicks(Math.Clamp(position.Ticks, 0, duration.Ticks));
 
         return new MediaSessionSnapshot(
             string.IsNullOrWhiteSpace(properties?.Title) ? "Unknown track" : properties.Title,
             string.IsNullOrWhiteSpace(properties?.Artist) ? "Unknown artist" : properties.Artist,
             FriendlyAppName(session.SourceAppUserModelId),
-            isPlaying,
+            playback?.PlaybackStatus == GlobalSystemMediaTransportControlsSessionPlaybackStatus.Playing,
             await ReadArtworkAsync(properties?.Thumbnail),
             position,
             duration,
@@ -94,18 +86,28 @@ public sealed class MediaPlayerService : IDisposable
         if (session is null) return false;
 
         var timeline = session.GetTimelineProperties();
-        var min = timeline.MinSeekTime;
-        var max = timeline.MaxSeekTime < min ? timeline.EndTime : timeline.MaxSeekTime;
-        var absoluteTarget = timeline.StartTime + positionFromStart;
-        absoluteTarget = TimeSpan.FromTicks(Math.Clamp(absoluteTarget.Ticks, min.Ticks, max.Ticks));
+        var duration = timeline.EndTime - timeline.StartTime;
+        if (duration <= TimeSpan.Zero) return false;
 
-        return await session.TryChangePlaybackPositionAsync(absoluteTarget.Ticks);
+        var requested = TimeSpan.FromTicks(Math.Clamp(positionFromStart.Ticks, 0, duration.Ticks));
+        var target = timeline.StartTime + requested;
+
+        // Min/MaxSeekTime can be unset or inconsistent in some media providers.
+        // Use them only when they describe a valid range; otherwise use StartTime/EndTime.
+        var min = timeline.MinSeekTime;
+        var max = timeline.MaxSeekTime;
+        if (max > min)
+            target = TimeSpan.FromTicks(Math.Clamp(target.Ticks, min.Ticks, max.Ticks));
+        else
+            target = TimeSpan.FromTicks(Math.Clamp(target.Ticks, timeline.StartTime.Ticks, timeline.EndTime.Ticks));
+
+        return await session.TryChangePlaybackPositionAsync(target.Ticks);
     }
 
     private GlobalSystemMediaTransportControlsSession? GetSession()
     {
-        if (_activeSession is not null) return _activeSession;
-        _activeSession = _manager?.GetCurrentSession();
+        var current = _manager?.GetCurrentSession();
+        if (current is not null) _activeSession = current;
         return _activeSession;
     }
 
@@ -125,12 +127,10 @@ public sealed class MediaPlayerService : IDisposable
     private static async Task<byte[]?> ReadArtworkAsync(IRandomAccessStreamReference? thumbnail)
     {
         if (thumbnail is null) return null;
-
         try
         {
             using var stream = await thumbnail.OpenReadAsync();
             if (stream.Size == 0 || stream.Size > 10 * 1024 * 1024) return null;
-
             using var reader = new DataReader(stream.GetInputStreamAt(0));
             await reader.LoadAsync((uint)stream.Size);
             var bytes = new byte[(int)stream.Size];
