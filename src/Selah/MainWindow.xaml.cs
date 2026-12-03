@@ -387,8 +387,11 @@ public partial class MainWindow : Window
         // Clicking the track must seek to the clicked coordinate. The default
         // RepeatButton behavior only applies a large step, so handle track clicks
         // ourselves while leaving Thumb dragging to WPF.
-        var thumb = SeekSlider.Template.FindName("Thumb", SeekSlider) as Thumb;
-        if (thumb?.IsMouseOver == true)
+        DependencyObject? source = e.OriginalSource as DependencyObject;
+        while (source is not null && source is not Thumb)
+            source = VisualTreeHelper.GetParent(source);
+
+        if (source is Thumb)
         {
             _isSeeking = true;
             return;
