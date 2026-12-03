@@ -73,29 +73,25 @@ public sealed class MediaPlayerService : IDisposable
     public async Task TogglePlayPauseAsync()
     {
         var session = GetSession();
-        if (session is not null)
-            await session.TryTogglePlayPauseAsync();
+        if (session is not null) await session.TryTogglePlayPauseAsync();
     }
 
     public async Task SkipPreviousAsync()
     {
         var session = GetSession();
-        if (session is not null)
-            await session.TrySkipPreviousAsync();
+        if (session is not null) await session.TrySkipPreviousAsync();
     }
 
     public async Task SkipNextAsync()
     {
         var session = GetSession();
-        if (session is not null)
-            await session.TrySkipNextAsync();
+        if (session is not null) await session.TrySkipNextAsync();
     }
 
     public async Task<bool> SeekAsync(TimeSpan positionFromStart)
     {
         var session = GetSession();
-        if (session is null)
-            return false;
+        if (session is null) return false;
 
         var timeline = session.GetTimelineProperties();
         var min = timeline.MinSeekTime;
@@ -108,9 +104,7 @@ public sealed class MediaPlayerService : IDisposable
 
     private GlobalSystemMediaTransportControlsSession? GetSession()
     {
-        if (_activeSession is not null)
-            return _activeSession;
-
+        if (_activeSession is not null) return _activeSession;
         _activeSession = _manager?.GetCurrentSession();
         return _activeSession;
     }
@@ -130,14 +124,12 @@ public sealed class MediaPlayerService : IDisposable
 
     private static async Task<byte[]?> ReadArtworkAsync(IRandomAccessStreamReference? thumbnail)
     {
-        if (thumbnail is null)
-            return null;
+        if (thumbnail is null) return null;
 
         try
         {
             using var stream = await thumbnail.OpenReadAsync();
-            if (stream.Size == 0 || stream.Size > 10 * 1024 * 1024)
-                return null;
+            if (stream.Size == 0 || stream.Size > 10 * 1024 * 1024) return null;
 
             using var reader = new DataReader(stream.GetInputStreamAt(0));
             await reader.LoadAsync((uint)stream.Size);

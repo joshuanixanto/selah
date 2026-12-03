@@ -3,22 +3,12 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              StartupUri="MainWindow.xaml">
     <Application.Resources>
-        <ResourceDictionary>
-            <ResourceDictionary.MergedDictionaries>
-                <ResourceDictionary Source="Themes/ClassicTheme.xaml"/>
-                <ResourceDictionary Source="Themes/NusaControls.xaml"/>
-            </ResourceDictionary.MergedDictionaries>
-            <!-- Legacy aliases retained for the current MainWindow and ThemeService. -->
-            <SolidColorBrush x:Key="IslandBackgroundBrush" Color="#000000"/>
-            <SolidColorBrush x:Key="CardBackgroundBrush" Color="#18181B"/>
-            <SolidColorBrush x:Key="AccentBrush" Color="#34D399"/>
-            <SolidColorBrush x:Key="SecondaryAccentBrush" Color="#60A5FA"/>
-            <SolidColorBrush x:Key="PrimaryTextBrush" Color="#FFFFFF"/>
-            <SolidColorBrush x:Key="MutedTextBrush" Color="#8E8E93"/>
-            <SolidColorBrush x:Key="IslandBorderBrush" Color="#1AFFFFFF"/>
-            <SolidColorBrush x:Key="SuccessBrush" Color="#34D399"/>
-            <SolidColorBrush x:Key="WarningBrush" Color="#F59E0B"/>
-            <SolidColorBrush x:Key="ErrorBrush" Color="#FF6B78"/>
-        </ResourceDictionary>
+        <SolidColorBrush x:Key="IslandBrush" Color="#050505"/>
+        <SolidColorBrush x:Key="SurfaceBrush" Color="#151515"/>
+        <SolidColorBrush x:Key="SurfaceHoverBrush" Color="#222222"/>
+        <SolidColorBrush x:Key="PrimaryTextBrush" Color="#F5F5F5"/>
+        <SolidColorBrush x:Key="MutedTextBrush" Color="#858585"/>
+        <SolidColorBrush x:Key="AccentBrush" Color="#B8F28B"/>
+        <SolidColorBrush x:Key="BorderBrush" Color="#242424"/>
     </Application.Resources>
 </Application>

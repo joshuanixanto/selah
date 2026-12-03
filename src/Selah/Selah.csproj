@@ -6,13 +6,7 @@
     <UseWPF>true</UseWPF>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
-    <ApplicationManifest>app.manifest</ApplicationManifest>
     <AssemblyName>Selah</AssemblyName>
     <RootNamespace>Selah</RootNamespace>
   </PropertyGroup>
-  <ItemGroup>
-    <Content Include="Data/bible-verses.json">
-      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-    </Content>
-  </ItemGroup>
 </Project>
