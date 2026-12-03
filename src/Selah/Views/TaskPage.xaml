@@ -25,6 +25,30 @@
                 </Setter.Value>
             </Setter>
         </Style>
+        <Style x:Key="TaskFilterButton" TargetType="Button">
+            <Setter Property="Foreground" Value="#969486"/>
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="FontSize" Value="8.5"/>
+            <Setter Property="Padding" Value="8,3"/>
+            <Setter Property="Margin" Value="0,0,5,0"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="FilterBorder" Background="{TemplateBinding Background}" CornerRadius="7" Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="FilterBorder" Property="Background" Value="#24251B"/>
+                                <Setter Property="Foreground" Value="#F1EEE5"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
         <Style x:Key="TaskActionButton" TargetType="Button">
             <Setter Property="Foreground" Value="#17170F"/>
             <Setter Property="Background" Value="#C5B78B"/>
@@ -46,13 +70,17 @@
 
     <Grid>
         <Grid.RowDefinitions>
-            <RowDefinition Height="27"/>
+            <RowDefinition Height="49"/>
             <RowDefinition Height="43"/>
             <RowDefinition Height="*"/>
             <RowDefinition Height="17"/>
         </Grid.RowDefinitions>
 
         <Grid Grid.Row="0">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="24"/>
+                <RowDefinition Height="25"/>
+            </Grid.RowDefinitions>
             <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                 <TextBlock Text="TASKS" Foreground="#F1EEE5" FontSize="10"
                            FontWeight="SemiBold" VerticalAlignment="Center"/>
@@ -61,6 +89,16 @@
             </StackPanel>
             <TextBlock Text="SWIPE RIGHT FOR PLAYER" Foreground="#777566"
                        FontSize="7" HorizontalAlignment="Right" VerticalAlignment="Center"/>
+            <StackPanel Grid.Row="1" Orientation="Horizontal" VerticalAlignment="Center">
+                <Button x:Name="TodayFilterButton" Content="Today" Click="TaskFilter_Click"
+                        Tag="Today" Style="{StaticResource TaskFilterButton}" />
+                <Button x:Name="UpcomingFilterButton" Content="Upcoming" Click="TaskFilter_Click"
+                        Tag="Upcoming" Style="{StaticResource TaskFilterButton}" />
+                <Button x:Name="AnytimeFilterButton" Content="Anytime" Click="TaskFilter_Click"
+                        Tag="Anytime" Style="{StaticResource TaskFilterButton}" />
+                <Button x:Name="AllFilterButton" Content="All" Click="TaskFilter_Click"
+                        Tag="All" Style="{StaticResource TaskFilterButton}" />
+            </StackPanel>
         </Grid>
 
         <Grid Grid.Row="1" Margin="0,2,0,5">

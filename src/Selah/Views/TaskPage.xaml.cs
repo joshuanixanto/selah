@@ -1,5 +1,7 @@
 using System.Collections.ObjectModel;
 using System.Globalization;
+using System.ComponentModel;
+using System.Windows.Data;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
@@ -16,11 +18,15 @@ public partial class TaskPage : UserControl
 
     private readonly TaskService _taskService = new();
     private readonly ObservableCollection<TaskItem> _tasks = new();
+    private ICollectionView? _tasksView;
+    private string _activeFilter = "Today";
 
     public TaskPage()
     {
         InitializeComponent();
         TasksList.ItemsSource = _tasks;
+        _tasksView = CollectionViewSource.GetDefaultView(_tasks);
+        _tasksView.Filter = FilterTask;
         Loaded += TaskPage_Loaded;
     }
 
@@ -33,6 +39,59 @@ public partial class TaskPage : UserControl
             _tasks.Add(task);
 
         RefreshTaskCount();
+        UpdateFilterAppearance();
+        _tasksView?.Refresh();
+    }
+
+    private bool FilterTask(object item)
+    {
+        if (item is not TaskItem task || task.IsCompleted)
+            return false;
+
+        var today = DateTime.Today;
+        return _activeFilter switch
+        {
+            "Today" => task.DueAt is { } due && due.Date <= today,
+            "Upcoming" => task.DueAt is { } due && due.Date > today,
+            "Anytime" => task.DueAt is null,
+            _ => true
+        };
+    }
+
+    private void TaskFilter_Click(object sender, RoutedEventArgs e)
+    {
+        if (sender is not Button { Tag: string filter })
+            return;
+
+        _activeFilter = filter;
+        _tasksView?.Refresh();
+        UpdateFilterAppearance();
+        EmptyStateText.Text = _tasksView?.IsEmpty == true
+            ? filter == "Today" ? "Nothing due today" : $"No {filter.ToLowerInvariant()} tasks"
+            : string.Empty;
+        EmptyStateText.Visibility = _tasksView?.IsEmpty == true ? Visibility.Visible : Visibility.Collapsed;
+    }
+
+    private void UpdateFilterAppearance()
+    {
+        var filters = new[]
+        {
+            (TodayFilterButton, "Today"),
+            (UpcomingFilterButton, "Upcoming"),
+            (AnytimeFilterButton, "Anytime"),
+            (AllFilterButton, "All")
+        };
+
+        foreach (var (button, name) in filters)
+        {
+            var selected = _activeFilter == name;
+            button.Background = selected
+                ? (System.Windows.Media.Brush)new System.Windows.Media.BrushConverter().ConvertFromString("#302F25")!
+                : System.Windows.Media.Brushes.Transparent;
+            button.Foreground = selected
+                ? (System.Windows.Media.Brush)new System.Windows.Media.BrushConverter().ConvertFromString("#F1EEE5")!
+                : (System.Windows.Media.Brush)new System.Windows.Media.BrushConverter().ConvertFromString("#969486")!;
+        }
     }
 
     private void TaskTitleInput_GotKeyboardFocus(object sender, KeyboardFocusChangedEventArgs e)
@@ -137,6 +196,7 @@ public partial class TaskPage : UserControl
         var task = new TaskItem { Title = title, DueAt = dueAt };
         _tasks.Insert(0, task);
         PersistTasks();
+        _tasksView?.Refresh();
         TaskTitleInput.Clear();
         DueDateInput.Text = DatePlaceholder;
         DueDateInput.Foreground = (System.Windows.Media.Brush)new System.Windows.Media.BrushConverter().ConvertFromString("#969486")!;
@@ -152,6 +212,7 @@ public partial class TaskPage : UserControl
         if (IsLoaded)
         {
             PersistTasks();
+            _tasksView?.Refresh();
             RefreshTaskCount();
         }
     }
@@ -163,6 +224,7 @@ public partial class TaskPage : UserControl
 
         _tasks.Remove(task);
         PersistTasks();
+        _tasksView?.Refresh();
         TaskStatusText.Text = "Task deleted";
         RefreshTaskCount();
     }
@@ -184,6 +246,14 @@ public partial class TaskPage : UserControl
     {
         var remaining = _tasks.Count(task => !task.IsCompleted);
         TaskCountText.Text = remaining.ToString(CultureInfo.InvariantCulture);
-        EmptyStateText.Visibility = _tasks.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
+        if (_tasksView?.IsEmpty == true)
+        {
+            EmptyStateText.Text = _activeFilter == "Today" ? "Nothing due today" : $"No {_activeFilter.ToLowerInvariant()} tasks";
+            EmptyStateText.Visibility = Visibility.Visible;
+        }
+        else
+        {
+            EmptyStateText.Visibility = Visibility.Collapsed;
+        }
     }
 }
