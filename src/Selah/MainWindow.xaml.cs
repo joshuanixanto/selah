@@ -22,6 +22,8 @@ public partial class MainWindow : Window
     private const double ExpandedHeight = 326;
 
     private readonly MediaPlayerService _mediaPlayer = new();
+    private readonly LyricsService _lyricsService = new();
+    private LyricsDocument? _currentLyrics;
     private readonly DispatcherTimer _refreshTimer = new() { Interval = TimeSpan.FromSeconds(1) };
     private readonly DispatcherTimer _progressTimer = new() { Interval = TimeSpan.FromMilliseconds(16) };
     private MediaSessionSnapshot? _snapshot;
@@ -268,16 +270,6 @@ public partial class MainWindow : Window
         bar.BeginAnimation(HeightProperty, animation);
     }
 
-    private void Collapse_Click(object sender, RoutedEventArgs e)
-    {
-        _transitionVersion++;
-        _isClosing = false;
-        _isExpanded = false;
-        ExpandedContent.Visibility = Visibility.Collapsed;
-        HoverPeekContent.Visibility = Visibility.Visible;
-        AnimateWindowTo(PeekWidth, PeekHeight, 170);
-    }
-
     private async Task RefreshMediaAsync()
     {
         if (_isRefreshing || _isSeeking) return;
@@ -323,8 +315,9 @@ public partial class MainWindow : Window
                 TrackTitle.Text = "Nothing playing";
                 TrackArtist.Text = "Play music in a supported app";
                 SourceAppText.Text = "WINDOWS MEDIA SESSION";
-                StatusText.Text = "No active media session detected";
-                LyricsStatusText.Text = "Lyrics will appear here when a lyrics source is connected.";
+                
+                LyricsStatusText.Text = "No track selected";
+                _currentLyrics = null;
                 SetArtwork(null);
                 SeekBarSurface.IsEnabled = false;
                 SeekBarSurface.Opacity = 0.45;
@@ -342,7 +335,8 @@ public partial class MainWindow : Window
             TrackTitle.Text = snapshot.Title;
             TrackArtist.Text = snapshot.Artist;
             SourceAppText.Text = snapshot.AppName.ToUpperInvariant();
-            StatusText.Text = snapshot.IsPlaying ? "Playing" : "Paused";
+            _currentLyrics = await _lyricsService.GetLyricsAsync(snapshot.Title, snapshot.Artist, snapshot.Duration);
+            RenderLyrics(0);
             PlayPauseButton.Content = snapshot.IsPlaying ? "\uE769" : "\uE768";
             var canSeek = snapshot.CanSeek && snapshot.Duration > TimeSpan.Zero;
             SeekBarSurface.IsEnabled = canSeek;
@@ -354,7 +348,7 @@ public partial class MainWindow : Window
         }
         catch (Exception ex)
         {
-            StatusText.Text = "Media session error: " + ex.Message;
+            LyricsStatusText.Text = "Unable to load media information";
         }
         finally
         {
@@ -376,6 +370,33 @@ public partial class MainWindow : Window
             _seekPreviewSeconds = position;
             UpdateSeekBarVisual(position);
             PositionText.Text = FormatTime(TimeSpan.FromSeconds(position));
+        }
+        RenderLyrics(position);
+    }
+
+    private void RenderLyrics(double positionSeconds)
+    {
+        LyricsStatusText.Inlines.Clear();
+        if (_currentLyrics is null) { LyricsStatusText.Text = "Lyrics not found for this track"; return; }
+        if (!_currentLyrics.IsSynced) { LyricsStatusText.Text = _currentLyrics.PlainText ?? "Lyrics unavailable"; return; }
+        var lines = _currentLyrics.Lines;
+        if (lines.Count == 0) { LyricsStatusText.Text = "Lyrics unavailable"; return; }
+        var activeIndex = -1;
+        for (var i = 0; i < lines.Count; i++)
+        {
+            if (lines[i].Timestamp.TotalSeconds <= positionSeconds) activeIndex = i;
+            else break;
+        }
+        var first = Math.Max(0, activeIndex - 1);
+        var last = Math.Min(lines.Count - 1, Math.Max(activeIndex + 4, 4));
+        for (var i = first; i <= last; i++)
+        {
+            var lineText = string.IsNullOrWhiteSpace(lines[i].Text) ? "♪" : lines[i].Text;
+            LyricsStatusText.Inlines.Add(new System.Windows.Documents.Run(lineText + Environment.NewLine)
+            {
+                Foreground = i == activeIndex ? (Brush)FindResource("PrimaryTextBrush") : (Brush)FindResource("MutedTextBrush"),
+                FontWeight = i == activeIndex ? FontWeights.SemiBold : FontWeights.Normal
+            });
         }
     }
 
@@ -502,12 +523,12 @@ public partial class MainWindow : Window
                 _seekPreviewSeconds = requested.TotalSeconds;
                 UpdateSeekBarVisual(_seekPreviewSeconds);
                 PositionText.Text = FormatTime(requested);
-                StatusText.Text = _snapshot.IsPlaying ? "Playing" : "Paused";
+                
             }
             else
             {
                 _pendingSeekPosition = null;
-                StatusText.Text = "This media app rejected the seek request";
+                
                 _isSeeking = false;
                 _seekCommitQueued = false;
                 await RefreshMediaAsync();
@@ -516,7 +537,7 @@ public partial class MainWindow : Window
         catch (Exception ex)
         {
             _pendingSeekPosition = null;
-            StatusText.Text = "Seek failed: " + ex.Message;
+            
             _isSeeking = false;
             _seekCommitQueued = false;
             await RefreshMediaAsync();

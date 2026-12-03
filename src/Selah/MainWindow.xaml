@@ -88,18 +88,11 @@
                 <Grid.RowDefinitions>
                     <RowDefinition Height="28"/>
                     <RowDefinition Height="*"/>
-                    <RowDefinition Height="Auto"/>
-                </Grid.RowDefinitions>
+                    </Grid.RowDefinitions>
 
                 <Grid Grid.Row="0">
-                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                        <TextBlock Text="Ⅱ" FontFamily="Georgia" Foreground="{StaticResource AccentBrush}"
-                                   FontSize="12" Margin="0,0,8,0"/>
-                        <TextBlock Text="SELAH" Foreground="{StaticResource PrimaryTextBrush}"
-                                   FontSize="9" FontWeight="Bold"/>
-                        <TextBlock Text="  /  A MOMENT TO LISTEN" Foreground="{StaticResource MutedTextBrush}"
-                                   FontSize="8" VerticalAlignment="Center"/>
-                    </StackPanel>
+                    <TextBlock Text="NOW PLAYING" Foreground="{StaticResource MutedTextBrush}"
+                               FontSize="8" FontWeight="SemiBold" VerticalAlignment="Center"/>
                     <TextBlock x:Name="SourceAppText" Text="MEDIA SESSION"
                                Foreground="{StaticResource MutedTextBrush}" FontSize="7.5"
                                HorizontalAlignment="Right" VerticalAlignment="Center"/>
@@ -135,13 +128,8 @@
                             <RowDefinition Height="*"/>
                             <RowDefinition Height="Auto"/>
                         </Grid.RowDefinitions>
-                        <StackPanel Orientation="Horizontal">
-                            <TextBlock Text="LYRICS" Foreground="{StaticResource MutedTextBrush}"
-                                       FontSize="8" FontWeight="SemiBold"/>
-                            <Border Background="#1D1E17" CornerRadius="7" Padding="7,2" Margin="8,-3,0,0">
-                                <TextBlock Text="SOON" Foreground="{StaticResource AccentBrush}" FontSize="7"/>
-                            </Border>
-                        </StackPanel>
+                        <TextBlock Text="LYRICS" Foreground="{StaticResource MutedTextBrush}"
+                                   FontSize="8" FontWeight="SemiBold"/>
                         <TextBlock x:Name="LyricsStatusText" Grid.Row="1"
                                    Text="Let the music settle. Lyrics will find their place here."
                                    Foreground="#A09D8E" FontSize="10.5" LineHeight="17"
@@ -175,29 +163,20 @@
                             </Grid>
                             <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
                                 <Button Style="{StaticResource TransportButton}" Content="&#xE892;"
-                                        Click="PreviousTrack_Click" ToolTip="Previous track"/>
+                                        Click="PreviousTrack_Click"/>
                                 <Button x:Name="PlayPauseButton" Style="{StaticResource TransportButton}"
                                         Content="&#xE768;" Width="44" Height="44" FontSize="16"
                                         Margin="10,0" Background="{StaticResource AccentBrush}"
                                         Foreground="#17170F" BorderBrush="{StaticResource AccentBrush}"
-                                        Click="PlayPause_Click" ToolTip="Play / Pause"/>
+                                        Click="PlayPause_Click"/>
                                 <Button Style="{StaticResource TransportButton}" Content="&#xE893;"
-                                        Click="NextTrack_Click" ToolTip="Next track"/>
+                                        Click="NextTrack_Click"/>
                             </StackPanel>
                         </StackPanel>
                     </Grid>
                 </Grid>
 
-                <Grid Grid.Row="2">
-                    <TextBlock x:Name="StatusText" Text="Waiting for a media session"
-                               Foreground="{StaticResource MutedTextBrush}" FontSize="8"
-                               VerticalAlignment="Center"/>
-                    <Button Content="⌃" FontFamily="Segoe UI" FontSize="15"
-                            Foreground="{StaticResource MutedTextBrush}" Background="Transparent"
-                            BorderThickness="0" Width="26" Height="24"
-                            HorizontalAlignment="Right" Click="Collapse_Click"
-                            ToolTip="Collapse island"/>
-                </Grid>
+                <TextBlock x:Name="StatusText" Visibility="Collapsed"/>
             </Grid>
         </Grid>
     </Border>
