@@ -90,13 +90,24 @@ public partial class MainWindow : Window
 
     private void AnimateWindowTo(double width, double height, int durationMs)
     {
-        var easing = new CubicEase { EasingMode = EasingMode.EaseOut };
-        var widthAnimation = new DoubleAnimation(ActualWidth, width, TimeSpan.FromMilliseconds(durationMs))
+        // Animate the window's horizontal position together with its size.
+        // Previously Left jumped to the final centered position immediately,
+        // while Width was still changing; that mismatch looked like a visual hitch.
+        var duration = TimeSpan.FromMilliseconds(durationMs);
+        var easing = new SineEase { EasingMode = EasingMode.EaseInOut };
+        var targetLeft = (SystemParameters.PrimaryScreenWidth - width) / 2;
+
+        var widthAnimation = new DoubleAnimation(ActualWidth, width, duration)
         {
             EasingFunction = easing,
             FillBehavior = FillBehavior.Stop
         };
-        var heightAnimation = new DoubleAnimation(ActualHeight, height, TimeSpan.FromMilliseconds(durationMs))
+        var heightAnimation = new DoubleAnimation(ActualHeight, height, duration)
+        {
+            EasingFunction = easing,
+            FillBehavior = FillBehavior.Stop
+        };
+        var leftAnimation = new DoubleAnimation(Left, targetLeft, duration)
         {
             EasingFunction = easing,
             FillBehavior = FillBehavior.Stop
@@ -104,9 +115,13 @@ public partial class MainWindow : Window
 
         widthAnimation.Completed += (_, _) => Width = width;
         heightAnimation.Completed += (_, _) => Height = height;
+        leftAnimation.Completed += (_, _) => Left = targetLeft;
+
+        // BeginAnimation replaces any in-flight animation on the same property,
+        // so rapid hover/click/leave transitions start from the current visual value.
         BeginAnimation(WidthProperty, widthAnimation);
         BeginAnimation(HeightProperty, heightAnimation);
-        Left = (SystemParameters.PrimaryScreenWidth - width) / 2;
+        BeginAnimation(LeftProperty, leftAnimation);
         Top = 0;
     }
 
