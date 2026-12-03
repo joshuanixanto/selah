@@ -20,6 +20,7 @@ public partial class TaskPage : UserControl
     private readonly ObservableCollection<TaskItem> _tasks = new();
     private ICollectionView? _tasksView;
     private string _activeFilter = "Today";
+    private TaskItem? _editingTask;
 
     public TaskPage()
     {
@@ -193,8 +194,22 @@ public partial class TaskPage : UserControl
             return;
         }
 
-        var task = new TaskItem { Title = title, DueAt = dueAt };
-        _tasks.Insert(0, task);
+        if (_editingTask is not null)
+        {
+            _editingTask.Title = title;
+            _editingTask.DueAt = dueAt;
+            _editingTask = null;
+            TaskStatusText.Text = "Task updated";
+            TaskSubmitButton.Content = "+";
+            CancelEditButton.Visibility = Visibility.Collapsed;
+        }
+        else
+        {
+            var task = new TaskItem { Title = title, DueAt = dueAt };
+            _tasks.Insert(0, task);
+            TaskStatusText.Text = "Task added";
+        }
+
         PersistTasks();
         _tasksView?.Refresh();
         TaskTitleInput.Clear();
@@ -203,7 +218,6 @@ public partial class TaskPage : UserControl
         DueTimeInput.Text = TimePlaceholder;
         DueTimeInput.Foreground = (System.Windows.Media.Brush)new System.Windows.Media.BrushConverter().ConvertFromString("#969486")!;
         TaskTitleInput.Focus();
-        TaskStatusText.Text = "Task added";
         RefreshTaskCount();
     }
 
@@ -215,6 +229,57 @@ public partial class TaskPage : UserControl
             _tasksView?.Refresh();
             RefreshTaskCount();
         }
+    }
+
+    private void EditTask_Click(object sender, RoutedEventArgs e)
+    {
+        if (sender is not Button { Tag: TaskItem task })
+            return;
+
+        _editingTask = task;
+        TaskTitleInput.Text = task.Title;
+        TaskTitleInput.Foreground = (System.Windows.Media.Brush)new System.Windows.Media.BrushConverter().ConvertFromString("#F1EEE5")!;
+
+        if (task.DueAt is { } dueAt)
+        {
+            DueDateInput.Text = dueAt.ToString("dd MMM yyyy", CultureInfo.InvariantCulture);
+            DueTimeInput.Text = dueAt.TimeOfDay == TimeSpan.Zero
+                ? TimePlaceholder
+                : dueAt.ToString("HH:mm", CultureInfo.InvariantCulture);
+        }
+        else
+        {
+            DueDateInput.Text = DatePlaceholder;
+            DueTimeInput.Text = TimePlaceholder;
+        }
+
+        var muted = (System.Windows.Media.Brush)new System.Windows.Media.BrushConverter().ConvertFromString("#969486")!;
+        DueDateInput.Foreground = DueDateInput.Text == DatePlaceholder
+            ? muted
+            : (System.Windows.Media.Brush)new System.Windows.Media.BrushConverter().ConvertFromString("#F1EEE5")!;
+        DueTimeInput.Foreground = DueTimeInput.Text == TimePlaceholder
+            ? muted
+            : (System.Windows.Media.Brush)new System.Windows.Media.BrushConverter().ConvertFromString("#F1EEE5")!;
+
+        TaskSubmitButton.Content = "✓";
+        CancelEditButton.Visibility = Visibility.Visible;
+        TaskStatusText.Text = "Editing task";
+        TaskTitleInput.Focus();
+        TaskTitleInput.CaretIndex = TaskTitleInput.Text.Length;
+    }
+
+    private void CancelEdit_Click(object sender, RoutedEventArgs e)
+    {
+        _editingTask = null;
+        TaskTitleInput.Text = TitlePlaceholder;
+        TaskTitleInput.Foreground = (System.Windows.Media.Brush)new System.Windows.Media.BrushConverter().ConvertFromString("#969486")!;
+        DueDateInput.Text = DatePlaceholder;
+        DueDateInput.Foreground = (System.Windows.Media.Brush)new System.Windows.Media.BrushConverter().ConvertFromString("#969486")!;
+        DueTimeInput.Text = TimePlaceholder;
+        DueTimeInput.Foreground = (System.Windows.Media.Brush)new System.Windows.Media.BrushConverter().ConvertFromString("#969486")!;
+        TaskSubmitButton.Content = "+";
+        CancelEditButton.Visibility = Visibility.Collapsed;
+        TaskStatusText.Text = "Edit cancelled";
     }
 
     private void DeleteTask_Click(object sender, RoutedEventArgs e)

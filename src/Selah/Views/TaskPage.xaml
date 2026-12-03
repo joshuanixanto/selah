@@ -106,6 +106,7 @@
                 <ColumnDefinition Width="*"/>
                 <ColumnDefinition Width="98"/>
                 <ColumnDefinition Width="58"/>
+                <ColumnDefinition Width="26"/>
                 <ColumnDefinition Width="34"/>
             </Grid.ColumnDefinitions>
             <TextBox x:Name="TaskTitleInput" Style="{StaticResource TaskInput}"
@@ -121,7 +122,11 @@
                      Margin="0,0,6,0" FontSize="9" Text="HH:mm" Foreground="#969486"
                      GotKeyboardFocus="DueTimeInput_GotKeyboardFocus"
                      LostKeyboardFocus="DueTimeInput_LostKeyboardFocus"/>
-            <Button Grid.Column="3" Style="{StaticResource TaskActionButton}"
+            <Button x:Name="CancelEditButton" Grid.Column="3" Content="×"
+                    Visibility="Collapsed" Background="Transparent" BorderThickness="0"
+                    Foreground="#969486" FontSize="15" Cursor="Hand"
+                    Click="CancelEdit_Click"/>
+            <Button x:Name="TaskSubmitButton" Grid.Column="4" Style="{StaticResource TaskActionButton}"
                     Content="+" Click="AddTask_Click"/>
         </Grid>
 
@@ -155,6 +160,7 @@
                                     <ColumnDefinition Width="22"/>
                                     <ColumnDefinition Width="*"/>
                                     <ColumnDefinition Width="26"/>
+                                    <ColumnDefinition Width="26"/>
                                 </Grid.ColumnDefinitions>
                                 <CheckBox IsChecked="{Binding IsCompleted, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                                           VerticalAlignment="Center"
@@ -182,7 +188,11 @@
                                     <TextBlock Text="{Binding DueLabel}" Foreground="#969486"
                                                FontSize="8" Margin="0,2,0,0"/>
                                 </StackPanel>
-                                <Button Grid.Column="2" Content="×" Tag="{Binding}"
+                                <Button Grid.Column="2" Content="✎" Tag="{Binding}"
+                                        Background="Transparent" BorderThickness="0"
+                                        Foreground="#969486" FontSize="11" Cursor="Hand"
+                                        Click="EditTask_Click"/>
+                                <Button Grid.Column="3" Content="×" Tag="{Binding}"
                                         Background="Transparent" BorderThickness="0"
                                         Foreground="#777566" FontSize="15" Cursor="Hand"
                                         Click="DeleteTask_Click"/>
