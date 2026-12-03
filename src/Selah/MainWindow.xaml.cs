@@ -27,6 +27,7 @@ public partial class MainWindow : Window
     private bool _isExpanded;
     private bool _isRefreshing;
     private bool _isSeeking;
+    private bool _seekCommitQueued;
     private bool _hasMedia;
     private string? _artworkFingerprint;
 
@@ -243,8 +244,9 @@ public partial class MainWindow : Window
 
     private void QueueSeekCommit()
     {
-        if (!_isSeeking) return;
+        if (!_isSeeking || _seekCommitQueued) return;
 
+        _seekCommitQueued = true;
         // Run after WPF's Slider/Thumb finishes applying the pointer position.
         Dispatcher.BeginInvoke(DispatcherPriority.Background,
             new Action(async () => await CommitSeekAsync()));
@@ -288,6 +290,7 @@ public partial class MainWindow : Window
         finally
         {
             _isSeeking = false;
+            _seekCommitQueued = false;
         }
     }
 
