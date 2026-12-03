@@ -10,13 +10,13 @@
         MouseEnter="Window_MouseEnter" MouseLeave="Window_MouseLeave">
     <Window.Resources>
         <Style x:Key="PageNavButton" TargetType="Button">
-            <Setter Property="Width" Value="34"/>
-            <Setter Property="Height" Value="25"/>
+            <Setter Property="Width" Value="28"/>
+            <Setter Property="Height" Value="23"/>
             <Setter Property="Foreground" Value="#969486"/>
             <Setter Property="Background" Value="Transparent"/>
             <Setter Property="BorderThickness" Value="0"/>
             <Setter Property="FontFamily" Value="Segoe MDL2 Assets"/>
-            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="FontSize" Value="10.5"/>
             <Setter Property="Cursor" Value="Hand"/>
             <Setter Property="Template">
                 <Setter.Value>
@@ -124,10 +124,11 @@
                 <Grid Grid.Row="0">
                     <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Top">
                         <Button x:Name="PlayerPageButton" Content="&#xE8D6;" Style="{StaticResource PageNavButton}"
-                                Background="#302F25" Foreground="#F1EEE5" ToolTip="Music Player"
-                                Click="PlayerPageButton_Click"/>
+                                Background="#302F25" Foreground="#F1EEE5" RenderTransformOrigin="0.5,0.5"
+                                ToolTip="Music Player" Click="PlayerPageButton_Click"/>
                         <Button x:Name="TasksPageButton" Content="&#xE9D5;" Style="{StaticResource PageNavButton}"
-                                Margin="5,0,0,0" ToolTip="Tasks" Click="TasksPageButton_Click"/>
+                                Margin="4,0,0,0" RenderTransformOrigin="0.5,0.5"
+                                ToolTip="Tasks" Click="TasksPageButton_Click"/>
                     </StackPanel>
                 </Grid>
                 <Grid x:Name="PageContentHost" Grid.Row="1" ClipToBounds="True">

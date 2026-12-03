@@ -23,6 +23,9 @@ public partial class MainWindow : Window
 
     private readonly MediaPlayerService _mediaPlayer = new();
     private readonly LyricsService _lyricsService = new();
+    private readonly SolidColorBrush _islandBackgroundBrush = new(Color.FromRgb(8, 9, 7));
+    private readonly ScaleTransform _playerNavScale = new(1, 1);
+    private readonly ScaleTransform _tasksNavScale = new(1, 1);
     private LyricsDocument? _currentLyrics;
     private int _lastRenderedLyricIndex = int.MinValue;
     private readonly DispatcherTimer _refreshTimer = new() { Interval = TimeSpan.FromSeconds(1) };
@@ -44,6 +47,10 @@ public partial class MainWindow : Window
     public MainWindow()
     {
         InitializeComponent();
+        IslandSurface.Background = _islandBackgroundBrush;
+        PlayerPageButton.RenderTransform = _playerNavScale;
+        TasksPageButton.RenderTransform = _tasksNavScale;
+        UpdatePageNavigation();
         _refreshTimer.Tick += async (_, _) => await RefreshMediaAsync();
         _progressTimer.Tick += (_, _) => UpdateProgress();
 
@@ -247,6 +254,19 @@ public partial class MainWindow : Window
         PlayerPageButton.Foreground = _showingTasks ? inactiveForeground : activeForeground;
         TasksPageButton.Background = _showingTasks ? activeBackground : inactiveBackground;
         TasksPageButton.Foreground = _showingTasks ? activeForeground : inactiveForeground;
+
+        AnimateNavigationScale(_playerNavScale, _showingTasks ? 1.0 : 1.22);
+        AnimateNavigationScale(_tasksNavScale, _showingTasks ? 1.22 : 1.0);
+    }
+
+    private static void AnimateNavigationScale(ScaleTransform transform, double targetScale)
+    {
+        var animation = new DoubleAnimation(targetScale, TimeSpan.FromMilliseconds(150))
+        {
+            EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut }
+        };
+        transform.BeginAnimation(ScaleTransform.ScaleXProperty, animation);
+        transform.BeginAnimation(ScaleTransform.ScaleYProperty, animation);
     }
 
     private void AnimatePageTransition(FrameworkElement outgoing, FrameworkElement incoming, double slideDirection)
@@ -739,6 +759,34 @@ public partial class MainWindow : Window
         var image = CreateArtwork(bytes);
         ArtworkImage.Source = image;
         MiniArtwork.Source = image;
+        UpdateArtworkBackground(bytes);
+    }
+
+    private void UpdateArtworkBackground(byte[]? artworkBytes)
+    {
+        var dominantColor = DominantColorService.ExtractDominantColor(artworkBytes);
+        var targetColor = dominantColor is { } dominant
+            ? BlendWithIslandBase(dominant, 0.24)
+            : Color.FromRgb(8, 9, 7);
+
+        var animation = new ColorAnimation(_islandBackgroundBrush.Color, targetColor,
+            TimeSpan.FromMilliseconds(420))
+        {
+            EasingFunction = new CubicEase { EasingMode = EasingMode.EaseInOut }
+        };
+        _islandBackgroundBrush.BeginAnimation(SolidColorBrush.ColorProperty, animation);
+    }
+
+    private static Color BlendWithIslandBase(Color color, double tintAmount)
+    {
+        const byte baseRed = 8;
+        const byte baseGreen = 9;
+        const byte baseBlue = 7;
+
+        return Color.FromRgb(
+            (byte)(baseRed + (color.R - baseRed) * tintAmount),
+            (byte)(baseGreen + (color.G - baseGreen) * tintAmount),
+            (byte)(baseBlue + (color.B - baseBlue) * tintAmount));
     }
 
     private static BitmapImage? CreateArtwork(byte[]? bytes)
