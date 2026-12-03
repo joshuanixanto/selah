@@ -104,7 +104,7 @@
                         <ColumnDefinition Width="*"/>
                     </Grid.ColumnDefinitions>
                     <StackPanel Grid.Column="0" VerticalAlignment="Center" Margin="0,0,12,0">
-                        <Border Width="176" Height="176" CornerRadius="12" Background="#1B1C15"
+                        <Border Width="164" Height="164" CornerRadius="12" Background="#1B1C15"
                                 HorizontalAlignment="Left" ClipToBounds="True">
                             <Grid>
                                 <TextBlock Text="♫" FontFamily="Georgia" FontSize="38"
@@ -132,8 +132,8 @@
                                    FontSize="8" FontWeight="SemiBold"/>
                         <TextBlock x:Name="LyricsStatusText" Grid.Row="1"
                                    Text="Let the music settle. Lyrics will find their place here."
-                                   Foreground="#A09D8E" FontSize="10.5" LineHeight="17"
-                                   TextWrapping="Wrap" Margin="0,4,4,0" VerticalAlignment="Top"/>
+                                   Foreground="#A09D8E" FontSize="11.5" LineHeight="18.5"
+                                   TextWrapping="Wrap" Margin="0,1,4,0" VerticalAlignment="Top"/>
                         <StackPanel Grid.Row="2" VerticalAlignment="Bottom">
                             <Canvas x:Name="SeekBarSurface" Height="22" Background="Transparent"
                                     IsEnabled="False"
