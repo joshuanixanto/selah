@@ -138,7 +138,7 @@
                                    Text="Let the music settle. Lyrics will find their place here."
                                    Foreground="#A09D8E" FontSize="14.5" LineHeight="22"
                                    TextWrapping="Wrap" Margin="0,0,4,0"
-                                   VerticalAlignment="Top"/>
+                                   VerticalAlignment="Bottom"/>
                         <StackPanel Grid.Row="1" VerticalAlignment="Bottom">
                             <Canvas x:Name="SeekBarSurface" Height="16" Background="Transparent"
                                     IsEnabled="False"
@@ -152,7 +152,7 @@
                                         Width="0" x:Name="SeekTrack"/>
                                 <Border x:Name="SeekProgress" Height="3" Width="0"
                                         Background="{StaticResource AccentBrush}" CornerRadius="2"
-                                        Canvas.Left="6" Canvas.Top="9.5"/>
+                                        Canvas.Left="6" Canvas.Top="6.5"/>
                                 <Ellipse x:Name="SeekThumb" Width="12" Height="12"
                                          Fill="#F1EEE5" Stroke="{StaticResource AccentBrush}"
                                          StrokeThickness="2" Canvas.Left="0" Canvas.Top="2"/>

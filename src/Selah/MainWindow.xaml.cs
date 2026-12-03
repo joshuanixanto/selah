@@ -19,7 +19,7 @@ public partial class MainWindow : Window
     private const double PeekWidth = 326;
     private const double PeekHeight = 68;
     private const double ExpandedWidth = 520;
-    private const double ExpandedHeight = 282;
+    private const double ExpandedHeight = 260;
 
     private readonly MediaPlayerService _mediaPlayer = new();
     private readonly LyricsService _lyricsService = new();
