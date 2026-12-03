@@ -40,42 +40,7 @@
             </Setter>
         </Style>
 
-        <Style x:Key="SelahSeekSlider" TargetType="Slider">
-            <Setter Property="Height" Value="22"/>
-            <Setter Property="Foreground" Value="{StaticResource AccentBrush}"/>
-            <Setter Property="IsMoveToPointEnabled" Value="True"/>
-            <Setter Property="Template">
-                <Setter.Value>
-                    <ControlTemplate TargetType="Slider">
-                        <Grid x:Name="Root" Height="22" Background="Transparent">
-                            <Border Height="3" Background="#35362C" CornerRadius="2" VerticalAlignment="Center"/>
-                            <Track x:Name="PART_Track" VerticalAlignment="Center" IsDirectionReversed="False">
-                                <Track.DecreaseRepeatButton>
-                                    <RepeatButton Command="{x:Static Slider.DecreaseLarge}" IsTabStop="False"
-                                                  Background="Transparent" BorderThickness="0" Height="4"/>
-                                </Track.DecreaseRepeatButton>
-                                <Track.Thumb>
-                                    <Thumb x:Name="Thumb" Width="12" Height="12" Background="#F1EEE5"
-                                           BorderBrush="{StaticResource AccentBrush}" BorderThickness="2">
-                                        <Thumb.Template>
-                                            <ControlTemplate TargetType="Thumb">
-                                                <Ellipse Fill="{TemplateBinding Background}"
-                                                         Stroke="{TemplateBinding BorderBrush}"
-                                                         StrokeThickness="{TemplateBinding BorderThickness}"/>
-                                            </ControlTemplate>
-                                        </Thumb.Template>
-                                    </Thumb>
-                                </Track.Thumb>
-                                <Track.IncreaseRepeatButton>
-                                    <RepeatButton Command="{x:Static Slider.IncreaseLarge}" IsTabStop="False"
-                                                  Background="Transparent" BorderThickness="0" Height="4"/>
-                                </Track.IncreaseRepeatButton>
-                            </Track>
-                        </Grid>
-                    </ControlTemplate>
-                </Setter.Value>
-            </Setter>
-        </Style>
+
     </Window.Resources>
 
     <Border x:Name="IslandSurface" Background="{StaticResource IslandBrush}"
@@ -182,11 +147,23 @@
                                    Foreground="#A09D8E" FontSize="10.5" LineHeight="17"
                                    TextWrapping="Wrap" Margin="0,12,8,0" VerticalAlignment="Top"/>
                         <StackPanel Grid.Row="2" VerticalAlignment="Bottom">
-                            <Slider x:Name="SeekSlider" Minimum="0" Maximum="1" Value="0"
-                                    Style="{StaticResource SelahSeekSlider}" IsEnabled="False"
-                                    Foreground="{StaticResource AccentBrush}"
-                                    PreviewMouseLeftButtonDown="SeekSlider_PreviewMouseLeftButtonDown"
-                                    PreviewKeyUp="SeekSlider_PreviewKeyUp"/>
+                            <Canvas x:Name="SeekBarSurface" Height="22" Background="Transparent"
+                                    IsEnabled="False"
+                                    MouseLeftButtonDown="SeekBar_MouseLeftButtonDown"
+                                    MouseMove="SeekBar_MouseMove"
+                                    MouseLeftButtonUp="SeekBar_MouseLeftButtonUp"
+                                    LostMouseCapture="SeekBar_LostMouseCapture"
+                                    SizeChanged="SeekBar_SizeChanged">
+                                <Border Height="3" Background="#35362C" CornerRadius="2"
+                                        Canvas.Left="6" VerticalAlignment="Center"
+                                        Width="0" x:Name="SeekTrack"/>
+                                <Border x:Name="SeekProgress" Height="3" Width="0"
+                                        Background="{StaticResource AccentBrush}" CornerRadius="2"
+                                        Canvas.Left="6" VerticalAlignment="Center"/>
+                                <Ellipse x:Name="SeekThumb" Width="12" Height="12"
+                                         Fill="#F1EEE5" Stroke="{StaticResource AccentBrush}"
+                                         StrokeThickness="2" Canvas.Left="0" Canvas.Top="5"/>
+                            </Canvas>
                             <Grid Margin="0,0,0,10">
                                 <TextBlock x:Name="PositionText" Text="0:00"
                                            Foreground="{StaticResource PrimaryTextBrush}"

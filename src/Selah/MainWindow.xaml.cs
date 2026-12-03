@@ -1,7 +1,6 @@
 using System.IO;
 using System.Security.Cryptography;
 using System.Windows;
-using System.Windows.Controls.Primitives;
 using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Media.Animation;
@@ -23,7 +22,7 @@ public partial class MainWindow : Window
 
     private readonly MediaPlayerService _mediaPlayer = new();
     private readonly DispatcherTimer _refreshTimer = new() { Interval = TimeSpan.FromSeconds(1) };
-    private readonly DispatcherTimer _progressTimer = new() { Interval = TimeSpan.FromMilliseconds(150) };
+    private readonly DispatcherTimer _progressTimer = new() { Interval = TimeSpan.FromMilliseconds(16) };
     private MediaSessionSnapshot? _snapshot;
     private bool _isExpanded;
     private bool _isClosing;
@@ -31,6 +30,8 @@ public partial class MainWindow : Window
     private bool _isRefreshing;
     private bool _isSeeking;
     private bool _seekCommitQueued;
+    private bool _seekBarDragging;
+    private double _seekPreviewSeconds;
     private bool _hasMedia;
     private string? _artworkFingerprint;
     private TimeSpan? _pendingSeekPosition;
@@ -42,13 +43,6 @@ public partial class MainWindow : Window
         _refreshTimer.Tick += async (_, _) => await RefreshMediaAsync();
         _progressTimer.Tick += (_, _) => UpdateProgress();
 
-        // Listen even when the Slider's internal Thumb marks the routed event handled.
-        SeekSlider.AddHandler(PreviewMouseLeftButtonUpEvent,
-            new MouseButtonEventHandler(SeekSlider_MouseLeftButtonUp), true);
-        SeekSlider.AddHandler(MouseLeftButtonUpEvent,
-            new MouseButtonEventHandler(SeekSlider_MouseLeftButtonUp), true);
-        SeekSlider.AddHandler(Thumb.DragCompletedEvent,
-            new DragCompletedEventHandler(SeekSlider_DragCompleted), true);
     }
 
     private async void Window_Loaded(object sender, RoutedEventArgs e)
@@ -331,8 +325,10 @@ public partial class MainWindow : Window
                 StatusText.Text = "No active media session detected";
                 LyricsStatusText.Text = "Lyrics will appear here when a lyrics source is connected.";
                 SetArtwork(null);
-                SeekSlider.IsEnabled = false;
-                SeekSlider.Value = 0;
+                SeekBarSurface.IsEnabled = false;
+                SeekBarSurface.Opacity = 0.45;
+                _seekPreviewSeconds = 0;
+                UpdateSeekBarVisual(0);
                 DurationText.Text = "0:00";
                 PositionText.Text = "0:00";
                 PlayPauseButton.Content = "\uE768";
@@ -347,8 +343,9 @@ public partial class MainWindow : Window
             SourceAppText.Text = snapshot.AppName.ToUpperInvariant();
             StatusText.Text = snapshot.IsPlaying ? "Playing" : "Paused";
             PlayPauseButton.Content = snapshot.IsPlaying ? "\uE769" : "\uE768";
-            SeekSlider.IsEnabled = snapshot.CanSeek && snapshot.Duration > TimeSpan.Zero;
-            SeekSlider.Maximum = Math.Max(1, snapshot.Duration.TotalSeconds);
+            var canSeek = snapshot.CanSeek && snapshot.Duration > TimeSpan.Zero;
+            SeekBarSurface.IsEnabled = canSeek;
+            SeekBarSurface.Opacity = canSeek ? 1 : 0.45;
             DurationText.Text = FormatTime(snapshot.Duration);
             Waveform.Visibility = snapshot.IsPlaying ? Visibility.Visible : Visibility.Collapsed;
             SetArtwork(snapshot.ArtworkBytes);
@@ -373,72 +370,99 @@ public partial class MainWindow : Window
             : 0;
         var position = Math.Clamp(_snapshot.Position.TotalSeconds + elapsed, 0, _snapshot.Duration.TotalSeconds);
 
-        if (!_isSeeking && !SeekSlider.IsMouseCaptureWithin)
-            SeekSlider.Value = position;
-
-        PositionText.Text = FormatTime(TimeSpan.FromSeconds(position));
-    }
-
-    private void SeekSlider_PreviewMouseLeftButtonDown(object sender, MouseButtonEventArgs e)
-    {
-        if (!SeekSlider.IsEnabled)
-            return;
-
-        // Clicking the track must seek to the clicked coordinate. The default
-        // RepeatButton behavior only applies a large step, so handle track clicks
-        // ourselves while leaving Thumb dragging to WPF.
-        DependencyObject? source = e.OriginalSource as DependencyObject;
-        while (source is not null && source is not Thumb)
-            source = VisualTreeHelper.GetParent(source);
-
-        if (source is Thumb)
+        if (!_isSeeking && !_seekBarDragging)
         {
-            _isSeeking = true;
-            return;
+            _seekPreviewSeconds = position;
+            UpdateSeekBarVisual(position);
+            PositionText.Text = FormatTime(TimeSpan.FromSeconds(position));
         }
+    }
 
-        var track = SeekSlider.Template.FindName("PART_Track", SeekSlider) as Track;
-        if (track is null || track.ActualWidth <= 0)
+    private void SeekBar_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
+    {
+        if (!SeekBarSurface.IsEnabled || _snapshot is null)
             return;
 
-        var thumbWidth = track.Thumb?.ActualWidth ?? 12;
-        if (thumbWidth <= 0)
-            thumbWidth = 12;
-
-        var pointer = e.GetPosition(track);
-        var usableWidth = Math.Max(1, track.ActualWidth - thumbWidth);
-        var ratio = Math.Clamp((pointer.X - thumbWidth / 2) / usableWidth, 0, 1);
-        if (track.IsDirectionReversed)
-            ratio = 1 - ratio;
-
+        _seekBarDragging = true;
         _isSeeking = true;
-        SeekSlider.Value = SeekSlider.Minimum +
-            ratio * (SeekSlider.Maximum - SeekSlider.Minimum);
-
-        // The custom track template can consume mouse-up before it reaches
-        // the Slider handler. Queue the seek immediately after WPF applies
-        // this exact click position; thumb dragging remains handled separately.
+        SeekBarSurface.CaptureMouse();
+        UpdateSeekFromPointer(e.GetPosition(SeekBarSurface).X);
         e.Handled = true;
+    }
+
+    private void SeekBar_MouseMove(object sender, MouseEventArgs e)
+    {
+        if (!_seekBarDragging || !SeekBarSurface.IsMouseCaptured)
+            return;
+
+        UpdateSeekFromPointer(e.GetPosition(SeekBarSurface).X);
+        e.Handled = true;
+    }
+
+    private void SeekBar_MouseLeftButtonUp(object sender, MouseButtonEventArgs e)
+    {
+        if (!_seekBarDragging)
+            return;
+
+        UpdateSeekFromPointer(e.GetPosition(SeekBarSurface).X);
+        _seekBarDragging = false;
+        SeekBarSurface.ReleaseMouseCapture();
+        QueueSeekCommit();
+        e.Handled = true;
+    }
+
+    private void SeekBar_LostMouseCapture(object sender, MouseEventArgs e)
+    {
+        if (!_seekBarDragging)
+            return;
+
+        _seekBarDragging = false;
         QueueSeekCommit();
     }
 
-    private void SeekSlider_MouseLeftButtonUp(object sender, MouseButtonEventArgs e)
+    private void SeekBar_SizeChanged(object sender, SizeChangedEventArgs e)
     {
-        QueueSeekCommit();
+        UpdateSeekBarVisual(_seekPreviewSeconds);
     }
 
-    private void SeekSlider_DragCompleted(object sender, DragCompletedEventArgs e)
+    private void UpdateSeekFromPointer(double pointerX)
     {
-        QueueSeekCommit();
+        if (_snapshot is null || _snapshot.Duration <= TimeSpan.Zero)
+            return;
+
+        const double horizontalInset = 6;
+        var trackWidth = Math.Max(1, SeekBarSurface.ActualWidth - horizontalInset * 2);
+        var ratio = Math.Clamp((pointerX - horizontalInset) / trackWidth, 0, 1);
+        _seekPreviewSeconds = ratio * _snapshot.Duration.TotalSeconds;
+        UpdateSeekBarVisual(_seekPreviewSeconds);
+        PositionText.Text = FormatTime(TimeSpan.FromSeconds(_seekPreviewSeconds));
+    }
+
+    private void UpdateSeekBarVisual(double positionSeconds)
+    {
+        if (!IsInitialized)
+            return;
+
+        var duration = _snapshot?.Duration.TotalSeconds ?? 0;
+        var ratio = duration > 0
+            ? Math.Clamp(positionSeconds / duration, 0, 1)
+            : 0;
+
+        const double horizontalInset = 6;
+        var trackWidth = Math.Max(0, SeekBarSurface.ActualWidth - horizontalInset * 2);
+        var thumbCenter = horizontalInset + trackWidth * ratio;
+
+        SeekTrack.Width = trackWidth;
+        SeekProgress.Width = trackWidth * ratio;
+        Canvas.SetLeft(SeekThumb, thumbCenter - SeekThumb.Width / 2);
+        Canvas.SetTop(SeekThumb, (SeekBarSurface.ActualHeight - SeekThumb.Height) / 2);
     }
 
     private void SeekSlider_PreviewKeyUp(object sender, KeyEventArgs e)
     {
-        if (e.Key is Key.Left or Key.Right or Key.Home or Key.End or Key.PageDown or Key.PageUp)
-        {
-            _isSeeking = true;
-            QueueSeekCommit();
-        }
+        // Keyboard seeking is intentionally omitted while the custom pointer
+        // control replaces WPF Slider. A keyboard-accessible command can be
+        // added separately without reintroducing Slider's pointer routing.
     }
 
     private void QueueSeekCommit()
@@ -446,14 +470,13 @@ public partial class MainWindow : Window
         if (!_isSeeking || _seekCommitQueued) return;
 
         _seekCommitQueued = true;
-        // Run after WPF's Slider/Thumb finishes applying the pointer position.
         Dispatcher.BeginInvoke(DispatcherPriority.Background,
             new Action(async () => await CommitSeekAsync()));
     }
 
     private async Task CommitSeekAsync()
     {
-        if (_snapshot is null || !SeekSlider.IsEnabled)
+        if (_snapshot is null || !SeekBarSurface.IsEnabled)
         {
             _isSeeking = false;
             _seekCommitQueued = false;
@@ -461,7 +484,7 @@ public partial class MainWindow : Window
         }
 
         var requested = TimeSpan.FromSeconds(Math.Clamp(
-            SeekSlider.Value, 0, _snapshot.Duration.TotalSeconds));
+            _seekPreviewSeconds, 0, _snapshot.Duration.TotalSeconds));
 
         try
         {
@@ -475,6 +498,8 @@ public partial class MainWindow : Window
                     Position = requested,
                     PositionTimestamp = DateTimeOffset.UtcNow
                 };
+                _seekPreviewSeconds = requested.TotalSeconds;
+                UpdateSeekBarVisual(_seekPreviewSeconds);
                 PositionText.Text = FormatTime(requested);
                 StatusText.Text = _snapshot.IsPlaying ? "Playing" : "Paused";
             }
