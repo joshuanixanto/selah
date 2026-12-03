@@ -19,7 +19,7 @@ public partial class MainWindow : Window
     private const double PeekWidth = 326;
     private const double PeekHeight = 68;
     private const double ExpandedWidth = 520;
-    private const double ExpandedHeight = 260;
+    private const double ExpandedHeight = 282;
 
     private readonly MediaPlayerService _mediaPlayer = new();
     private readonly LyricsService _lyricsService = new();
@@ -158,7 +158,7 @@ public partial class MainWindow : Window
             ExpandedContent.Opacity = 1;
             HoverPeekContent.Opacity = 1;
             NotchContent.Visibility = Visibility.Visible;
-            ShowPlayerPage();
+            ResetToPlayerPage();
             _isClosing = false;
         }
     }
@@ -166,6 +166,7 @@ public partial class MainWindow : Window
 
     private Point? _pageSwipeStart;
     private bool _showingTasks;
+    private bool _isPageTransitioning;
 
     private void ExpandedContent_PreviewMouseLeftButtonDown(object sender, MouseButtonEventArgs e)
     {
@@ -196,18 +197,105 @@ public partial class MainWindow : Window
             ShowPlayerPage();
     }
 
+    private void TasksPageButton_Click(object sender, RoutedEventArgs e) => ShowTasksPage();
+
+    private void PlayerPageButton_Click(object sender, RoutedEventArgs e) => ShowPlayerPage();
+
     private void ShowTasksPage()
     {
+        if (_showingTasks || _isPageTransitioning)
+            return;
+
         _showingTasks = true;
-        PlayerPageContent.Visibility = Visibility.Collapsed;
-        TaskPageContent.Visibility = Visibility.Visible;
+        UpdatePageNavigation();
+        AnimatePageTransition(PlayerPageContent, TaskPageContent, slideDirection: 1);
     }
 
     private void ShowPlayerPage()
     {
+        if (!_showingTasks || _isPageTransitioning)
+            return;
+
         _showingTasks = false;
+        UpdatePageNavigation();
+        AnimatePageTransition(TaskPageContent, PlayerPageContent, slideDirection: -1);
+    }
+
+    private void ResetToPlayerPage()
+    {
+        _showingTasks = false;
+        _isPageTransitioning = false;
+        TaskPageContent.BeginAnimation(OpacityProperty, null);
+        PlayerPageContent.BeginAnimation(OpacityProperty, null);
         TaskPageContent.Visibility = Visibility.Collapsed;
         PlayerPageContent.Visibility = Visibility.Visible;
+        TaskPageContent.RenderTransform = Transform.Identity;
+        PlayerPageContent.RenderTransform = Transform.Identity;
+        TaskPageContent.Opacity = 1;
+        PlayerPageContent.Opacity = 1;
+        UpdatePageNavigation();
+    }
+
+    private void UpdatePageNavigation()
+    {
+        var activeBackground = (Brush)new BrushConverter().ConvertFromString("#302F25")!;
+        var inactiveBackground = Brushes.Transparent;
+        var activeForeground = (Brush)new BrushConverter().ConvertFromString("#F1EEE5")!;
+        var inactiveForeground = (Brush)new BrushConverter().ConvertFromString("#969486")!;
+
+        PlayerPageButton.Background = _showingTasks ? inactiveBackground : activeBackground;
+        PlayerPageButton.Foreground = _showingTasks ? inactiveForeground : activeForeground;
+        TasksPageButton.Background = _showingTasks ? activeBackground : inactiveBackground;
+        TasksPageButton.Foreground = _showingTasks ? activeForeground : inactiveForeground;
+    }
+
+    private void AnimatePageTransition(FrameworkElement outgoing, FrameworkElement incoming, double slideDirection)
+    {
+        _isPageTransitioning = true;
+
+        var outgoingTransform = new TranslateTransform();
+        var incomingTransform = new TranslateTransform();
+        outgoing.RenderTransform = outgoingTransform;
+        incoming.RenderTransform = incomingTransform;
+        incoming.Opacity = 1;
+        incoming.Visibility = Visibility.Visible;
+
+        var duration = TimeSpan.FromMilliseconds(190);
+        var easing = new CubicEase { EasingMode = EasingMode.EaseOut };
+
+        var outgoingSlide = new DoubleAnimation(0, -slideDirection * 34, duration)
+        {
+            EasingFunction = easing
+        };
+        var incomingSlide = new DoubleAnimation(slideDirection * 34, 0, duration)
+        {
+            EasingFunction = easing
+        };
+        var incomingFade = new DoubleAnimation(0.72, 1, duration)
+        {
+            EasingFunction = easing
+        };
+        var outgoingFade = new DoubleAnimation(1, 0, TimeSpan.FromMilliseconds(145))
+        {
+            EasingFunction = easing
+        };
+
+        outgoingSlide.Completed += (_, _) =>
+        {
+            outgoing.Visibility = Visibility.Collapsed;
+            outgoing.RenderTransform = Transform.Identity;
+            incoming.RenderTransform = Transform.Identity;
+            outgoing.BeginAnimation(OpacityProperty, null);
+            incoming.BeginAnimation(OpacityProperty, null);
+            outgoing.Opacity = 1;
+            incoming.Opacity = 1;
+            _isPageTransitioning = false;
+        };
+
+        outgoingTransform.BeginAnimation(TranslateTransform.XProperty, outgoingSlide);
+        incomingTransform.BeginAnimation(TranslateTransform.XProperty, incomingSlide);
+        incoming.BeginAnimation(OpacityProperty, incomingFade);
+        outgoing.BeginAnimation(OpacityProperty, outgoingFade);
     }
 
     private void IslandSurface_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)

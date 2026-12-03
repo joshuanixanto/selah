@@ -9,6 +9,35 @@
         WindowStartupLocation="Manual" Loaded="Window_Loaded"
         MouseEnter="Window_MouseEnter" MouseLeave="Window_MouseLeave">
     <Window.Resources>
+        <Style x:Key="PageNavButton" TargetType="Button">
+            <Setter Property="Width" Value="34"/>
+            <Setter Property="Height" Value="25"/>
+            <Setter Property="Foreground" Value="#969486"/>
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="FontFamily" Value="Segoe MDL2 Assets"/>
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="NavSurface" Background="{TemplateBinding Background}" CornerRadius="8">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="NavSurface" Property="Background" Value="#24251B"/>
+                                <Setter Property="Foreground" Value="#F1EEE5"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="NavSurface" Property="Opacity" Value="0.65"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
         <Style x:Key="TransportButton" TargetType="Button">
             <Setter Property="Width" Value="38"/>
             <Setter Property="Height" Value="38"/>
@@ -85,9 +114,23 @@
                 </Grid>
             </Grid>
 
-            <Grid x:Name="ExpandedContent" Visibility="Collapsed" Margin="16,11,16,11" Background="Transparent"
+            <Grid x:Name="ExpandedContent" Visibility="Collapsed" Margin="16,9,16,11" Background="Transparent"
                   PreviewMouseLeftButtonDown="ExpandedContent_PreviewMouseLeftButtonDown"
                   PreviewMouseLeftButtonUp="ExpandedContent_PreviewMouseLeftButtonUp">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="29"/>
+                    <RowDefinition Height="*"/>
+                </Grid.RowDefinitions>
+                <Grid Grid.Row="0">
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Top">
+                        <Button x:Name="PlayerPageButton" Content="&#xE8D6;" Style="{StaticResource PageNavButton}"
+                                Background="#302F25" Foreground="#F1EEE5" ToolTip="Music Player"
+                                Click="PlayerPageButton_Click"/>
+                        <Button x:Name="TasksPageButton" Content="&#xE9D5;" Style="{StaticResource PageNavButton}"
+                                Margin="5,0,0,0" ToolTip="Tasks" Click="TasksPageButton_Click"/>
+                    </StackPanel>
+                </Grid>
+                <Grid x:Name="PageContentHost" Grid.Row="1" ClipToBounds="True">
                 <Grid x:Name="PlayerPageContent">
                 <Grid.RowDefinitions>
                     <RowDefinition Height="24"/>
@@ -190,7 +233,8 @@
                 </Grid>
 
             </Grid>
-                <views:TaskPage x:Name="TaskPageContent" Visibility="Collapsed"/>
+                    <views:TaskPage x:Name="TaskPageContent" Visibility="Collapsed"/>
+                </Grid>
             </Grid>
         </Grid>
     </Border>

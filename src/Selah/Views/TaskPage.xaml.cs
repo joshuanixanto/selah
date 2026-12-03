@@ -12,10 +12,6 @@ namespace Selah.Views;
 
 public partial class TaskPage : UserControl
 {
-    private const string TitlePlaceholder = "Add a task...";
-    private const string DatePlaceholder = "dd MMM yyyy";
-    private const string TimePlaceholder = "HH:mm";
-
     private readonly TaskService _taskService = new();
     private readonly ObservableCollection<TaskItem> _tasks = new();
     private ICollectionView? _tasksView;
@@ -95,54 +91,6 @@ public partial class TaskPage : UserControl
         }
     }
 
-    private void TaskTitleInput_GotKeyboardFocus(object sender, KeyboardFocusChangedEventArgs e)
-    {
-        if (TaskTitleInput.Text == TitlePlaceholder)
-        {
-            TaskTitleInput.Text = string.Empty;
-            TaskTitleInput.Foreground = (System.Windows.Media.Brush)new System.Windows.Media.BrushConverter().ConvertFromString("#F1EEE5")!;
-        }
-    }
-
-    private void TaskTitleInput_LostKeyboardFocus(object sender, KeyboardFocusChangedEventArgs e)
-    {
-        if (string.IsNullOrWhiteSpace(TaskTitleInput.Text))
-        {
-            TaskTitleInput.Text = TitlePlaceholder;
-            TaskTitleInput.Foreground = (System.Windows.Media.Brush)new System.Windows.Media.BrushConverter().ConvertFromString("#969486")!;
-        }
-    }
-
-    private void DueDateInput_GotKeyboardFocus(object sender, KeyboardFocusChangedEventArgs e)
-    {
-        if (DueDateInput.Text == DatePlaceholder)
-            DueDateInput.Clear();
-        DueDateInput.Foreground = (System.Windows.Media.Brush)new System.Windows.Media.BrushConverter().ConvertFromString("#F1EEE5")!;
-    }
-
-    private void DueDateInput_LostKeyboardFocus(object sender, KeyboardFocusChangedEventArgs e)
-    {
-        if (string.IsNullOrWhiteSpace(DueDateInput.Text))
-            DueDateInput.Text = DatePlaceholder;
-        if (DueDateInput.Text == DatePlaceholder)
-            DueDateInput.Foreground = (System.Windows.Media.Brush)new System.Windows.Media.BrushConverter().ConvertFromString("#969486")!;
-    }
-
-    private void DueTimeInput_GotKeyboardFocus(object sender, KeyboardFocusChangedEventArgs e)
-    {
-        if (DueTimeInput.Text == TimePlaceholder)
-            DueTimeInput.Clear();
-        DueTimeInput.Foreground = (System.Windows.Media.Brush)new System.Windows.Media.BrushConverter().ConvertFromString("#F1EEE5")!;
-    }
-
-    private void DueTimeInput_LostKeyboardFocus(object sender, KeyboardFocusChangedEventArgs e)
-    {
-        if (string.IsNullOrWhiteSpace(DueTimeInput.Text))
-            DueTimeInput.Text = TimePlaceholder;
-        if (DueTimeInput.Text == TimePlaceholder)
-            DueTimeInput.Foreground = (System.Windows.Media.Brush)new System.Windows.Media.BrushConverter().ConvertFromString("#969486")!;
-    }
-
     private void TaskTitleInput_KeyDown(object sender, KeyEventArgs e)
     {
         if (e.Key == Key.Enter)
@@ -155,7 +103,7 @@ public partial class TaskPage : UserControl
     private void AddTask_Click(object sender, RoutedEventArgs e)
     {
         var title = TaskTitleInput.Text.Trim();
-        if (string.IsNullOrWhiteSpace(title) || title == TitlePlaceholder)
+        if (string.IsNullOrWhiteSpace(title))
         {
             TaskStatusText.Text = "Enter a task name first";
             return;
@@ -164,8 +112,8 @@ public partial class TaskPage : UserControl
         DateTime? dueAt = null;
         var dateText = DueDateInput.Text.Trim();
         var timeText = DueTimeInput.Text.Trim();
-        var hasDate = !string.IsNullOrWhiteSpace(dateText) && dateText != DatePlaceholder;
-        var hasTime = !string.IsNullOrWhiteSpace(timeText) && timeText != TimePlaceholder;
+        var hasDate = !string.IsNullOrWhiteSpace(dateText);
+        var hasTime = !string.IsNullOrWhiteSpace(timeText);
 
         if (hasDate)
         {
@@ -213,10 +161,8 @@ public partial class TaskPage : UserControl
         PersistTasks();
         _tasksView?.Refresh();
         TaskTitleInput.Clear();
-        DueDateInput.Text = DatePlaceholder;
-        DueDateInput.Foreground = (System.Windows.Media.Brush)new System.Windows.Media.BrushConverter().ConvertFromString("#969486")!;
-        DueTimeInput.Text = TimePlaceholder;
-        DueTimeInput.Foreground = (System.Windows.Media.Brush)new System.Windows.Media.BrushConverter().ConvertFromString("#969486")!;
+        DueDateInput.Clear();
+        DueTimeInput.Clear();
         TaskTitleInput.Focus();
         RefreshTaskCount();
     }
@@ -244,22 +190,14 @@ public partial class TaskPage : UserControl
         {
             DueDateInput.Text = dueAt.ToString("dd MMM yyyy", CultureInfo.InvariantCulture);
             DueTimeInput.Text = dueAt.TimeOfDay == TimeSpan.Zero
-                ? TimePlaceholder
+                ? string.Empty
                 : dueAt.ToString("HH:mm", CultureInfo.InvariantCulture);
         }
         else
         {
-            DueDateInput.Text = DatePlaceholder;
-            DueTimeInput.Text = TimePlaceholder;
+            DueDateInput.Clear();
+            DueTimeInput.Clear();
         }
-
-        var muted = (System.Windows.Media.Brush)new System.Windows.Media.BrushConverter().ConvertFromString("#969486")!;
-        DueDateInput.Foreground = DueDateInput.Text == DatePlaceholder
-            ? muted
-            : (System.Windows.Media.Brush)new System.Windows.Media.BrushConverter().ConvertFromString("#F1EEE5")!;
-        DueTimeInput.Foreground = DueTimeInput.Text == TimePlaceholder
-            ? muted
-            : (System.Windows.Media.Brush)new System.Windows.Media.BrushConverter().ConvertFromString("#F1EEE5")!;
 
         TaskSubmitButton.Content = "✓";
         CancelEditButton.Visibility = Visibility.Visible;
@@ -271,12 +209,9 @@ public partial class TaskPage : UserControl
     private void CancelEdit_Click(object sender, RoutedEventArgs e)
     {
         _editingTask = null;
-        TaskTitleInput.Text = TitlePlaceholder;
-        TaskTitleInput.Foreground = (System.Windows.Media.Brush)new System.Windows.Media.BrushConverter().ConvertFromString("#969486")!;
-        DueDateInput.Text = DatePlaceholder;
-        DueDateInput.Foreground = (System.Windows.Media.Brush)new System.Windows.Media.BrushConverter().ConvertFromString("#969486")!;
-        DueTimeInput.Text = TimePlaceholder;
-        DueTimeInput.Foreground = (System.Windows.Media.Brush)new System.Windows.Media.BrushConverter().ConvertFromString("#969486")!;
+        TaskTitleInput.Clear();
+        DueDateInput.Clear();
+        DueTimeInput.Clear();
         TaskSubmitButton.Content = "+";
         CancelEditButton.Visibility = Visibility.Collapsed;
         TaskStatusText.Text = "Edit cancelled";

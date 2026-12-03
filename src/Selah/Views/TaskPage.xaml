@@ -18,8 +18,26 @@
                                 BorderBrush="{TemplateBinding BorderBrush}"
                                 BorderThickness="{TemplateBinding BorderThickness}"
                                 CornerRadius="10">
-                            <ScrollViewer x:Name="PART_ContentHost"
-                                          Margin="{TemplateBinding Padding}"/>
+                            <Grid>
+                                <ScrollViewer x:Name="PART_ContentHost"
+                                              Margin="{TemplateBinding Padding}"/>
+                                <TextBlock Text="{TemplateBinding Tag}"
+                                           Margin="{TemplateBinding Padding}"
+                                           VerticalAlignment="Center"
+                                           Foreground="#777566"
+                                           IsHitTestVisible="False">
+                                    <TextBlock.Style>
+                                        <Style TargetType="TextBlock">
+                                            <Setter Property="Visibility" Value="Collapsed"/>
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding Text, RelativeSource={RelativeSource TemplatedParent}}" Value="">
+                                                    <Setter Property="Visibility" Value="Visible"/>
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </TextBlock.Style>
+                                </TextBlock>
+                            </Grid>
                         </Border>
                     </ControlTemplate>
                 </Setter.Value>
@@ -110,18 +128,12 @@
                 <ColumnDefinition Width="34"/>
             </Grid.ColumnDefinitions>
             <TextBox x:Name="TaskTitleInput" Style="{StaticResource TaskInput}"
-                     Margin="0,0,6,0" Text="Add a task..." Foreground="#969486"
-                     GotKeyboardFocus="TaskTitleInput_GotKeyboardFocus"
-                     LostKeyboardFocus="TaskTitleInput_LostKeyboardFocus"
+                     Margin="0,0,6,0" Tag="Add a task..."
                      KeyDown="TaskTitleInput_KeyDown"/>
             <TextBox x:Name="DueDateInput" Grid.Column="1" Style="{StaticResource TaskInput}"
-                     Margin="0,0,6,0" FontSize="9" Text="dd MMM yyyy" Foreground="#969486"
-                     GotKeyboardFocus="DueDateInput_GotKeyboardFocus"
-                     LostKeyboardFocus="DueDateInput_LostKeyboardFocus"/>
+                     Margin="0,0,6,0" FontSize="9" Tag="dd MMM yyyy"/>
             <TextBox x:Name="DueTimeInput" Grid.Column="2" Style="{StaticResource TaskInput}"
-                     Margin="0,0,6,0" FontSize="9" Text="HH:mm" Foreground="#969486"
-                     GotKeyboardFocus="DueTimeInput_GotKeyboardFocus"
-                     LostKeyboardFocus="DueTimeInput_LostKeyboardFocus"/>
+                     Margin="0,0,6,0" FontSize="9" Tag="HH:mm"/>
             <Button x:Name="CancelEditButton" Grid.Column="3" Content="×"
                     Visibility="Collapsed" Background="Transparent" BorderThickness="0"
                     Foreground="#969486" FontSize="15" Cursor="Hand"
