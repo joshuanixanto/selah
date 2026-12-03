@@ -172,7 +172,7 @@
                         <StackPanel Grid.Row="1" VerticalAlignment="Center">
                             <TextBlock x:Name="TrackTitle" Text="Nothing playing"
                                        FontFamily="{StaticResource CormorantFont}" FontSize="14.5"
-                                       Foreground="{StaticResource PrimaryTextBrush}" FontSize="11.5"
+                                       Foreground="{StaticResource PrimaryTextBrush}"
                                        FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
                             <TextBlock x:Name="TrackArtist" Text="Play music in a supported app"
                                        Foreground="{StaticResource MutedTextBrush}" FontSize="9"
