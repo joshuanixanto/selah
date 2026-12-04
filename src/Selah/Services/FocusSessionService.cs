@@ -304,12 +304,31 @@ public sealed class FocusSessionService : IDisposable
 
     public void Dispose()
     {
+        FocusSessionRecord? record = null;
         lock (_sync)
         {
             if (_disposed) return;
+
+            var now = DateTimeOffset.UtcNow;
+            if (_status is FocusSessionStatus.Running or FocusSessionStatus.Paused)
+            {
+                if (_status == FocusSessionStatus.Running && _phase == FocusPhase.Focus)
+                    _completedFocusTime += Min(now - _phaseStartedAt, _phaseEndsAt - _phaseStartedAt);
+
+                _status = FocusSessionStatus.Interrupted;
+                record = CreateRecord(now);
+            }
+
             _disposed = true;
             _timer?.Dispose();
             _timer = null;
+        }
+
+        if (record is not null)
+        {
+            try { _repository.SaveSession(record); }
+            catch (IOException) { }
+            catch (UnauthorizedAccessException) { }
         }
     }
 }
