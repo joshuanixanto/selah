@@ -41,12 +41,7 @@ public partial class BibleReadingPage : UserControl
         await LoadDailyVerseAsync();
     }
 
-    private async void RetryButton_Click(object sender, RoutedEventArgs e)
-    {
-        await LoadDailyVerseAsync(forceRefresh: true);
-    }
-
-    private async Task LoadDailyVerseAsync(bool forceRefresh = false)
+    private async Task LoadDailyVerseAsync()
     {
         if (_isLoading)
             return;
@@ -59,8 +54,7 @@ public partial class BibleReadingPage : UserControl
         {
             var verse = await _dailyVerseService.GetDailyVerseAsync(
                 DateOnly.FromDateTime(DateTime.Today),
-                _selectedTranslation,
-                forceRefresh);
+                _selectedTranslation);
 
             VerseText.Text = verse.Text;
             VerseReferenceText.Text = verse.Reference;
@@ -70,7 +64,6 @@ public partial class BibleReadingPage : UserControl
             VerseDateText.Text = verse.Date.ToDateTime(TimeOnly.MinValue)
                 .ToString("dddd, dd MMMM", CultureInfo.InvariantCulture)
                 .ToUpperInvariant();
-            VerseStatusText.Text = "Text via Beeble API";
         }
         catch
         {
@@ -81,7 +74,6 @@ public partial class BibleReadingPage : UserControl
         }
         finally
         {
-            RetryButton.IsEnabled = true;
             _isLoading = false;
         }
     }

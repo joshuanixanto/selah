@@ -63,12 +63,11 @@ public sealed class DailyVerseService
     public async Task<DailyVerse> GetDailyVerseAsync(
         DateOnly date,
         string translation,
-        bool forceRefresh = false,
         CancellationToken cancellationToken = default)
     {
         translation = translation.Equals("niv", StringComparison.OrdinalIgnoreCase) ? "niv" : "tb";
 
-        if (!forceRefresh && TryLoadCache(date, translation) is { } cached)
+        if (TryLoadCache(date, translation) is { } cached)
             return cached;
 
         var reference = DailyReferences[(date.DayOfYear - 1) % DailyReferences.Length];

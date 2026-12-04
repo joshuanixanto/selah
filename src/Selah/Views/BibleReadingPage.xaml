@@ -18,7 +18,7 @@
             <Setter Property="ItemContainerStyle">
                 <Setter.Value>
                     <Style TargetType="ComboBoxItem">
-                        <Setter Property="Foreground" Value="#D8D4C7"/>
+                        <Setter Property="Foreground" Value="#F1EEE5"/>
                         <Setter Property="Background" Value="Transparent"/>
                         <Setter Property="FontFamily" Value="{StaticResource InterFont}"/>
                         <Setter Property="FontSize" Value="9"/>
@@ -71,6 +71,7 @@
                                                                   Content="{Binding SelectionBoxItem, RelativeSource={RelativeSource AncestorType={x:Type ComboBox}}}"
                                                                   ContentTemplate="{Binding SelectionBoxItemTemplate, RelativeSource={RelativeSource AncestorType={x:Type ComboBox}}}"
                                                                   VerticalAlignment="Center"
+                                                                  TextElement.Foreground="#F1EEE5"
                                                                   RecognizesAccessKey="True"/>
                                                 <Path Grid.Column="1" Margin="8,0,0,0"
                                                       Data="M 0 0 L 3.5 3.5 L 7 0"
@@ -122,16 +123,6 @@
                     </ControlTemplate>
                 </Setter.Value>
             </Setter>
-        </Style>
-        <Style x:Key="QuietButton" TargetType="Button">
-            <Setter Property="FontFamily" Value="Segoe UI Symbol"/>
-            <Setter Property="Foreground" Value="#C5B78B"/>
-            <Setter Property="Background" Value="#1B1C15"/>
-            <Setter Property="BorderBrush" Value="#302F25"/>
-            <Setter Property="BorderThickness" Value="1"/>
-            <Setter Property="FontSize" Value="9"/>
-            <Setter Property="Padding" Value="9,5"/>
-            <Setter Property="Cursor" Value="Hand"/>
         </Style>
     </UserControl.Resources>
 
@@ -198,9 +189,6 @@
                                    Foreground="#777566" FontSize="7.5"
                                    VerticalAlignment="Center"/>
                     </StackPanel>
-                    <Button x:Name="RetryButton" Content="↻" Style="{StaticResource QuietButton}"
-                            Width="27" Height="23" Padding="0" HorizontalAlignment="Right"
-                            Click="RetryButton_Click" ToolTip="Reload daily verse"/>
                 </Grid>
             </Grid>
         </Border>
