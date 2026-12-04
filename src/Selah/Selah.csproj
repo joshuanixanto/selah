@@ -10,6 +10,10 @@
     <RootNamespace>Selah</RootNamespace>
   </PropertyGroup>
   <ItemGroup>
+    <PackageReference Include="OpenCvSharp4" Version="4.10.0.20240616" />
+    <PackageReference Include="OpenCvSharp4.runtime.win" Version="4.10.0.20240616" />
+  </ItemGroup>
+  <ItemGroup>
     <Resource Include="Assets/Fonts/Inter.ttf" />
     <Resource Include="Assets/Fonts/CormorantGaramond.ttf" />
     <Content Include="Assets/Fonts/Inter-OFL.txt" CopyToOutputDirectory="PreserveNewest" />

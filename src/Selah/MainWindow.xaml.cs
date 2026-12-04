@@ -27,6 +27,7 @@ public partial class MainWindow : Window
     private readonly ScaleTransform _playerNavScale = new(1, 1);
     private readonly ScaleTransform _tasksNavScale = new(1, 1);
     private readonly ScaleTransform _bibleNavScale = new(1, 1);
+    private readonly ScaleTransform _mirrorNavScale = new(1, 1);
     private LyricsDocument? _currentLyrics;
     private int _lastRenderedLyricIndex = int.MinValue;
     private readonly DispatcherTimer _refreshTimer = new() { Interval = TimeSpan.FromSeconds(1) };
@@ -52,6 +53,7 @@ public partial class MainWindow : Window
         PlayerPageButton.RenderTransform = _playerNavScale;
         TasksPageButton.RenderTransform = _tasksNavScale;
         BiblePageButton.RenderTransform = _bibleNavScale;
+        MirrorPageButton.RenderTransform = _mirrorNavScale;
         UpdatePageNavigation();
         _refreshTimer.Tick += async (_, _) => await RefreshMediaAsync();
         _progressTimer.Tick += (_, _) => UpdateProgress();
@@ -200,7 +202,7 @@ public partial class MainWindow : Window
         if (Math.Abs(deltaX) < 72 || Math.Abs(deltaX) < Math.Abs(deltaY) * 1.25)
             return;
 
-        if (deltaX < 0 && _activePageIndex < 2)
+        if (deltaX < 0 && _activePageIndex < 3)
             ShowPage(_activePageIndex + 1);
         else if (deltaX > 0 && _activePageIndex > 0)
             ShowPage(_activePageIndex - 1);
@@ -212,10 +214,12 @@ public partial class MainWindow : Window
 
     private void BiblePageButton_Click(object sender, RoutedEventArgs e) => ShowPage(2);
 
+    private void MirrorPageButton_Click(object sender, RoutedEventArgs e) => ShowPage(3);
+
     private void ShowPage(int targetPageIndex)
     {
         if (_activePageIndex == targetPageIndex || _isPageTransitioning ||
-            targetPageIndex is < 0 or > 2)
+            targetPageIndex is < 0 or > 3)
             return;
 
         var outgoing = GetPage(_activePageIndex);
@@ -232,6 +236,7 @@ public partial class MainWindow : Window
         0 => PlayerPageContent,
         1 => TaskPageContent,
         2 => BiblePageContent,
+        3 => MirrorPageContent,
         _ => PlayerPageContent
     };
 
@@ -239,7 +244,7 @@ public partial class MainWindow : Window
     {
         _activePageIndex = 0;
         _isPageTransitioning = false;
-        foreach (var page in new FrameworkElement[] { PlayerPageContent, TaskPageContent, BiblePageContent })
+        foreach (var page in new FrameworkElement[] { PlayerPageContent, TaskPageContent, BiblePageContent, MirrorPageContent })
         {
             page.BeginAnimation(OpacityProperty, null);
             page.Visibility = ReferenceEquals(page, PlayerPageContent)
@@ -262,7 +267,8 @@ public partial class MainWindow : Window
         {
             (Button: PlayerPageButton, Scale: _playerNavScale, Index: 0),
             (Button: TasksPageButton, Scale: _tasksNavScale, Index: 1),
-            (Button: BiblePageButton, Scale: _bibleNavScale, Index: 2)
+            (Button: BiblePageButton, Scale: _bibleNavScale, Index: 2),
+            (Button: MirrorPageButton, Scale: _mirrorNavScale, Index: 3)
         };
 
         foreach (var item in buttons)
@@ -837,6 +843,7 @@ public partial class MainWindow : Window
     {
         _refreshTimer.Stop();
         _progressTimer.Stop();
+        MirrorPageContent.Shutdown();
         _mediaPlayer.Dispose();
         base.OnClosed(e);
     }

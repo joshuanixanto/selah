@@ -132,6 +132,9 @@
                         <Button x:Name="BiblePageButton" Content="&#xE8F1;" Style="{StaticResource PageNavButton}"
                                 Margin="4,0,0,0" RenderTransformOrigin="0.5,0.5"
                                 ToolTip="Bible Reading" Click="BiblePageButton_Click"/>
+                        <Button x:Name="MirrorPageButton" Content="&#xE722;" Style="{StaticResource PageNavButton}"
+                                Margin="4,0,0,0" RenderTransformOrigin="0.5,0.5"
+                                ToolTip="Mirror" Click="MirrorPageButton_Click"/>
                     </StackPanel>
                 </Grid>
                 <Grid x:Name="PageContentHost" Grid.Row="1" ClipToBounds="True">
@@ -241,6 +244,7 @@
             </Grid>
                     <views:TaskPage x:Name="TaskPageContent" Visibility="Collapsed"/>
                     <views:BibleReadingPage x:Name="BiblePageContent" Visibility="Collapsed"/>
+                    <views:MirrorPage x:Name="MirrorPageContent" Visibility="Collapsed"/>
                 </Grid>
             </Grid>
         </Grid>
