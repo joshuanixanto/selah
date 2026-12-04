@@ -233,7 +233,7 @@ public partial class MainWindow : Window
         1 => TaskPageContent,
         2 => BiblePageContent,
         _ => PlayerPageContent
-    }
+    };
 
     private void ResetToPlayerPage()
     {
