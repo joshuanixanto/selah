@@ -92,7 +92,7 @@
                               Background="#171811" Foreground="#F1EEE5"
                               BorderBrush="#302F25" DisplayMemberPath="Title"
                               ToolTip="Link this session to a task"/>
-                    <Button Grid.Column="1" Content="Save method" Style="{StaticResource FocusButton}"
+                    <Button x:Name="SaveMethodButton" Grid.Column="1" Content="Save method" Style="{StaticResource FocusButton}"
                             Margin="6,0,0,0" Click="SaveMethod_Click"/>
                 </Grid>
                 <TextBlock x:Name="FeedbackText" Foreground="#C5B78B" FontSize="8"
