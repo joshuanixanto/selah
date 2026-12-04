@@ -103,6 +103,7 @@ public sealed class FocusSessionService : IDisposable
     {
         string message;
         FocusSessionSnapshot snapshot;
+        FocusSessionRecord? record = null;
         lock (_sync)
         {
             if (_status is not (FocusSessionStatus.Running or FocusSessionStatus.Paused) || _method is null)
@@ -112,8 +113,20 @@ public sealed class FocusSessionService : IDisposable
                 _completedFocusTime += Min(DateTimeOffset.UtcNow - _phaseStartedAt, _phaseEndsAt - _phaseStartedAt);
 
             message = AdvancePhaseLocked(DateTimeOffset.UtcNow);
+            if (_status == FocusSessionStatus.Completed)
+            {
+                record = CreateRecord(DateTimeOffset.UtcNow);
+                _timer?.Dispose();
+                _timer = null;
+            }
+            else if (_status == FocusSessionStatus.Paused)
+            {
+                _timer?.Dispose();
+                _timer = null;
+            }
             snapshot = CreateSnapshot(DateTimeOffset.UtcNow);
         }
+        if (record is not null) PersistRecord(record);
         StateChanged?.Invoke(snapshot);
         NotificationRequested?.Invoke(message);
     }
@@ -137,7 +150,7 @@ public sealed class FocusSessionService : IDisposable
             record = CreateRecord(now);
             snapshot = CreateSnapshot(now);
         }
-        if (record is not null) _repository.SaveSession(record);
+        if (record is not null) PersistRecord(record);
         StateChanged?.Invoke(snapshot);
         NotificationRequested?.Invoke("Focus session ended");
     }
@@ -166,11 +179,16 @@ public sealed class FocusSessionService : IDisposable
                     _timer?.Dispose();
                     _timer = null;
                 }
+                else if (_status == FocusSessionStatus.Paused)
+                {
+                    _timer?.Dispose();
+                    _timer = null;
+                }
             }
             snapshot = CreateSnapshot(now);
         }
 
-        if (record is not null) _repository.SaveSession(record);
+        if (record is not null) PersistRecord(record);
         StateChanged?.Invoke(snapshot);
         if (notification is not null) NotificationRequested?.Invoke(notification);
     }
@@ -256,6 +274,18 @@ public sealed class FocusSessionService : IDisposable
             ActualFocusMinutes = _completedFocusTime.TotalMinutes,
             Status = _status
         };
+    }
+
+    private void PersistRecord(FocusSessionRecord record)
+    {
+        try
+        {
+            _repository.SaveSession(record);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            NotificationRequested?.Invoke("Session finished, but its history could not be saved");
+        }
     }
 
     private static void Validate(FocusMethod method)
