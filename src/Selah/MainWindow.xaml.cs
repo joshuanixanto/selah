@@ -26,6 +26,7 @@ public partial class MainWindow : Window
     private readonly SolidColorBrush _islandBackgroundBrush = new(Color.FromRgb(8, 9, 7));
     private readonly ScaleTransform _playerNavScale = new(1, 1);
     private readonly ScaleTransform _tasksNavScale = new(1, 1);
+    private readonly ScaleTransform _bibleNavScale = new(1, 1);
     private LyricsDocument? _currentLyrics;
     private int _lastRenderedLyricIndex = int.MinValue;
     private readonly DispatcherTimer _refreshTimer = new() { Interval = TimeSpan.FromSeconds(1) };
@@ -50,6 +51,7 @@ public partial class MainWindow : Window
         IslandSurface.Background = _islandBackgroundBrush;
         PlayerPageButton.RenderTransform = _playerNavScale;
         TasksPageButton.RenderTransform = _tasksNavScale;
+        BiblePageButton.RenderTransform = _bibleNavScale;
         UpdatePageNavigation();
         _refreshTimer.Tick += async (_, _) => await RefreshMediaAsync();
         _progressTimer.Tick += (_, _) => UpdateProgress();
@@ -172,7 +174,7 @@ public partial class MainWindow : Window
 
 
     private Point? _pageSwipeStart;
-    private bool _showingTasks;
+    private int _activePageIndex;
     private bool _isPageTransitioning;
 
     private void ExpandedContent_PreviewMouseLeftButtonDown(object sender, MouseButtonEventArgs e)
@@ -198,48 +200,54 @@ public partial class MainWindow : Window
         if (Math.Abs(deltaX) < 72 || Math.Abs(deltaX) < Math.Abs(deltaY) * 1.25)
             return;
 
-        if (deltaX < 0 && !_showingTasks)
-            ShowTasksPage();
-        else if (deltaX > 0 && _showingTasks)
-            ShowPlayerPage();
+        if (deltaX < 0 && _activePageIndex < 2)
+            ShowPage(_activePageIndex + 1);
+        else if (deltaX > 0 && _activePageIndex > 0)
+            ShowPage(_activePageIndex - 1);
     }
 
-    private void TasksPageButton_Click(object sender, RoutedEventArgs e) => ShowTasksPage();
+    private void TasksPageButton_Click(object sender, RoutedEventArgs e) => ShowPage(1);
 
-    private void PlayerPageButton_Click(object sender, RoutedEventArgs e) => ShowPlayerPage();
+    private void PlayerPageButton_Click(object sender, RoutedEventArgs e) => ShowPage(0);
 
-    private void ShowTasksPage()
+    private void BiblePageButton_Click(object sender, RoutedEventArgs e) => ShowPage(2);
+
+    private void ShowPage(int targetPageIndex)
     {
-        if (_showingTasks || _isPageTransitioning)
+        if (_activePageIndex == targetPageIndex || _isPageTransitioning ||
+            targetPageIndex is < 0 or > 2)
             return;
 
-        _showingTasks = true;
+        var outgoing = GetPage(_activePageIndex);
+        var incoming = GetPage(targetPageIndex);
+        var direction = targetPageIndex > _activePageIndex ? 1 : -1;
+
+        _activePageIndex = targetPageIndex;
         UpdatePageNavigation();
-        AnimatePageTransition(PlayerPageContent, TaskPageContent, slideDirection: 1);
+        AnimatePageTransition(outgoing, incoming, direction);
     }
 
-    private void ShowPlayerPage()
+    private FrameworkElement GetPage(int pageIndex) => pageIndex switch
     {
-        if (!_showingTasks || _isPageTransitioning)
-            return;
-
-        _showingTasks = false;
-        UpdatePageNavigation();
-        AnimatePageTransition(TaskPageContent, PlayerPageContent, slideDirection: -1);
+        0 => PlayerPageContent,
+        1 => TaskPageContent,
+        2 => BiblePageContent,
+        _ => PlayerPageContent
     }
 
     private void ResetToPlayerPage()
     {
-        _showingTasks = false;
+        _activePageIndex = 0;
         _isPageTransitioning = false;
-        TaskPageContent.BeginAnimation(OpacityProperty, null);
-        PlayerPageContent.BeginAnimation(OpacityProperty, null);
-        TaskPageContent.Visibility = Visibility.Collapsed;
-        PlayerPageContent.Visibility = Visibility.Visible;
-        TaskPageContent.RenderTransform = Transform.Identity;
-        PlayerPageContent.RenderTransform = Transform.Identity;
-        TaskPageContent.Opacity = 1;
-        PlayerPageContent.Opacity = 1;
+        foreach (var page in new FrameworkElement[] { PlayerPageContent, TaskPageContent, BiblePageContent })
+        {
+            page.BeginAnimation(OpacityProperty, null);
+            page.Visibility = ReferenceEquals(page, PlayerPageContent)
+                ? Visibility.Visible
+                : Visibility.Collapsed;
+            page.RenderTransform = Transform.Identity;
+            page.Opacity = 1;
+        }
         UpdatePageNavigation();
     }
 
@@ -250,13 +258,20 @@ public partial class MainWindow : Window
         var activeForeground = (Brush)new BrushConverter().ConvertFromString("#F1EEE5")!;
         var inactiveForeground = (Brush)new BrushConverter().ConvertFromString("#969486")!;
 
-        PlayerPageButton.Background = _showingTasks ? inactiveBackground : activeBackground;
-        PlayerPageButton.Foreground = _showingTasks ? inactiveForeground : activeForeground;
-        TasksPageButton.Background = _showingTasks ? activeBackground : inactiveBackground;
-        TasksPageButton.Foreground = _showingTasks ? activeForeground : inactiveForeground;
+        var buttons = new[]
+        {
+            (Button: PlayerPageButton, Scale: _playerNavScale, Index: 0),
+            (Button: TasksPageButton, Scale: _tasksNavScale, Index: 1),
+            (Button: BiblePageButton, Scale: _bibleNavScale, Index: 2)
+        };
 
-        AnimateNavigationScale(_playerNavScale, _showingTasks ? 1.0 : 1.22);
-        AnimateNavigationScale(_tasksNavScale, _showingTasks ? 1.22 : 1.0);
+        foreach (var item in buttons)
+        {
+            var selected = _activePageIndex == item.Index;
+            item.Button.Background = selected ? activeBackground : inactiveBackground;
+            item.Button.Foreground = selected ? activeForeground : inactiveForeground;
+            AnimateNavigationScale(item.Scale, selected ? 1.22 : 1.0);
+        }
     }
 
     private static void AnimateNavigationScale(ScaleTransform transform, double targetScale)

@@ -1,0 +1,96 @@
+<UserControl x:Class="Selah.Views.BibleReadingPage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             FontFamily="{StaticResource InterFont}">
+    <UserControl.Resources>
+        <Style x:Key="VersionSelector" TargetType="ComboBox">
+            <Setter Property="Foreground" Value="#F1EEE5"/>
+            <Setter Property="Background" Value="#171811"/>
+            <Setter Property="BorderBrush" Value="#302F25"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="FontSize" Value="9"/>
+            <Setter Property="Padding" Value="7,3"/>
+            <Setter Property="MinWidth" Value="64"/>
+            <Setter Property="Cursor" Value="Hand"/>
+        </Style>
+        <Style x:Key="QuietButton" TargetType="Button">
+            <Setter Property="Foreground" Value="#C5B78B"/>
+            <Setter Property="Background" Value="#1B1C15"/>
+            <Setter Property="BorderBrush" Value="#302F25"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="FontSize" Value="9"/>
+            <Setter Property="Padding" Value="9,5"/>
+            <Setter Property="Cursor" Value="Hand"/>
+        </Style>
+    </UserControl.Resources>
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="29"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="18"/>
+        </Grid.RowDefinitions>
+
+        <Grid Grid.Row="0">
+            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                <TextBlock Text="BIBLE READING" Foreground="#F1EEE5"
+                           FontSize="10" FontWeight="SemiBold"/>
+                <TextBlock Text="  /  DAILY VERSE" Foreground="#969486"
+                           FontSize="8" VerticalAlignment="Center"/>
+            </StackPanel>
+            <ComboBox x:Name="TranslationSelector" Grid.Column="1"
+                      Style="{StaticResource VersionSelector}"
+                      HorizontalAlignment="Right" VerticalAlignment="Center"
+                      SelectedIndex="0" SelectionChanged="TranslationSelector_SelectionChanged">
+                <ComboBoxItem Content="TB" Tag="tb"/>
+                <ComboBoxItem Content="NIV" Tag="niv"/>
+            </ComboBox>
+        </Grid>
+
+        <Border Grid.Row="1" Background="#11120D" BorderBrush="#302F25"
+                BorderThickness="1" CornerRadius="13" Padding="15,12">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="20"/>
+                    <RowDefinition Height="*"/>
+                    <RowDefinition Height="27"/>
+                </Grid.RowDefinitions>
+
+                <Grid Grid.Row="0">
+                    <TextBlock Text="WORD FOR TODAY" Foreground="#C5B78B"
+                               FontSize="8" FontWeight="SemiBold"
+                               VerticalAlignment="Center"/>
+                    <TextBlock x:Name="VerseDateText" Foreground="#777566"
+                               FontSize="8" HorizontalAlignment="Right"
+                               VerticalAlignment="Center"/>
+                </Grid>
+
+                <Grid Grid.Row="1" Margin="0,5,0,4">
+                    <TextBlock x:Name="VerseText"
+                               Text="A daily verse will appear here."
+                               Foreground="#F1EEE5"
+                               FontFamily="{StaticResource CormorantFont}"
+                               FontSize="17" LineHeight="23"
+                               TextWrapping="Wrap" VerticalAlignment="Center"/>
+                </Grid>
+
+                <Grid Grid.Row="2">
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                        <TextBlock x:Name="VerseReferenceText" Text="—"
+                                   Foreground="#C5B78B" FontSize="9"
+                                   FontWeight="SemiBold" VerticalAlignment="Center"/>
+                        <TextBlock x:Name="VerseTranslationText" Text="  ·  TERJEMAHAN BARU"
+                                   Foreground="#777566" FontSize="7.5"
+                                   VerticalAlignment="Center"/>
+                    </StackPanel>
+                    <Button x:Name="RetryButton" Content="↻" Style="{StaticResource QuietButton}"
+                            Width="27" Height="23" Padding="0" HorizontalAlignment="Right"
+                            Click="RetryButton_Click" ToolTip="Reload daily verse"/>
+                </Grid>
+            </Grid>
+        </Border>
+
+        <TextBlock x:Name="VerseStatusText" Grid.Row="2" Foreground="#777566"
+                   FontSize="8" VerticalAlignment="Center"/>
+    </Grid>
+</UserControl>
