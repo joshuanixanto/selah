@@ -70,7 +70,7 @@ public partial class BibleReadingPage : UserControl
             VerseDateText.Text = verse.Date.ToDateTime(TimeOnly.MinValue)
                 .ToString("dddd, dd MMMM", CultureInfo.InvariantCulture)
                 .ToUpperInvariant();
-            VerseStatusText.Text = "A moment in Scripture";
+            VerseStatusText.Text = "Text via Beeble API";
         }
         catch
         {

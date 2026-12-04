@@ -49,7 +49,7 @@ public sealed class DailyVerseService
         new("Kol", 3, 23, "Kolose 3:23"),
         new("Wah", 21, 4, "Wahyu 21:4"),
         new("Kej", 1, 1, "Kejadian 1:1"),
-        new("Ef", 2, 10, "Efesus 2:10"),
+        new("Efe", 2, 10, "Efesus 2:10"),
         new("Mat", 5, 16, "Matius 5:16")
     ];
 
