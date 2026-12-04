@@ -47,7 +47,6 @@ public partial class BibleReadingPage : UserControl
             return;
 
         _isLoading = true;
-        RetryButton.IsEnabled = false;
         VerseStatusText.Text = "Loading today's verse…";
 
         try
@@ -56,6 +55,7 @@ public partial class BibleReadingPage : UserControl
                 DateOnly.FromDateTime(DateTime.Today),
                 _selectedTranslation);
 
+            VerseStatusText.Text = string.Empty;
             VerseText.Text = verse.Text;
             VerseReferenceText.Text = verse.Reference;
             VerseTranslationText.Text = verse.Translation == "niv"
