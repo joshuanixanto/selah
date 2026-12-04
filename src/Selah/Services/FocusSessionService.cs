@@ -10,7 +10,7 @@ public sealed class FocusSessionService : IDisposable
 {
     private readonly object _sync = new();
     private readonly FocusSessionRepository _repository;
-    private Timer? _timer;
+    private System.Threading.Timer? _timer;
     private FocusMethod? _method;
     private FocusSessionStatus _status = FocusSessionStatus.Idle;
     private FocusPhase _phase = FocusPhase.Focus;
@@ -56,7 +56,7 @@ public sealed class FocusSessionService : IDisposable
             _taskTitle = taskTitle;
             _sessionStartedAt = DateTimeOffset.UtcNow;
             BeginPhaseLocked(FocusPhase.Focus, _sessionStartedAt);
-            _timer = new Timer(Tick, null, TimeSpan.Zero, TimeSpan.FromMilliseconds(250));
+            _timer = new System.Threading.Timer(Tick, null, TimeSpan.Zero, TimeSpan.FromMilliseconds(250));
             snapshot = CreateSnapshot(DateTimeOffset.UtcNow);
         }
 
