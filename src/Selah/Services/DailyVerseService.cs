@@ -53,10 +53,11 @@ public sealed class DailyVerseService
         new("Mat", 5, 16, "Matius 5:16")
     ];
 
-    private readonly string _cachePath = Path.Combine(
-        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-        "Selah",
-        "daily-verse.json");
+    private static string GetCachePath(DateOnly date, string translation)
+        => Path.Combine(
+            Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+            "Selah",
+            $"daily-verse-{date:yyyyMMdd}-{translation}.json");
 
     public async Task<DailyVerse> GetDailyVerseAsync(
         DateOnly date,
@@ -92,10 +93,11 @@ public sealed class DailyVerseService
     {
         try
         {
-            if (!File.Exists(_cachePath))
+            var cachePath = GetCachePath(date, translation);
+            if (!File.Exists(cachePath))
                 return null;
 
-            var cached = JsonSerializer.Deserialize<DailyVerse>(File.ReadAllText(_cachePath));
+            var cached = JsonSerializer.Deserialize<DailyVerse>(File.ReadAllText(cachePath));
             return cached is not null && cached.Date == date && cached.Translation == translation
                 ? cached
                 : null;
@@ -110,11 +112,12 @@ public sealed class DailyVerseService
     {
         try
         {
-            var directory = Path.GetDirectoryName(_cachePath)!;
+            var cachePath = GetCachePath(verse.Date, verse.Translation);
+            var directory = Path.GetDirectoryName(cachePath)!;
             Directory.CreateDirectory(directory);
-            var temporaryPath = _cachePath + ".tmp";
+            var temporaryPath = cachePath + ".tmp";
             File.WriteAllText(temporaryPath, JsonSerializer.Serialize(verse));
-            File.Move(temporaryPath, _cachePath, overwrite: true);
+            File.Move(temporaryPath, cachePath, overwrite: true);
         }
         catch
         {
