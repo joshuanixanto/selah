@@ -50,7 +50,9 @@ public sealed class FocusNotificationService : IDisposable
                 Id = 0x53454C,
                 Flags = NotifyIconFlagIcon | NotifyIconFlagTip,
                 IconHandle = LoadIcon(IntPtr.Zero, new IntPtr(ApplicationIconId)),
-                Tip = "Selah Focus"
+                Tip = "Selah Focus",
+                Info = string.Empty,
+                InfoTitle = string.Empty
             };
 
             if (!_iconAdded)
@@ -127,6 +129,7 @@ public sealed class FocusNotificationService : IDisposable
         public string InfoTitle;
 
         public uint InfoVersion;
+        public Guid ItemGuid;
         public IntPtr BalloonIcon;
     }
 }
