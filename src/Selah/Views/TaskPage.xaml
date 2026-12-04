@@ -209,8 +209,6 @@
                 <TextBlock Text="  TASKS LEFT" Foreground="#969486"
                            FontSize="8" FontWeight="SemiBold" VerticalAlignment="Center"/>
             </StackPanel>
-            <TextBlock Text="SWIPE RIGHT FOR PLAYER" Foreground="#777566"
-                       FontSize="8" HorizontalAlignment="Right" VerticalAlignment="Center"/>
             <StackPanel Grid.Row="1" Orientation="Horizontal" VerticalAlignment="Center">
                 <Button x:Name="TodayFilterButton" Content="Today" Click="TaskFilter_Click"
                         Tag="Today" Style="{StaticResource TaskFilterButton}" />
