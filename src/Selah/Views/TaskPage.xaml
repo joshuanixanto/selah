@@ -18,12 +18,12 @@
                                 BorderBrush="{TemplateBinding BorderBrush}"
                                 BorderThickness="{TemplateBinding BorderThickness}"
                                 CornerRadius="10">
-                            <Grid>
+                            <Grid Margin="{TemplateBinding Padding}">
                                 <ScrollViewer x:Name="PART_ContentHost"
-                                              Margin="{TemplateBinding Padding}" VerticalAlignment="Center"/>
+                                              Margin="0" VerticalAlignment="Center"/>
                                 <TextBlock Text="{TemplateBinding Tag}"
                                            FontSize="{TemplateBinding FontSize}"
-                                           Margin="{TemplateBinding Padding}"
+                                           Margin="0"
                                            VerticalAlignment="Center"
                                            Foreground="#777566"
                                            IsHitTestVisible="False">
