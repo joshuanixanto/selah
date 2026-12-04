@@ -16,6 +16,7 @@ public partial class FocusSessionPage : UserControl, IDisposable
     private readonly ObservableCollection<TaskItem> _tasks = new();
     private readonly ObservableCollection<FocusMethod> _methods = new();
     private FocusSessionSnapshot _snapshot;
+    private FocusMethod? _activeMethod;
     private bool _loadingMethod;
     private bool _disposed;
 
@@ -71,6 +72,7 @@ public partial class FocusSessionPage : UserControl, IDisposable
         TargetCyclesInput.Text = method.TargetCycles.ToString(CultureInfo.InvariantCulture);
         AutoStartCheckBox.IsChecked = method.AutoStartNextPhase;
         _loadingMethod = false;
+        _activeMethod = method.Copy();
         FeedbackText.Text = method.Kind == FocusMethodKind.Custom
             ? "Custom method selected · edit any value"
             : "Preset selected · values can still be adjusted";
@@ -101,6 +103,7 @@ public partial class FocusSessionPage : UserControl, IDisposable
             MethodSelector.SelectedItem = method;
         }
 
+        _activeMethod = method.Copy();
         _repository.SaveMethods(_methods.Where(item => item.Kind == FocusMethodKind.Custom));
         FeedbackText.Text = $"Saved {method.Name}";
     }
@@ -113,6 +116,7 @@ public partial class FocusSessionPage : UserControl, IDisposable
         var task = TaskSelector.SelectedItem as TaskItem;
         try
         {
+            _activeMethod = method.Copy();
             _sessionService.Start(method, task?.Id, task?.Title);
             FeedbackText.Text = "Focus session started";
         }
@@ -179,7 +183,10 @@ public partial class FocusSessionPage : UserControl, IDisposable
     private void RenderSnapshot(FocusSessionSnapshot snapshot)
     {
         _snapshot = snapshot;
-        TimerText.Text = FormatTime(snapshot.Remaining);
+        var displayRemaining = snapshot.Status == FocusSessionStatus.Idle
+            ? TimeSpan.FromMinutes(_activeMethod?.FocusMinutes ?? 25)
+            : snapshot.Remaining;
+        TimerText.Text = FormatTime(displayRemaining);
         PhaseText.Text = snapshot.Phase switch
         {
             FocusPhase.Focus => "FOCUS",
@@ -193,7 +200,8 @@ public partial class FocusSessionPage : UserControl, IDisposable
             : snapshot.TaskTitle;
         CycleText.Text = $"{snapshot.CompletedCycles} / {snapshot.TargetCycles} cycles · {snapshot.TotalFocusTime.TotalMinutes:0} min focused";
 
-        var method = _methods.FirstOrDefault(item => item.Name == snapshot.MethodName)
+        var method = _activeMethod
+                     ?? _methods.FirstOrDefault(item => item.Name == snapshot.MethodName)
                      ?? MethodSelector.SelectedItem as FocusMethod;
         var phaseMinutes = method is null ? 25 : snapshot.Phase switch
         {
@@ -214,25 +222,7 @@ public partial class FocusSessionPage : UserControl, IDisposable
         EndButton.IsEnabled = active;
         MethodSelector.IsEnabled = !active;
         TaskSelector.IsEnabled = !active;
-        SaveMethodButtonState();
-    }
-
-    private void SaveMethodButtonState()
-    {
-        // Keep method editing available only before a session starts.
-        foreach (var child in FindVisualChildren<Button>(this))
-            if (Equals(child.Content, "Save method"))
-                child.IsEnabled = StartButton.IsEnabled;
-    }
-
-    private static IEnumerable<T> FindVisualChildren<T>(DependencyObject parent) where T : DependencyObject
-    {
-        for (var i = 0; i < System.Windows.Media.VisualTreeHelper.GetChildrenCount(parent); i++)
-        {
-            var child = System.Windows.Media.VisualTreeHelper.GetChild(parent, i);
-            if (child is T typed) yield return typed;
-            foreach (var descendant in FindVisualChildren<T>(child)) yield return descendant;
-        }
+        SaveMethodButton.IsEnabled = StartButton.IsEnabled;
     }
 
     private void ShowInAppNotification(string message)
