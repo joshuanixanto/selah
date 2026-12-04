@@ -177,7 +177,7 @@ public partial class FocusSessionPage : UserControl, IDisposable
 
     private void SessionService_StateChanged(FocusSessionSnapshot snapshot)
     {
-        Dispatcher.BeginInvoke(() => RenderSnapshot(snapshot));
+        Dispatcher.BeginInvoke(new Action(() => RenderSnapshot(snapshot)));
     }
 
     private void RenderSnapshot(FocusSessionSnapshot snapshot)
@@ -227,11 +227,11 @@ public partial class FocusSessionPage : UserControl, IDisposable
 
     private void ShowInAppNotification(string message)
     {
-        Dispatcher.BeginInvoke(() =>
+        Dispatcher.BeginInvoke(new Action(() =>
         {
             FeedbackText.Text = message;
             SessionStatusText.Text = "NOTICE";
-        });
+        }));
     }
 
     private static string FormatTime(TimeSpan value)
