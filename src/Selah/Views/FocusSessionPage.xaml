@@ -3,25 +3,240 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              FontFamily="{StaticResource InterFont}">
     <UserControl.Resources>
+        <!-- Text inputs follow the rounded task-entry field used on Task Management. -->
         <Style x:Key="FocusInput" TargetType="TextBox">
             <Setter Property="Background" Value="#171811"/>
             <Setter Property="Foreground" Value="#F1EEE5"/>
+            <Setter Property="CaretBrush" Value="#C5B78B"/>
             <Setter Property="BorderBrush" Value="#302F25"/>
             <Setter Property="BorderThickness" Value="1"/>
-            <Setter Property="Padding" Value="7,5"/>
+            <Setter Property="Padding" Value="9,0"/>
+            <Setter Property="FontFamily" Value="{StaticResource InterFont}"/>
             <Setter Property="FontSize" Value="9"/>
-            <Setter Property="Width" Value="48"/>
+            <Setter Property="MinHeight" Value="29"/>
             <Setter Property="HorizontalContentAlignment" Value="Center"/>
-            <Setter Property="CaretBrush" Value="#C5B78B"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="TextBox">
+                        <Border x:Name="InputSurface" Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="8">
+                            <Grid Margin="{TemplateBinding Padding}">
+                                <ScrollViewer x:Name="PART_ContentHost" VerticalAlignment="Center"/>
+                                <TextBlock Text="{TemplateBinding Tag}" FontSize="{TemplateBinding FontSize}"
+                                           Foreground="#777566" VerticalAlignment="Center"
+                                           IsHitTestVisible="False">
+                                    <TextBlock.Style>
+                                        <Style TargetType="TextBlock">
+                                            <Setter Property="Visibility" Value="Collapsed"/>
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding Text, RelativeSource={RelativeSource TemplatedParent}}" Value="">
+                                                    <Setter Property="Visibility" Value="Visible"/>
+                                                </DataTrigger>
+                                                <DataTrigger Binding="{Binding IsKeyboardFocused, RelativeSource={RelativeSource TemplatedParent}}" Value="True">
+                                                    <Setter Property="Visibility" Value="Collapsed"/>
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </TextBlock.Style>
+                                </TextBlock>
+                            </Grid>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsKeyboardFocused" Value="True">
+                                <Setter TargetName="InputSurface" Property="BorderBrush" Value="#8D8057"/>
+                                <Setter TargetName="InputSurface" Property="Background" Value="#202117"/>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter TargetName="InputSurface" Property="Opacity" Value="0.5"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
         </Style>
-        <Style x:Key="FocusButton" TargetType="Button">
-            <Setter Property="Background" Value="#202117"/>
+
+        <!-- Same rounded dropdown surface, item hover and popup treatment as Bible Reading. -->
+        <Style x:Key="FocusSelector" TargetType="ComboBox">
             <Setter Property="Foreground" Value="#F1EEE5"/>
+            <Setter Property="Background" Value="#171811"/>
+            <Setter Property="BorderBrush" Value="#302F25"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="FontFamily" Value="{StaticResource InterFont}"/>
+            <Setter Property="FontSize" Value="9"/>
+            <Setter Property="Padding" Value="8,4"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="ScrollViewer.HorizontalScrollBarVisibility" Value="Disabled"/>
+            <Setter Property="ScrollViewer.VerticalScrollBarVisibility" Value="Auto"/>
+            <Setter Property="ItemContainerStyle">
+                <Setter.Value>
+                    <Style TargetType="ComboBoxItem">
+                        <Setter Property="Foreground" Value="#F1EEE5"/>
+                        <Setter Property="Background" Value="Transparent"/>
+                        <Setter Property="FontFamily" Value="{StaticResource InterFont}"/>
+                        <Setter Property="FontSize" Value="9"/>
+                        <Setter Property="Padding" Value="10,7"/>
+                        <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+                        <Setter Property="Template">
+                            <Setter.Value>
+                                <ControlTemplate TargetType="ComboBoxItem">
+                                    <Border x:Name="ItemSurface" Background="{TemplateBinding Background}"
+                                            CornerRadius="5" Padding="{TemplateBinding Padding}">
+                                        <ContentPresenter/>
+                                    </Border>
+                                    <ControlTemplate.Triggers>
+                                        <Trigger Property="IsHighlighted" Value="True">
+                                            <Setter TargetName="ItemSurface" Property="Background" Value="#29291F"/>
+                                            <Setter Property="Foreground" Value="#F1EEE5"/>
+                                        </Trigger>
+                                        <Trigger Property="IsSelected" Value="True">
+                                            <Setter TargetName="ItemSurface" Property="Background" Value="#302F25"/>
+                                            <Setter Property="Foreground" Value="#C5B78B"/>
+                                        </Trigger>
+                                        <Trigger Property="IsEnabled" Value="False">
+                                            <Setter Property="Foreground" Value="#666456"/>
+                                        </Trigger>
+                                    </ControlTemplate.Triggers>
+                                </ControlTemplate>
+                            </Setter.Value>
+                        </Setter>
+                    </Style>
+                </Setter.Value>
+            </Setter>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ComboBox">
+                        <Grid>
+                            <ToggleButton x:Name="SelectorToggle" Focusable="False" ClickMode="Press"
+                                          IsChecked="{Binding IsDropDownOpen, Mode=TwoWay, RelativeSource={RelativeSource TemplatedParent}}">
+                                <ToggleButton.Template>
+                                    <ControlTemplate TargetType="ToggleButton">
+                                        <Border x:Name="SelectorSurface"
+                                                Background="{Binding Background, RelativeSource={RelativeSource AncestorType={x:Type ComboBox}}}"
+                                                BorderBrush="{Binding BorderBrush, RelativeSource={RelativeSource AncestorType={x:Type ComboBox}}}"
+                                                BorderThickness="1" CornerRadius="8" Padding="8,5">
+                                            <Grid>
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="*"/>
+                                                    <ColumnDefinition Width="Auto"/>
+                                                </Grid.ColumnDefinitions>
+                                                <ContentPresenter Content="{Binding SelectionBoxItem, RelativeSource={RelativeSource AncestorType={x:Type ComboBox}}}"
+                                                                  ContentTemplate="{Binding SelectionBoxItemTemplate, RelativeSource={RelativeSource AncestorType={x:Type ComboBox}}}"
+                                                                  VerticalAlignment="Center"
+                                                                  TextElement.Foreground="#F1EEE5"
+                                                                  RecognizesAccessKey="True"/>
+                                                <Path Grid.Column="1" Margin="8,0,0,0"
+                                                      Data="M 0 0 L 3.5 3.5 L 7 0"
+                                                      Stroke="#C5B78B" StrokeThickness="1.2"
+                                                      StrokeStartLineCap="Round" StrokeEndLineCap="Round"
+                                                      VerticalAlignment="Center"/>
+                                            </Grid>
+                                        </Border>
+                                        <ControlTemplate.Triggers>
+                                            <Trigger Property="IsMouseOver" Value="True">
+                                                <Setter TargetName="SelectorSurface" Property="BorderBrush" Value="#756A49"/>
+                                                <Setter TargetName="SelectorSurface" Property="Background" Value="#202117"/>
+                                            </Trigger>
+                                            <Trigger Property="IsChecked" Value="True">
+                                                <Setter TargetName="SelectorSurface" Property="BorderBrush" Value="#8D8057"/>
+                                                <Setter TargetName="SelectorSurface" Property="Background" Value="#202117"/>
+                                            </Trigger>
+                                            <Trigger Property="IsEnabled" Value="False">
+                                                <Setter TargetName="SelectorSurface" Property="Opacity" Value="0.5"/>
+                                            </Trigger>
+                                        </ControlTemplate.Triggers>
+                                    </ControlTemplate>
+                                </ToggleButton.Template>
+                            </ToggleButton>
+                            <Popup x:Name="PART_Popup" Placement="Bottom" AllowsTransparency="True"
+                                   Focusable="False" PopupAnimation="None"
+                                   IsOpen="{TemplateBinding IsDropDownOpen}">
+                                <Border Background="#11120D" BorderBrush="#494432" BorderThickness="1"
+                                        CornerRadius="8" Padding="4" MinWidth="100" SnapsToDevicePixels="True">
+                                    <ScrollViewer MaxHeight="150" CanContentScroll="True"
+                                                  HorizontalScrollBarVisibility="Disabled"
+                                                  VerticalScrollBarVisibility="Auto">
+                                        <ItemsPresenter KeyboardNavigation.DirectionalNavigation="Contained"/>
+                                    </ScrollViewer>
+                                </Border>
+                            </Popup>
+                        </Grid>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter Property="Opacity" Value="0.55"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="FocusButton" TargetType="Button">
+            <Setter Property="Foreground" Value="#F1EEE5"/>
+            <Setter Property="Background" Value="#202117"/>
             <Setter Property="BorderBrush" Value="#39382C"/>
             <Setter Property="BorderThickness" Value="1"/>
-            <Setter Property="Padding" Value="12,7"/>
-            <Setter Property="FontSize" Value="9"/>
+            <Setter Property="Padding" Value="11,6"/>
+            <Setter Property="FontFamily" Value="{StaticResource InterFont}"/>
+            <Setter Property="FontSize" Value="8.5"/>
+            <Setter Property="FontWeight" Value="Medium"/>
+            <Setter Property="MinHeight" Value="28"/>
             <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="ButtonSurface" Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="8" Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="ButtonSurface" Property="Background" Value="#29291F"/>
+                                <Setter TargetName="ButtonSurface" Property="BorderBrush" Value="#756A49"/>
+                                <Setter Property="Foreground" Value="#C5B78B"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="ButtonSurface" Property="Opacity" Value="0.7"/>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter TargetName="ButtonSurface" Property="Opacity" Value="0.35"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="FocusPrimaryButton" TargetType="Button" BasedOn="{StaticResource FocusButton}">
+            <Setter Property="Foreground" Value="#17170F"/>
+            <Setter Property="Background" Value="#C5B78B"/>
+            <Setter Property="BorderBrush" Value="#C5B78B"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Padding" Value="14,6"/>
+            <Style.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter Property="Background" Value="#D4C69A"/>
+                    <Setter Property="BorderBrush" Value="#D4C69A"/>
+                    <Setter Property="Foreground" Value="#17170F"/>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+
+        <Style x:Key="FocusDangerButton" TargetType="Button" BasedOn="{StaticResource FocusButton}">
+            <Setter Property="Foreground" Value="#B98B82"/>
+            <Setter Property="Background" Value="#211715"/>
+            <Setter Property="BorderBrush" Value="#49302C"/>
+            <Style.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter Property="Foreground" Value="#E1AAA0"/>
+                    <Setter Property="Background" Value="#352321"/>
+                    <Setter Property="BorderBrush" Value="#70413A"/>
+                </Trigger>
+            </Style.Triggers>
         </Style>
     </UserControl.Resources>
 
@@ -30,11 +245,12 @@
             <RowDefinition Height="27"/>
             <RowDefinition Height="*"/>
         </Grid.RowDefinitions>
+
         <Grid>
             <TextBlock Text="FOCUS SESSION" Foreground="#F1EEE5"
                        FontSize="10" FontWeight="SemiBold" VerticalAlignment="Center"/>
-            <TextBlock x:Name="SessionStatusText" Text="READY"
-                       Foreground="#C5B78B" FontSize="8" FontWeight="SemiBold"
+            <TextBlock x:Name="SessionStatusText" Text="READY" Foreground="#C5B78B"
+                       FontSize="8" FontWeight="SemiBold"
                        HorizontalAlignment="Right" VerticalAlignment="Center"/>
         </Grid>
 
@@ -43,60 +259,80 @@
                 <ColumnDefinition Width="1.15*"/>
                 <ColumnDefinition Width="0.85*"/>
             </Grid.ColumnDefinitions>
+
             <StackPanel Grid.Column="0" Margin="0,4,14,0">
                 <TextBlock Text="METHOD" Foreground="#969486" FontSize="7.5" Margin="0,0,0,4"/>
-                <ComboBox x:Name="MethodSelector" Height="27" FontSize="9"
-                          Background="#171811" Foreground="#F1EEE5"
-                          BorderBrush="#302F25" SelectionChanged="MethodSelector_SelectionChanged"/>
-                <Grid Margin="0,8,0,0">
+                <ComboBox x:Name="MethodSelector" Height="29" Style="{StaticResource FocusSelector}"
+                          SelectionChanged="MethodSelector_SelectionChanged"/>
+
+                <Grid Margin="0,9,0,0">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="*"/>
                         <ColumnDefinition Width="*"/>
                         <ColumnDefinition Width="*"/>
                     </Grid.ColumnDefinitions>
-                    <StackPanel>
-                        <TextBlock Text="FOCUS" Foreground="#969486" FontSize="7"/>
-                        <TextBox x:Name="FocusMinutesInput" Style="{StaticResource FocusInput}" Text="25"/>
+                    <StackPanel Margin="0,0,5,0">
+                        <TextBlock Text="FOCUS (MIN)" Foreground="#969486" FontSize="7"/>
+                        <TextBox x:Name="FocusMinutesInput" Style="{StaticResource FocusInput}" Text="25" Tag="Minutes"/>
                     </StackPanel>
-                    <StackPanel Grid.Column="1">
+                    <StackPanel Grid.Column="1" Margin="2,0,3,0">
                         <TextBlock Text="SHORT BREAK" Foreground="#969486" FontSize="7"/>
-                        <TextBox x:Name="ShortBreakInput" Style="{StaticResource FocusInput}" Text="5"/>
+                        <TextBox x:Name="ShortBreakInput" Style="{StaticResource FocusInput}" Text="5" Tag="Minutes"/>
                     </StackPanel>
-                    <StackPanel Grid.Column="2">
+                    <StackPanel Grid.Column="2" Margin="3,0,0,0">
                         <TextBlock Text="LONG BREAK" Foreground="#969486" FontSize="7"/>
-                        <TextBox x:Name="LongBreakInput" Style="{StaticResource FocusInput}" Text="15"/>
+                        <TextBox x:Name="LongBreakInput" Style="{StaticResource FocusInput}" Text="15" Tag="Minutes"/>
                     </StackPanel>
                 </Grid>
-                <Grid Margin="0,7,0,0">
+
+                <Grid Margin="0,8,0,0">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="*"/>
                         <ColumnDefinition Width="*"/>
                     </Grid.ColumnDefinitions>
-                    <StackPanel>
+                    <StackPanel Margin="0,0,5,0">
                         <TextBlock Text="LONG BREAK EVERY" Foreground="#969486" FontSize="7"/>
-                        <TextBox x:Name="LongBreakIntervalInput" Style="{StaticResource FocusInput}" Text="4"/>
+                        <TextBox x:Name="LongBreakIntervalInput" Style="{StaticResource FocusInput}" Text="4" Tag="Cycles"/>
                     </StackPanel>
-                    <StackPanel Grid.Column="1">
+                    <StackPanel Grid.Column="1" Margin="3,0,0,0">
                         <TextBlock Text="TOTAL CYCLES" Foreground="#969486" FontSize="7"/>
-                        <TextBox x:Name="TargetCyclesInput" Style="{StaticResource FocusInput}" Text="4"/>
+                        <TextBox x:Name="TargetCyclesInput" Style="{StaticResource FocusInput}" Text="4" Tag="Cycles"/>
                     </StackPanel>
                 </Grid>
+
                 <CheckBox x:Name="AutoStartCheckBox" Content="Auto-start next phase"
-                          IsChecked="True" Foreground="#969486" FontSize="8" Margin="0,8,0,0"/>
-                <Grid Margin="0,8,0,0">
+                          IsChecked="True" Foreground="#969486" FontSize="8"
+                          Margin="0,9,0,0" Cursor="Hand"/>
+
+                <Grid Margin="0,9,0,0">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="*"/>
                         <ColumnDefinition Width="Auto"/>
                     </Grid.ColumnDefinitions>
-                    <ComboBox x:Name="TaskSelector" Height="25" FontSize="8"
-                              Background="#171811" Foreground="#F1EEE5"
-                              BorderBrush="#302F25" DisplayMemberPath="Title"
-                              ToolTip="Link this session to a task"/>
-                    <Button x:Name="SaveMethodButton" Grid.Column="1" Content="Save method" Style="{StaticResource FocusButton}"
-                            Margin="6,0,0,0" Click="SaveMethod_Click"/>
+                    <Grid>
+                        <ComboBox x:Name="TaskSelector" Height="29" Style="{StaticResource FocusSelector}"
+                                  DisplayMemberPath="Title" ToolTip="Link this session to a task"/>
+                        <TextBlock Text="No task linked · focus freely" Margin="9,0,24,0"
+                                   Foreground="#777566" FontSize="8.5" VerticalAlignment="Center"
+                                   IsHitTestVisible="False">
+                            <TextBlock.Style>
+                                <Style TargetType="TextBlock">
+                                    <Setter Property="Visibility" Value="Collapsed"/>
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding SelectedItem, ElementName=TaskSelector}" Value="{x:Null}">
+                                            <Setter Property="Visibility" Value="Visible"/>
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </TextBlock.Style>
+                        </TextBlock>
+                    </Grid>
+                    <Button x:Name="SaveMethodButton" Grid.Column="1" Content="Save method"
+                            Style="{StaticResource FocusButton}" Margin="6,0,0,0"
+                            Click="SaveMethod_Click"/>
                 </Grid>
                 <TextBlock x:Name="FeedbackText" Foreground="#C5B78B" FontSize="8"
-                           TextWrapping="Wrap" Margin="0,6,0,0"/>
+                           TextWrapping="Wrap" Margin="0,7,0,0"/>
             </StackPanel>
 
             <Border Grid.Column="1" Background="#11120D" BorderBrush="#302F25"
@@ -125,13 +361,13 @@
                                    HorizontalAlignment="Center" Margin="0,5,0,0"/>
                     </StackPanel>
                     <WrapPanel Grid.Row="3" HorizontalAlignment="Center">
-                        <Button x:Name="StartButton" Content="Start" Style="{StaticResource FocusButton}"
+                        <Button x:Name="StartButton" Content="Start" Style="{StaticResource FocusPrimaryButton}"
                                 Click="Start_Click"/>
                         <Button x:Name="PauseButton" Content="Pause" Style="{StaticResource FocusButton}"
                                 Margin="4,0,0,0" Click="PauseResume_Click" IsEnabled="False"/>
                         <Button x:Name="SkipButton" Content="Skip" Style="{StaticResource FocusButton}"
                                 Margin="4,0,0,0" Click="Skip_Click" IsEnabled="False"/>
-                        <Button x:Name="EndButton" Content="End" Style="{StaticResource FocusButton}"
+                        <Button x:Name="EndButton" Content="End" Style="{StaticResource FocusDangerButton}"
                                 Margin="4,0,0,0" Click="End_Click" IsEnabled="False"/>
                     </WrapPanel>
                 </Grid>
