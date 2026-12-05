@@ -36,6 +36,17 @@ public partial class FocusSessionPage : UserControl, IDisposable
 
         foreach (var preset in FocusMethod.Presets)
             _methods.Add(preset.Copy());
+        _methods.Add(new FocusMethod
+        {
+            Name = "Free Mode",
+            Kind = FocusMethodKind.Custom,
+            FocusMinutes = 25,
+            ShortBreakMinutes = 5,
+            LongBreakMinutes = 15,
+            LongBreakInterval = 4,
+            TargetCycles = 4,
+            AutoStartNextPhase = false
+        });
         foreach (var custom in _repository.LoadMethods())
             _methods.Add(custom);
         if (_methods.Count > 0)
@@ -73,9 +84,12 @@ public partial class FocusSessionPage : UserControl, IDisposable
         AutoStartCheckBox.IsChecked = method.AutoStartNextPhase;
         _loadingMethod = false;
         _activeMethod = method.Copy();
-        FeedbackText.Text = method.Kind == FocusMethodKind.Custom
-            ? "Custom method selected · edit any value"
-            : "Preset selected · values can still be adjusted";
+        var isFreeMode = method.Kind == FocusMethodKind.Custom;
+        CustomSettingsPanel.Visibility = isFreeMode ? Visibility.Visible : Visibility.Collapsed;
+        SaveMethodButton.Visibility = isFreeMode ? Visibility.Visible : Visibility.Collapsed;
+        FeedbackText.Text = isFreeMode
+            ? "Free Mode · set your own focus and break durations"
+            : $"{method.Name} · fixed durations";
         RenderSnapshot(_sessionService.Snapshot);
     }
 
@@ -137,6 +151,12 @@ public partial class FocusSessionPage : UserControl, IDisposable
             return false;
 
         var selected = MethodSelector.SelectedItem as FocusMethod;
+        if (selected?.Kind != FocusMethodKind.Custom)
+        {
+            method = selected?.Copy() ?? new FocusMethod();
+            return true;
+        }
+
         method = new FocusMethod
         {
             Name = selected?.Name ?? "Custom",
@@ -222,7 +242,10 @@ public partial class FocusSessionPage : UserControl, IDisposable
         EndButton.IsEnabled = active;
         MethodSelector.IsEnabled = !active;
         TaskSelector.IsEnabled = !active;
-        SaveMethodButton.IsEnabled = StartButton.IsEnabled;
+        SaveMethodButton.IsEnabled = StartButton.IsEnabled &&
+                                     MethodSelector.SelectedItem is FocusMethod selected &&
+                                     selected.Kind == FocusMethodKind.Custom;
+        CustomSettingsPanel.IsEnabled = !active;
     }
 
     private void ShowInAppNotification(string message)
