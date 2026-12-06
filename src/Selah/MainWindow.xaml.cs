@@ -531,7 +531,7 @@ public partial class MainWindow : Window
             SetArtwork(snapshot.ArtworkBytes);
             UpdateProgress();
         }
-        catch (Exception ex)
+        catch (Exception)
         {
             LyricsStatusText.Text = "Unable to load media information";
         }
@@ -745,7 +745,7 @@ public partial class MainWindow : Window
                 await RefreshMediaAsync();
             }
         }
-        catch (Exception ex)
+        catch (Exception)
         {
             _pendingSeekPosition = null;
             
