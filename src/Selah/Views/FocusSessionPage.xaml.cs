@@ -218,7 +218,12 @@ public partial class FocusSessionPage : UserControl, IDisposable
         var active = snapshot.Status is FocusSessionStatus.Running or FocusSessionStatus.Paused;
         StartButton.IsEnabled = !active;
         PauseButton.IsEnabled = active;
-        PauseButton.Content = snapshot.Status == FocusSessionStatus.Paused ? "Resume" : "Pause";
+        PauseBars.Visibility = snapshot.Status == FocusSessionStatus.Paused
+            ? Visibility.Collapsed
+            : Visibility.Visible;
+        ResumeGlyph.Visibility = snapshot.Status == FocusSessionStatus.Paused
+            ? Visibility.Visible
+            : Visibility.Collapsed;
         SkipButton.IsEnabled = active;
         EndButton.IsEnabled = active;
         MethodSelector.IsEnabled = !active;
