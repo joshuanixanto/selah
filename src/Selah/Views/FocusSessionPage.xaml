@@ -236,10 +236,11 @@
                                Margin="0,0,0,9"/>
                     <TextBlock x:Name="TimerText" Text="25:00" Foreground="#F1EEE5"
                                FontSize="54" FontFamily="Consolas" HorizontalAlignment="Center"/>
-                    <TextBlock x:Name="TaskTitleText" Text="Choose a task or focus freely"
+                    <TextBlock x:Name="TaskTitleText" Text="Make room for focused work"
                                Foreground="#969486" FontSize="8.5"
-                               TextTrimming="CharacterEllipsis" HorizontalAlignment="Center"
-                               Margin="0,5,0,0"/>
+                               TextWrapping="Wrap" TextAlignment="Center"
+                               MaxWidth="260" MinHeight="18"
+                               HorizontalAlignment="Center" Margin="0,5,0,0"/>
                     <ProgressBar x:Name="PhaseProgress" Height="3" Width="190"
                                  Minimum="0" Maximum="100" Value="0"
                                  Background="#302F25" Foreground="#C5B78B" Margin="0,17,0,0"/>
@@ -305,29 +306,6 @@
                                 Margin="0,8,0,0" Click="SaveMethod_Click"/>
                     </StackPanel>
 
-                    <Grid Margin="0,9,0,0">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*"/>
-                            <ColumnDefinition Width="Auto"/>
-                        </Grid.ColumnDefinitions>
-                        <ComboBox x:Name="TaskSelector" Style="{StaticResource FocusSelector}"
-                                  Height="29" DisplayMemberPath="Title"
-                                  ToolTip="Link this session to a task"/>
-                        <TextBlock Text="No task linked · focus freely" Margin="9,0,25,0"
-                                   Foreground="#777566" FontSize="8" VerticalAlignment="Center"
-                                   IsHitTestVisible="False">
-                            <TextBlock.Style>
-                                <Style TargetType="TextBlock">
-                                    <Setter Property="Visibility" Value="Collapsed"/>
-                                    <Style.Triggers>
-                                        <DataTrigger Binding="{Binding SelectedItem, ElementName=TaskSelector}" Value="{x:Null}">
-                                            <Setter Property="Visibility" Value="Visible"/>
-                                        </DataTrigger>
-                                    </Style.Triggers>
-                                </Style>
-                            </TextBlock.Style>
-                        </TextBlock>
-                    </Grid>
                     <TextBlock x:Name="FeedbackText" Foreground="#C5B78B" FontSize="8"
                                TextWrapping="Wrap" HorizontalAlignment="Center"
                                Margin="0,6,0,0"/>
