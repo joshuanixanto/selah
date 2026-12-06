@@ -42,7 +42,7 @@
                                             <Setter Property="Foreground" Value="{DynamicResource AccentBrush}"/>
                                         </Trigger>
                                         <Trigger Property="IsEnabled" Value="False">
-                                            <Setter Property="Foreground" Value="#666456"/>
+                                            <Setter Property="Foreground" Value="{DynamicResource MutedTextBrush}"/>
                                         </Trigger>
                                     </ControlTemplate.Triggers>
                                 </ControlTemplate>
