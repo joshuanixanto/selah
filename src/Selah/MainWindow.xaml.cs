@@ -31,7 +31,7 @@ public partial class MainWindow : Window
     private LyricsDocument? _currentLyrics;
     private int _lastRenderedLyricIndex = int.MinValue;
     private readonly DispatcherTimer _refreshTimer = new() { Interval = TimeSpan.FromSeconds(1) };
-    private readonly DispatcherTimer _progressTimer = new() { Interval = TimeSpan.FromMilliseconds(16) };
+    private readonly DispatcherTimer _progressTimer = new() { Interval = TimeSpan.FromMilliseconds(1000d / 60d) };
     private MediaSessionSnapshot? _snapshot;
     private bool _isExpanded;
     private bool _isClosing;
@@ -438,14 +438,22 @@ public partial class MainWindow : Window
 
     private static void AnimateWave(System.Windows.Shapes.Rectangle bar, double from, double to, int duration, int delay)
     {
-        var animation = new DoubleAnimation(from, to, TimeSpan.FromMilliseconds(duration))
+        // Keep layout dimensions fixed; animate only the render transform.
+        // Animating Height forces repeated layout passes and can make the island
+        // feel uneven when the UI thread is busy.
+        bar.Height = to;
+        bar.RenderTransformOrigin = new Point(0.5, 0.5);
+        var scale = new ScaleTransform(1, from / to);
+        bar.RenderTransform = scale;
+
+        var animation = new DoubleAnimation(from / to, 1, TimeSpan.FromMilliseconds(duration))
         {
             AutoReverse = true,
             RepeatBehavior = RepeatBehavior.Forever,
             BeginTime = TimeSpan.FromMilliseconds(delay),
             EasingFunction = new SineEase { EasingMode = EasingMode.EaseInOut }
         };
-        bar.BeginAnimation(HeightProperty, animation);
+        scale.BeginAnimation(ScaleTransform.ScaleYProperty, animation);
     }
 
     private async Task RefreshMediaAsync()
