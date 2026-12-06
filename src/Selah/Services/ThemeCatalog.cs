@@ -40,7 +40,14 @@ public static class ThemeCatalog
         new("warm", "Warm", "Warm ink, muted sand and parchment",
             "#0C0907", "#19130F", "#241B14", "#33271D", "#4A392B",
             "#F5EBDD", "#BBAA96", "#D7AD78", "#4A3523", "#20160D",
-            new("Georgia", "Segoe UI", "Georgia", "Georgia", "Segoe UI", "Consolas"))
+            new("Georgia", "Segoe UI", "Georgia", "Georgia", "Segoe UI", "Consolas")),
+        // Nusa visual reference: https://github.com/Hiroyki/nusa
+        // Nusa uses the native macOS system font; Segoe UI is its Windows-native counterpart.
+        // Palette follows its OLED black, restrained white surfaces, and mint accent.
+        new("nusa", "Nusa", "OLED black, subtle charcoal surfaces and mint accent",
+            "#000000", "#111315", "#1C1C1F", "#29292D", "#1AFFFFFF",
+            "#FFFFFF", "#94FFFFFF", "#5CDBA8", "#2E5CDBA8", "#071B12",
+            new("Segoe UI", "Segoe UI", "Segoe UI", "Segoe UI", "Segoe UI", "Cascadia Mono"))
     ];
 
     public static ThemePackage? Find(string id) =>
