@@ -4,7 +4,15 @@
              StartupUri="MainWindow.xaml">
     <Application.Resources>
         <FontFamily x:Key="InterFont">pack://application:,,,/Assets/Fonts/#Inter</FontFamily>
+        <!-- Semantic typography tokens; ThemeManager replaces these for each theme. -->
         <FontFamily x:Key="ThemeFontFamily">pack://application:,,,/Assets/Fonts/#Inter</FontFamily>
+        <FontFamily x:Key="ThemeFontUI">pack://application:,,,/Assets/Fonts/#Inter</FontFamily>
+        <FontFamily x:Key="ThemeFontDisplay">pack://application:,,,/Assets/Fonts/#Inter</FontFamily>
+        <FontFamily x:Key="ThemeFontBody">pack://application:,,,/Assets/Fonts/#Inter</FontFamily>
+        <FontFamily x:Key="ThemeFontReading">pack://application:,,,/Assets/Fonts/#Cormorant Garamond</FontFamily>
+        <FontFamily x:Key="ThemeFontLyrics">pack://application:,,,/Assets/Fonts/#Cormorant Garamond</FontFamily>
+        <FontFamily x:Key="ThemeFontMono">Consolas</FontFamily>
+        <FontFamily x:Key="InterFont">pack://application:,,,/Assets/Fonts/#Inter</FontFamily>
         <FontFamily x:Key="CormorantFont">pack://application:,,,/Assets/Fonts/#Cormorant Garamond</FontFamily>
 
         <!-- Shared mutable brushes are updated by ThemeService at runtime. -->
