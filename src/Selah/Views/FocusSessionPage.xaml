@@ -156,6 +156,51 @@
             </Setter>
         </Style>
 
+        <Style x:Key="FocusToggle" TargetType="CheckBox">
+            <Setter Property="Foreground" Value="#F1EEE5"/>
+            <Setter Property="FontFamily" Value="{StaticResource InterFont}"/>
+            <Setter Property="FontSize" Value="8"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="CheckBox">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="16"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <Border x:Name="CheckSurface" Width="14" Height="14"
+                                    CornerRadius="4" BorderThickness="1"
+                                    BorderBrush="#625D46" Background="#171811"
+                                    VerticalAlignment="Center">
+                                <Path x:Name="CheckGlyph" Data="M 2,7 L 5.5,10.5 L 12,3"
+                                      Stroke="#17170F" StrokeThickness="1.6"
+                                      StrokeStartLineCap="Round" StrokeEndLineCap="Round"
+                                      StrokeLineJoin="Round" Visibility="Collapsed"/>
+                            </Border>
+                            <ContentPresenter Grid.Column="1" Margin="8,0,0,0"
+                                              VerticalAlignment="Center"
+                                              RecognizesAccessKey="True"/>
+                        </Grid>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="CheckSurface" Property="Background" Value="#C5B78B"/>
+                                <Setter TargetName="CheckSurface" Property="BorderBrush" Value="#C5B78B"/>
+                                <Setter TargetName="CheckGlyph" Property="Visibility" Value="Visible"/>
+                            </Trigger>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="CheckSurface" Property="BorderBrush" Value="#C5B78B"/>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter TargetName="CheckSurface" Property="Opacity" Value="0.4"/>
+                                <Setter Property="Opacity" Value="0.55"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
         <Style x:Key="FocusButton" TargetType="Button">
             <Setter Property="Foreground" Value="#F1EEE5"/>
             <Setter Property="Background" Value="#202117"/>
@@ -345,9 +390,20 @@
                                 <TextBox x:Name="TargetCyclesInput" Style="{StaticResource FocusInput}" Text="4"/>
                             </StackPanel>
                         </WrapPanel>
-                        <CheckBox x:Name="AutoStartCheckBox" Content="Auto-start next phase"
-                                  IsChecked="False" Foreground="#969486" FontSize="8"
-                                  HorizontalAlignment="Center" Margin="0,8,0,0" Cursor="Hand"/>
+                        <Border Background="#171811" BorderBrush="#302F25"
+                                BorderThickness="1" CornerRadius="9"
+                                Padding="10,8" Margin="2,10,2,0">
+                            <CheckBox x:Name="AutoStartCheckBox" Style="{StaticResource FocusToggle}"
+                                      IsChecked="False" HorizontalAlignment="Stretch">
+                                <StackPanel>
+                                    <TextBlock Text="Auto-start next phase" Foreground="#F1EEE5"
+                                               FontSize="8" FontWeight="Medium"/>
+                                    <TextBlock Text="Automatically continue when focus or break ends"
+                                               Foreground="#969486" FontSize="7"
+                                               TextWrapping="Wrap" Margin="0,2,0,0"/>
+                                </StackPanel>
+                            </CheckBox>
+                        </Border>
                         <Button x:Name="SaveMethodButton" Content="Save free mode settings"
                                 Style="{StaticResource FocusButton}" HorizontalAlignment="Center"
                                 Margin="0,8,0,0" Click="SaveMethod_Click"/>
