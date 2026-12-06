@@ -61,9 +61,7 @@ public static class ThemeManager
     {
         if (IsDynamic)
         {
-            // Dynamic uses the bundled Inter family as its typography baseline.
-            application.Resources["ThemeFontFamily"] =
-                new FontFamily("pack://application:,,,/Assets/Fonts/#Inter");
+            ApplyTypography(application, ThemeCatalog.DynamicTypography);
             ThemeService.ApplyArtworkTheme(application, _latestArtworkColor, transition);
             return;
         }
@@ -79,8 +77,32 @@ public static class ThemeManager
         SetBrush(application, "AccentBrush", theme.Accent, transition);
         SetBrush(application, "AccentSoftBrush", theme.AccentSoft, transition);
         SetBrush(application, "AccentTextBrush", theme.AccentText, transition);
-        application.Resources["ThemeFontFamily"] = new FontFamily(theme.FontFamily);
-        System.Diagnostics.Debug.WriteLine($"[Selah Theme] Applied package '{theme.Name}' with font '{theme.FontFamily}'.");
+        ApplyTypography(application, theme.Typography);
+        System.Diagnostics.Debug.WriteLine(
+            $"[Selah Theme] Applied package '{theme.Name}' typography: " +
+            $"Display={theme.Typography.Display}, Body={theme.Typography.Body}, " +
+            $"Reading={theme.Typography.Reading}, Lyrics={theme.Typography.Lyrics}, " +
+            $"UI={theme.Typography.Ui}, Mono={theme.Typography.Mono}.");
+    }
+
+    private static void ApplyTypography(Application application, ThemeTypography typography)
+    {
+        var display = new FontFamily(typography.Display);
+        var body = new FontFamily(typography.Body);
+        var reading = new FontFamily(typography.Reading);
+        var lyrics = new FontFamily(typography.Lyrics);
+        var ui = new FontFamily(typography.Ui);
+        var mono = new FontFamily(typography.Mono);
+
+        application.Resources["ThemeFontDisplay"] = display;
+        application.Resources["ThemeFontBody"] = body;
+        application.Resources["ThemeFontReading"] = reading;
+        application.Resources["ThemeFontLyrics"] = lyrics;
+        application.Resources["ThemeFontUI"] = ui;
+        application.Resources["ThemeFontMono"] = mono;
+
+        // Backward-compatible alias for existing controls and styles.
+        application.Resources["ThemeFontFamily"] = ui;
     }
 
     private static void SetBrush(Application application, string key, string hex, TimeSpan transition)
