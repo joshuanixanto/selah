@@ -12,8 +12,6 @@ namespace Selah.Services;
 public static class ThemeService
 {
     private static readonly Color DefaultAccent = Color.FromRgb(197, 183, 139);
-    private static readonly Color IslandBase = Color.FromRgb(8, 9, 7);
-    private static readonly Color SurfaceBase = Color.FromRgb(17, 18, 13);
     private static readonly Color TextPrimary = Color.FromRgb(241, 238, 229);
     private static readonly Color TextMuted = Color.FromRgb(175, 174, 165);
     private static readonly TimeSpan DefaultTransition = TimeSpan.FromMilliseconds(460);
@@ -44,16 +42,16 @@ public static class ThemeService
             ? Math.Clamp(sourceOklch.C, 0.055, 0.19)
             : Math.Clamp(fallbackOklch.C, 0.055, 0.13);
 
-        var island = CreateOklchColor(IslandLightness, Math.Min(sourceChroma * 0.10, 0.018), hue);
-        var surface = CreateOklchColor(SurfaceLightness, Math.Min(sourceChroma * 0.16, 0.025), hue);
-        var raised = CreateOklchColor(RaisedLightness, Math.Min(sourceChroma * 0.20, 0.032), hue);
-        var hover = CreateOklchColor(HoverLightness, Math.Min(sourceChroma * 0.24, 0.040), hue);
-        var border = CreateOklchColor(BorderLightness, Math.Min(sourceChroma * 0.28, 0.052), hue);
+        var island = CreateOklchColor(IslandLightness, Math.Min(sourceChroma * 0.14, 0.022), hue);
+        var surface = CreateOklchColor(SurfaceLightness, Math.Min(sourceChroma * 0.28, 0.045), hue);
+        var raised = CreateOklchColor(RaisedLightness, Math.Min(sourceChroma * 0.34, 0.060), hue);
+        var hover = CreateOklchColor(HoverLightness, Math.Min(sourceChroma * 0.42, 0.075), hue);
+        var border = CreateOklchColor(BorderLightness, Math.Min(sourceChroma * 0.36, 0.065), hue);
 
         // Accent is deliberately much brighter than the surfaces. Preserve
         // the artwork hue while limiting chroma to avoid neon-like controls.
         var accent = CreateOklchColor(AccentLightness, Math.Clamp(sourceChroma * 0.92, 0.105, 0.175), hue);
-        var accentSoft = CreateOklchColor(AccentSoftLightness, Math.Min(sourceChroma * 0.42, 0.075), hue);
+        var accentSoft = CreateOklchColor(AccentSoftLightness, Math.Min(sourceChroma * 0.58, 0.10), hue);
         var accentText = BestContrastingText(accent);
 
         Debug.WriteLine($"[Selah Theme] Source: {(artworkColor.HasValue ? ToHex(source) : "NULL")}; hue source: {(hasUsableHue ? "artwork" : "default neutral fallback")}; OKLCH hue: {hue:F1}");
@@ -85,11 +83,20 @@ public static class ThemeService
             EasingFunction = new CubicEase { EasingMode = EasingMode.EaseInOut }
         };
 
-        // Animate a fresh, unfrozen brush before publishing it as a shared
-        // DynamicResource. Never attempt to animate a brush from XAML resources.
+        // Publish the brush first so DynamicResource consumers resolve this
+        // exact instance before its Color property starts animating. The brush
+        // is created here (rather than taken from XAML), so it remains mutable.
+        if (brush.IsFrozen)
+            throw new InvalidOperationException($"The new theme brush '{key}' is unexpectedly frozen.");
+
+        application.Resources[key] = brush;
+
+        Debug.WriteLine(
+            $"[Selah Theme] Animation start — {key}: {ToHex(currentColor)} -> {ToHex(target)}, " +
+            $"duration: {duration.TotalMilliseconds:F0} ms, frozen: {brush.IsFrozen}");
+
         brush.BeginAnimation(SolidColorBrush.ColorProperty, animation,
             HandoffBehavior.SnapshotAndReplace);
-        application.Resources[key] = brush;
     }
 
     private static void SetColor(Application application, string key, Color color)
