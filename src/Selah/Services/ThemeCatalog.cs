@@ -32,7 +32,7 @@ public static class ThemeCatalog
         new("graphite", "Graphite", "Neutral charcoal with a cool blue accent",
             "#07090C", "#11151B", "#1A2029", "#252D38", "#394452",
             "#F0F3F7", "#A1ACBA", "#8EB9E8", "#263B50", "#101923",
-            new("Segoe UI Semibold", "Segoe UI", "Georgia", "Segoe UI", "Segoe UI", "Cascadia Mono")),
+            new("Segoe UI", "Segoe UI", "Georgia", "Segoe UI", "Segoe UI", "Cascadia Mono")),
         new("nord", "Nord", "Cool arctic slate and soft icy blue",
             "#080D12", "#111B24", "#1A2732", "#263642", "#3A4D5A",
             "#ECEFF4", "#A7B5C1", "#88C0D0", "#294653", "#102027",
