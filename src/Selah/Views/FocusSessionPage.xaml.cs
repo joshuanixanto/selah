@@ -32,19 +32,31 @@ public partial class FocusSessionPage : UserControl, IDisposable
 
         foreach (var preset in FocusMethod.Presets)
             _methods.Add(preset.Copy());
-        _methods.Add(new FocusMethod
-        {
-            Name = "Free Mode",
-            Kind = FocusMethodKind.Custom,
-            FocusMinutes = 25,
-            ShortBreakMinutes = 5,
-            LongBreakMinutes = 15,
-            LongBreakInterval = 4,
-            TargetCycles = 4,
-            AutoStartNextPhase = false
-        });
-        foreach (var custom in _repository.LoadMethods())
+        var savedMethods = _repository.LoadMethods()
+            .Where(method => method.Kind == FocusMethodKind.Custom)
+            .GroupBy(method => method.Name, StringComparer.OrdinalIgnoreCase)
+            .Select(group => group.First())
+            .ToList();
+
+        foreach (var custom in savedMethods)
             _methods.Add(custom);
+
+        if (!_methods.Any(method =>
+                method.Kind == FocusMethodKind.Custom &&
+                string.Equals(method.Name, "Free Mode", StringComparison.OrdinalIgnoreCase)))
+        {
+            _methods.Add(new FocusMethod
+            {
+                Name = "Free Mode",
+                Kind = FocusMethodKind.Custom,
+                FocusMinutes = 25,
+                ShortBreakMinutes = 5,
+                LongBreakMinutes = 15,
+                LongBreakInterval = 4,
+                TargetCycles = 4,
+                AutoStartNextPhase = false
+            });
+        }
         if (_methods.Count > 0)
             MethodSelector.SelectedIndex = 0;
 
