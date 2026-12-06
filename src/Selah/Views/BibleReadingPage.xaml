@@ -5,9 +5,9 @@
              FontFamily="{StaticResource InterFont}">
     <UserControl.Resources>
         <Style x:Key="VersionSelector" TargetType="ComboBox">
-            <Setter Property="Foreground" Value="#F1EEE5"/>
-            <Setter Property="Background" Value="#171811"/>
-            <Setter Property="BorderBrush" Value="#302F25"/>
+            <Setter Property="Foreground" Value="{DynamicResource PrimaryTextBrush}"/>
+            <Setter Property="Background" Value="{DynamicResource SurfaceRaisedBrush}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}"/>
             <Setter Property="BorderThickness" Value="1"/>
             <Setter Property="FontFamily" Value="{StaticResource InterFont}"/>
             <Setter Property="FontSize" Value="9"/>
@@ -19,7 +19,7 @@
             <Setter Property="ItemContainerStyle">
                 <Setter.Value>
                     <Style TargetType="ComboBoxItem">
-                        <Setter Property="Foreground" Value="#F1EEE5"/>
+                        <Setter Property="Foreground" Value="{DynamicResource PrimaryTextBrush}"/>
                         <Setter Property="Background" Value="Transparent"/>
                         <Setter Property="FontFamily" Value="{StaticResource InterFont}"/>
                         <Setter Property="FontSize" Value="9"/>
@@ -34,12 +34,12 @@
                                     </Border>
                                     <ControlTemplate.Triggers>
                                         <Trigger Property="IsHighlighted" Value="True">
-                                            <Setter TargetName="ItemSurface" Property="Background" Value="#29291F"/>
-                                            <Setter Property="Foreground" Value="#F1EEE5"/>
+                                            <Setter TargetName="ItemSurface" Property="Background" Value="{DynamicResource SurfaceHoverBrush}"/>
+                                            <Setter Property="Foreground" Value="{DynamicResource PrimaryTextBrush}"/>
                                         </Trigger>
                                         <Trigger Property="IsSelected" Value="True">
-                                            <Setter TargetName="ItemSurface" Property="Background" Value="#302F25"/>
-                                            <Setter Property="Foreground" Value="#C5B78B"/>
+                                            <Setter TargetName="ItemSurface" Property="Background" Value="{DynamicResource BorderBrush}"/>
+                                            <Setter Property="Foreground" Value="{DynamicResource AccentBrush}"/>
                                         </Trigger>
                                         <Trigger Property="IsEnabled" Value="False">
                                             <Setter Property="Foreground" Value="#666456"/>
@@ -72,23 +72,23 @@
                                                                   Content="{Binding SelectionBoxItem, RelativeSource={RelativeSource AncestorType={x:Type ComboBox}}}"
                                                                   ContentTemplate="{Binding SelectionBoxItemTemplate, RelativeSource={RelativeSource AncestorType={x:Type ComboBox}}}"
                                                                   VerticalAlignment="Center"
-                                                                  TextElement.Foreground="#F1EEE5"
+                                                                  TextElement.Foreground="{DynamicResource PrimaryTextBrush}"
                                                                   RecognizesAccessKey="True"/>
                                                 <Path Grid.Column="1" Margin="8,0,0,0"
                                                       Data="M 0 0 L 3.5 3.5 L 7 0"
-                                                      Stroke="#C5B78B" StrokeThickness="1.2"
+                                                      Stroke="{DynamicResource AccentBrush}" StrokeThickness="1.2"
                                                       StrokeStartLineCap="Round" StrokeEndLineCap="Round"
                                                       VerticalAlignment="Center"/>
                                             </Grid>
                                         </Border>
                                         <ControlTemplate.Triggers>
                                             <Trigger Property="IsMouseOver" Value="True">
-                                                <Setter TargetName="SelectorSurface" Property="BorderBrush" Value="#756A49"/>
-                                                <Setter TargetName="SelectorSurface" Property="Background" Value="#202117"/>
+                                                <Setter TargetName="SelectorSurface" Property="BorderBrush" Value="{DynamicResource AccentSoftBrush}"/>
+                                                <Setter TargetName="SelectorSurface" Property="Background" Value="{DynamicResource SurfaceRaisedBrush}"/>
                                             </Trigger>
                                             <Trigger Property="IsChecked" Value="True">
-                                                <Setter TargetName="SelectorSurface" Property="BorderBrush" Value="#8D8057"/>
-                                                <Setter TargetName="SelectorSurface" Property="Background" Value="#202117"/>
+                                                <Setter TargetName="SelectorSurface" Property="BorderBrush" Value="{DynamicResource AccentSoftBrush}"/>
+                                                <Setter TargetName="SelectorSurface" Property="Background" Value="{DynamicResource SurfaceRaisedBrush}"/>
                                             </Trigger>
                                             <Trigger Property="IsEnabled" Value="False">
                                                 <Setter TargetName="SelectorSurface" Property="Opacity" Value="0.5"/>
@@ -100,7 +100,7 @@
                             <Popup x:Name="PART_Popup" Placement="Bottom" AllowsTransparency="True"
                                    Focusable="False" PopupAnimation="None"
                                    IsOpen="{TemplateBinding IsDropDownOpen}">
-                                <Border Background="#11120D" BorderBrush="#494432"
+                                <Border Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource AccentSoftBrush}"
                                         BorderThickness="1" CornerRadius="8"
                                         Padding="4" MinWidth="76"
                                         SnapsToDevicePixels="True">
@@ -141,9 +141,9 @@
                 <ColumnDefinition Width="Auto"/>
             </Grid.ColumnDefinitions>
             <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                <TextBlock Text="BIBLE READING" Foreground="#F1EEE5"
+                <TextBlock Text="BIBLE READING" Foreground="{DynamicResource PrimaryTextBrush}"
                            FontSize="10" FontWeight="SemiBold"/>
-                <TextBlock Text="  /  DAILY VERSE" Foreground="#969486"
+                <TextBlock Text="  /  DAILY VERSE" Foreground="{DynamicResource MutedTextBrush}"
                            FontSize="8" VerticalAlignment="Center"/>
             </StackPanel>
             <ComboBox x:Name="TranslationSelector" Grid.Column="1"
@@ -155,7 +155,7 @@
             </ComboBox>
         </Grid>
 
-        <Border Grid.Row="1" Background="#11120D" BorderBrush="#302F25"
+        <Border Grid.Row="1" Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource BorderBrush}"
                 BorderThickness="1" CornerRadius="13" Padding="15,12">
             <Grid>
                 <Grid.RowDefinitions>
@@ -165,10 +165,10 @@
                 </Grid.RowDefinitions>
 
                 <Grid Grid.Row="0">
-                    <TextBlock Text="WORD FOR TODAY" Foreground="#C5B78B"
+                    <TextBlock Text="WORD FOR TODAY" Foreground="{DynamicResource AccentBrush}"
                                FontSize="8" FontWeight="SemiBold"
                                VerticalAlignment="Center"/>
-                    <TextBlock x:Name="VerseDateText" Foreground="#777566"
+                    <TextBlock x:Name="VerseDateText" Foreground="{DynamicResource MutedTextBrush}"
                                FontSize="8" HorizontalAlignment="Right"
                                VerticalAlignment="Center"/>
                 </Grid>
@@ -176,7 +176,7 @@
                 <Grid Grid.Row="1" Margin="0,5,0,4">
                     <TextBlock x:Name="VerseText"
                                Text="A daily verse will appear here."
-                               Foreground="#F1EEE5"
+                               Foreground="{DynamicResource PrimaryTextBrush}"
                                FontFamily="{StaticResource CormorantFont}"
                                FontSize="17" LineHeight="23"
                                TextWrapping="Wrap" VerticalAlignment="Center"/>
@@ -185,17 +185,17 @@
                 <Grid Grid.Row="2">
                     <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                         <TextBlock x:Name="VerseReferenceText" Text="—"
-                                   Foreground="#C5B78B" FontSize="9"
+                                   Foreground="{DynamicResource AccentBrush}" FontSize="9"
                                    FontWeight="SemiBold" VerticalAlignment="Center"/>
                         <TextBlock x:Name="VerseTranslationText" Text="  ·  TERJEMAHAN BARU"
-                                   Foreground="#777566" FontSize="7.5"
+                                   Foreground="{DynamicResource MutedTextBrush}" FontSize="7.5"
                                    VerticalAlignment="Center"/>
                     </StackPanel>
                 </Grid>
             </Grid>
         </Border>
 
-        <TextBlock x:Name="VerseStatusText" Grid.Row="2" Foreground="#777566"
+        <TextBlock x:Name="VerseStatusText" Grid.Row="2" Foreground="{DynamicResource MutedTextBrush}"
                    FontSize="8" VerticalAlignment="Center"/>
     </Grid>
 </UserControl>
