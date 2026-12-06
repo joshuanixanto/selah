@@ -61,7 +61,6 @@
                         </Border>
                     </Grid>
                 </Button>
-                <ItemsControl ItemsSource="{Binding Source={x:Static services:ThemeCatalog.All}}"/>
                 <Button Tag="midnight" Click="ThemeOption_Click" Style="{StaticResource ThemeOptionButton}">
                     <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
                         <StackPanel><TextBlock Text="Midnight" Foreground="{DynamicResource PrimaryTextBrush}" FontSize="10" FontWeight="SemiBold"/><TextBlock Text="OLED black · Violet · Inter" Foreground="{DynamicResource MutedTextBrush}" FontSize="7.5"/></StackPanel>
