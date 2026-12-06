@@ -74,22 +74,31 @@ public static class ThemeService
 
     private static void Animate(Application application, string key, Color target, TimeSpan duration)
     {
-        var currentColor = GetCurrentColor(application, key);
-        var brush = new SolidColorBrush(currentColor);
+        if (application.Resources[key] is not SolidColorBrush brush)
+        {
+            throw new InvalidOperationException(
+                $"The theme resource '{key}' is missing or is not a SolidColorBrush.");
+        }
+
+        // App.xaml marks animated theme brushes with po:Freeze="False".
+        // Animate the existing resource instance; do not replace it, because
+        // ResourceDictionary may freeze newly inserted Freezable instances.
+        if (brush.IsFrozen)
+        {
+            throw new InvalidOperationException(
+                $"The theme brush '{key}' is frozen. Check po:Freeze=\"False\" in App.xaml.");
+        }
+
+        // Capture the currently rendered color so a new track can interrupt
+        // an in-progress transition without jumping back to the old base color.
+        var currentColor = brush.Color;
         var animation = new ColorAnimation
         {
+            From = currentColor,
             To = target,
             Duration = new Duration(duration),
             EasingFunction = new CubicEase { EasingMode = EasingMode.EaseInOut }
         };
-
-        // Publish the brush first so DynamicResource consumers resolve this
-        // exact instance before its Color property starts animating. The brush
-        // is created here (rather than taken from XAML), so it remains mutable.
-        if (brush.IsFrozen)
-            throw new InvalidOperationException($"The new theme brush '{key}' is unexpectedly frozen.");
-
-        application.Resources[key] = brush;
 
         Debug.WriteLine(
             $"[Selah Theme] Animation start — {key}: {ToHex(currentColor)} -> {ToHex(target)}, " +
