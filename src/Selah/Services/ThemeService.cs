@@ -24,11 +24,11 @@ public static class ThemeService
 
         var source = artworkColor ?? DefaultAccent;
         var accent = Desaturate(source, 0.18);
-        var island = Blend(IslandBase, source, artworkColor.HasValue ? 0.22 : 0);
-        var surface = Blend(SurfaceBase, source, artworkColor.HasValue ? 0.10 : 0);
-        var raised = Blend(SurfaceBase, source, artworkColor.HasValue ? 0.16 : 0);
-        var hover = Blend(SurfaceBase, source, artworkColor.HasValue ? 0.23 : 0);
-        var border = Blend(Color.FromRgb(48, 47, 37), source, artworkColor.HasValue ? 0.30 : 0);
+        var island = Blend(IslandBase, source, artworkColor.HasValue ? 0.30 : 0);
+        var surface = Blend(SurfaceBase, source, artworkColor.HasValue ? 0.16 : 0);
+        var raised = Blend(SurfaceBase, source, artworkColor.HasValue ? 0.23 : 0);
+        var hover = Blend(SurfaceBase, source, artworkColor.HasValue ? 0.30 : 0);
+        var border = Blend(Color.FromRgb(48, 47, 37), source, artworkColor.HasValue ? 0.36 : 0);
         var accentSoft = Blend(accent, IslandBase, 0.58);
         var accentText = RelativeLuminance(accent) > 0.179
             ? Color.FromRgb(18, 18, 15)
