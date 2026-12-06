@@ -79,7 +79,7 @@
                                 <ControlTemplate TargetType="ComboBoxItem">
                                     <Border x:Name="ItemSurface" Background="{TemplateBinding Background}"
                                             CornerRadius="5" Padding="{TemplateBinding Padding}">
-                                        <ContentPresenter/>
+                                        <ContentPresenter ContentSource="Content" HorizontalAlignment="Stretch" VerticalAlignment="Center"/>
                                     </Border>
                                     <ControlTemplate.Triggers>
                                         <Trigger Property="IsHighlighted" Value="True">
@@ -237,7 +237,14 @@
                                FontWeight="SemiBold" Margin="1,0,0,5"/>
                     <ComboBox x:Name="MethodSelector" Style="{StaticResource FocusSelector}"
                               HorizontalAlignment="Stretch" Height="31"
-                              SelectionChanged="MethodSelector_SelectionChanged"/>
+                              SelectionChanged="MethodSelector_SelectionChanged">
+                        <ComboBox.ItemTemplate>
+                            <DataTemplate>
+                                <TextBlock Text="{Binding Name}" Foreground="#F1EEE5"
+                                           FontFamily="{StaticResource InterFont}" FontSize="9"/>
+                            </DataTemplate>
+                        </ComboBox.ItemTemplate>
+                    </ComboBox>
                 </StackPanel>
 
                 <StackPanel Grid.Row="2" VerticalAlignment="Center" HorizontalAlignment="Center">
