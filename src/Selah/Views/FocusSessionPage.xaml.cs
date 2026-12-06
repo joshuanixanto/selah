@@ -109,7 +109,6 @@ public partial class FocusSessionPage : UserControl, IDisposable
         if (!TryBuildMethod(out var method))
             return;
 
-        var task = TaskSelector.SelectedItem as TaskItem;
         try
         {
             _activeMethod = method.Copy();
