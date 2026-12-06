@@ -249,6 +249,7 @@
             <ListBox x:Name="TasksList" Background="Transparent" BorderThickness="0"
                      ScrollViewer.VerticalScrollBarVisibility="Auto"
                      ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                     ScrollViewer.CanContentScroll="False"
                      Padding="0,2,2,2">
                 <ListBox.Resources>
                     <Style TargetType="{x:Type ScrollViewer}">
