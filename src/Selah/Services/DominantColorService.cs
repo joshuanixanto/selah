@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using System.IO;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
@@ -9,7 +10,12 @@ public static class DominantColorService
     public static Color? ExtractDominantColor(byte[]? imageBytes)
     {
         if (imageBytes is null || imageBytes.Length == 0)
+        {
+            Debug.WriteLine("[Selah Artwork] No artwork bytes received; dominant color is NULL.");
             return null;
+        }
+
+        Debug.WriteLine($"[Selah Artwork] Extracting dominant color from {imageBytes.Length:N0} bytes.");
 
         try
         {
@@ -73,16 +79,22 @@ public static class DominantColorService
             // instead of silently reverting to the application's fixed accent.
             var candidates = buckets.Count > 0 ? buckets : fallbackBuckets;
             if (candidates.Count == 0)
+            {
+                Debug.WriteLine("[Selah Artwork] No visible pixel candidates found; dominant color is NULL.");
                 return null;
+            }
 
             var dominant = candidates.Values.MaxBy(bucket => bucket.Count);
-            return Color.FromRgb(
+            var result = Color.FromRgb(
                 (byte)(dominant.Red / dominant.Count),
                 (byte)(dominant.Green / dominant.Count),
                 (byte)(dominant.Blue / dominant.Count));
+            Debug.WriteLine($"[Selah Artwork] Extracted #{result.R:X2}{result.G:X2}{result.B:X2} from {width}x{height} pixels; selected {(buckets.Count > 0 ? "chromatic" : "fallback/neutral")} buckets.");
+            return result;
         }
-        catch
+        catch (Exception ex)
         {
+            Debug.WriteLine($"[Selah Artwork] Color extraction failed: {ex}");
             return null;
         }
     }
