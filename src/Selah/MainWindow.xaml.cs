@@ -256,10 +256,10 @@ public partial class MainWindow : Window
 
     private void UpdatePageNavigation()
     {
-        var activeBackground = (Brush)new BrushConverter().ConvertFromString("#302F25")!;
+        var activeBackground = (Brush)FindResource("AccentSoftBrush");
         var inactiveBackground = Brushes.Transparent;
-        var activeForeground = (Brush)new BrushConverter().ConvertFromString("#F1EEE5")!;
-        var inactiveForeground = (Brush)new BrushConverter().ConvertFromString("#969486")!;
+        var activeForeground = (Brush)FindResource("PrimaryTextBrush");
+        var inactiveForeground = (Brush)FindResource("MutedTextBrush");
 
         var buttons = new[]
         {
