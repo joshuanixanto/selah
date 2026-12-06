@@ -5,10 +5,10 @@
              FontFamily="{StaticResource InterFont}">
     <UserControl.Resources>
         <Style x:Key="FocusInput" TargetType="TextBox">
-            <Setter Property="Background" Value="#171811"/>
-            <Setter Property="Foreground" Value="#F1EEE5"/>
-            <Setter Property="CaretBrush" Value="#C5B78B"/>
-            <Setter Property="BorderBrush" Value="#302F25"/>
+            <Setter Property="Background" Value="{DynamicResource SurfaceRaisedBrush}"/>
+            <Setter Property="Foreground" Value="{DynamicResource PrimaryTextBrush}"/>
+            <Setter Property="CaretBrush" Value="{DynamicResource AccentBrush}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}"/>
             <Setter Property="BorderThickness" Value="1"/>
             <Setter Property="Padding" Value="8,0"/>
             <Setter Property="FontFamily" Value="{StaticResource InterFont}"/>
@@ -25,7 +25,7 @@
                                 BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="7">
                             <Grid Margin="{TemplateBinding Padding}">
                                 <ScrollViewer x:Name="PART_ContentHost" VerticalAlignment="Center"/>
-                                <TextBlock Text="{TemplateBinding Tag}" Foreground="#777566"
+                                <TextBlock Text="{TemplateBinding Tag}" Foreground="{DynamicResource MutedTextBrush}"
                                            FontSize="{TemplateBinding FontSize}" VerticalAlignment="Center"
                                            IsHitTestVisible="False">
                                     <TextBlock.Style>
@@ -46,8 +46,8 @@
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsKeyboardFocused" Value="True">
-                                <Setter TargetName="InputSurface" Property="BorderBrush" Value="#8D8057"/>
-                                <Setter TargetName="InputSurface" Property="Background" Value="#202117"/>
+                                <Setter TargetName="InputSurface" Property="BorderBrush" Value="{DynamicResource AccentSoftBrush}"/>
+                                <Setter TargetName="InputSurface" Property="Background" Value="{DynamicResource SurfaceRaisedBrush}"/>
                             </Trigger>
                             <Trigger Property="IsEnabled" Value="False">
                                 <Setter TargetName="InputSurface" Property="Opacity" Value="0.45"/>
@@ -59,9 +59,9 @@
         </Style>
 
         <Style x:Key="FocusSelector" TargetType="ComboBox">
-            <Setter Property="Foreground" Value="#F1EEE5"/>
-            <Setter Property="Background" Value="#171811"/>
-            <Setter Property="BorderBrush" Value="#302F25"/>
+            <Setter Property="Foreground" Value="{DynamicResource PrimaryTextBrush}"/>
+            <Setter Property="Background" Value="{DynamicResource SurfaceRaisedBrush}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}"/>
             <Setter Property="BorderThickness" Value="1"/>
             <Setter Property="FontFamily" Value="{StaticResource InterFont}"/>
             <Setter Property="FontSize" Value="9"/>
@@ -70,7 +70,7 @@
             <Setter Property="ItemContainerStyle">
                 <Setter.Value>
                     <Style TargetType="ComboBoxItem">
-                        <Setter Property="Foreground" Value="#F1EEE5"/>
+                        <Setter Property="Foreground" Value="{DynamicResource PrimaryTextBrush}"/>
                         <Setter Property="Background" Value="Transparent"/>
                         <Setter Property="FontFamily" Value="{StaticResource InterFont}"/>
                         <Setter Property="FontSize" Value="9"/>
@@ -84,11 +84,11 @@
                                     </Border>
                                     <ControlTemplate.Triggers>
                                         <Trigger Property="IsHighlighted" Value="True">
-                                            <Setter TargetName="ItemSurface" Property="Background" Value="#29291F"/>
+                                            <Setter TargetName="ItemSurface" Property="Background" Value="{DynamicResource SurfaceHoverBrush}"/>
                                         </Trigger>
                                         <Trigger Property="IsSelected" Value="True">
-                                            <Setter TargetName="ItemSurface" Property="Background" Value="#302F25"/>
-                                            <Setter Property="Foreground" Value="#C5B78B"/>
+                                            <Setter TargetName="ItemSurface" Property="Background" Value="{DynamicResource BorderBrush}"/>
+                                            <Setter Property="Foreground" Value="{DynamicResource AccentBrush}"/>
                                         </Trigger>
                                     </ControlTemplate.Triggers>
                                 </ControlTemplate>
@@ -117,21 +117,21 @@
                                                 <ContentPresenter Content="{Binding SelectionBoxItem, RelativeSource={RelativeSource AncestorType={x:Type ComboBox}}}"
                                                                   ContentTemplate="{Binding SelectionBoxItemTemplate, RelativeSource={RelativeSource AncestorType={x:Type ComboBox}}}"
                                                                   VerticalAlignment="Center"
-                                                                  TextElement.Foreground="#F1EEE5"/>
+                                                                  TextElement.Foreground="{DynamicResource PrimaryTextBrush}"/>
                                                 <Path Grid.Column="1" Margin="8,0,0,0"
                                                       Data="M 0 0 L 3.5 3.5 L 7 0"
-                                                      Stroke="#C5B78B" StrokeThickness="1.2"
+                                                      Stroke="{DynamicResource AccentBrush}" StrokeThickness="1.2"
                                                       StrokeStartLineCap="Round" StrokeEndLineCap="Round"
                                                       VerticalAlignment="Center"/>
                                             </Grid>
                                         </Border>
                                         <ControlTemplate.Triggers>
                                             <Trigger Property="IsMouseOver" Value="True">
-                                                <Setter TargetName="SelectorSurface" Property="BorderBrush" Value="#756A49"/>
-                                                <Setter TargetName="SelectorSurface" Property="Background" Value="#202117"/>
+                                                <Setter TargetName="SelectorSurface" Property="BorderBrush" Value="{DynamicResource AccentSoftBrush}"/>
+                                                <Setter TargetName="SelectorSurface" Property="Background" Value="{DynamicResource SurfaceRaisedBrush}"/>
                                             </Trigger>
                                             <Trigger Property="IsChecked" Value="True">
-                                                <Setter TargetName="SelectorSurface" Property="BorderBrush" Value="#8D8057"/>
+                                                <Setter TargetName="SelectorSurface" Property="BorderBrush" Value="{DynamicResource AccentSoftBrush}"/>
                                             </Trigger>
                                             <Trigger Property="IsEnabled" Value="False">
                                                 <Setter TargetName="SelectorSurface" Property="Opacity" Value="0.5"/>
@@ -142,7 +142,7 @@
                             </ToggleButton>
                             <Popup x:Name="PART_Popup" Placement="Bottom" AllowsTransparency="True"
                                    Focusable="False" PopupAnimation="None" IsOpen="{TemplateBinding IsDropDownOpen}">
-                                <Border Background="#11120D" BorderBrush="#494432" BorderThickness="1"
+                                <Border Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource AccentSoftBrush}" BorderThickness="1"
                                         CornerRadius="8" Padding="4" MinWidth="130">
                                     <ScrollViewer services:SmoothScrollBehavior.IsEnabled="True"
                                                   MaxHeight="170" CanContentScroll="False"
@@ -159,7 +159,7 @@
         </Style>
 
         <Style x:Key="FocusToggle" TargetType="CheckBox">
-            <Setter Property="Foreground" Value="#F1EEE5"/>
+            <Setter Property="Foreground" Value="{DynamicResource PrimaryTextBrush}"/>
             <Setter Property="FontFamily" Value="{StaticResource InterFont}"/>
             <Setter Property="FontSize" Value="8"/>
             <Setter Property="Cursor" Value="Hand"/>
@@ -173,10 +173,10 @@
                             </Grid.ColumnDefinitions>
                             <Border x:Name="CheckSurface" Width="14" Height="14"
                                     CornerRadius="4" BorderThickness="1"
-                                    BorderBrush="#625D46" Background="#171811"
+                                    BorderBrush="{DynamicResource AccentSoftBrush}" Background="{DynamicResource SurfaceRaisedBrush}"
                                     VerticalAlignment="Center">
                                 <Path x:Name="CheckGlyph" Data="M 2,7 L 5.5,10.5 L 12,3"
-                                      Stroke="#17170F" StrokeThickness="1.6"
+                                      Stroke="{DynamicResource AccentTextBrush}" StrokeThickness="1.6"
                                       StrokeStartLineCap="Round" StrokeEndLineCap="Round"
                                       StrokeLineJoin="Round" Visibility="Collapsed"/>
                             </Border>
@@ -186,12 +186,12 @@
                         </Grid>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsChecked" Value="True">
-                                <Setter TargetName="CheckSurface" Property="Background" Value="#C5B78B"/>
-                                <Setter TargetName="CheckSurface" Property="BorderBrush" Value="#C5B78B"/>
+                                <Setter TargetName="CheckSurface" Property="Background" Value="{DynamicResource AccentBrush}"/>
+                                <Setter TargetName="CheckSurface" Property="BorderBrush" Value="{DynamicResource AccentBrush}"/>
                                 <Setter TargetName="CheckGlyph" Property="Visibility" Value="Visible"/>
                             </Trigger>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="CheckSurface" Property="BorderBrush" Value="#C5B78B"/>
+                                <Setter TargetName="CheckSurface" Property="BorderBrush" Value="{DynamicResource AccentBrush}"/>
                             </Trigger>
                             <Trigger Property="IsEnabled" Value="False">
                                 <Setter TargetName="CheckSurface" Property="Opacity" Value="0.4"/>
@@ -204,9 +204,9 @@
         </Style>
 
         <Style x:Key="FocusButton" TargetType="Button">
-            <Setter Property="Foreground" Value="#F1EEE5"/>
-            <Setter Property="Background" Value="#202117"/>
-            <Setter Property="BorderBrush" Value="#39382C"/>
+            <Setter Property="Foreground" Value="{DynamicResource PrimaryTextBrush}"/>
+            <Setter Property="Background" Value="{DynamicResource SurfaceRaisedBrush}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}"/>
             <Setter Property="BorderThickness" Value="1"/>
             <Setter Property="Padding" Value="13,7"/>
             <Setter Property="FontFamily" Value="{StaticResource InterFont}"/>
@@ -224,9 +224,9 @@
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="ButtonSurface" Property="Background" Value="#29291F"/>
-                                <Setter TargetName="ButtonSurface" Property="BorderBrush" Value="#756A49"/>
-                                <Setter Property="Foreground" Value="#C5B78B"/>
+                                <Setter TargetName="ButtonSurface" Property="Background" Value="{DynamicResource SurfaceHoverBrush}"/>
+                                <Setter TargetName="ButtonSurface" Property="BorderBrush" Value="{DynamicResource AccentSoftBrush}"/>
+                                <Setter Property="Foreground" Value="{DynamicResource AccentBrush}"/>
                             </Trigger>
                             <Trigger Property="IsPressed" Value="True">
                                 <Setter TargetName="ButtonSurface" Property="Opacity" Value="0.7"/>
@@ -240,29 +240,29 @@
             </Setter>
         </Style>
         <Style x:Key="FocusPrimaryButton" TargetType="Button" BasedOn="{StaticResource FocusButton}">
-            <Setter Property="Foreground" Value="#17170F"/>
-            <Setter Property="Background" Value="#C5B78B"/>
-            <Setter Property="BorderBrush" Value="#C5B78B"/>
+            <Setter Property="Foreground" Value="{DynamicResource AccentTextBrush}"/>
+            <Setter Property="Background" Value="{DynamicResource AccentBrush}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}"/>
             <Setter Property="FontWeight" Value="SemiBold"/>
             <Style.Triggers>
                 <Trigger Property="IsMouseOver" Value="True">
-                    <Setter Property="Foreground" Value="#17170F"/>
-                    <Setter Property="Background" Value="#D4C69A"/>
-                    <Setter Property="BorderBrush" Value="#D4C69A"/>
+                    <Setter Property="Foreground" Value="{DynamicResource AccentTextBrush}"/>
+                    <Setter Property="Background" Value="{DynamicResource AccentBrush}"/>
+                    <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}"/>
                 </Trigger>
             </Style.Triggers>
         </Style>
         <Style x:Key="FocusDangerButton" TargetType="Button" BasedOn="{StaticResource FocusButton}">
-            <Setter Property="Foreground" Value="#D9A29A"/>
-            <Setter Property="Background" Value="#211715"/>
-            <Setter Property="BorderBrush" Value="#49302C"/>
+            <Setter Property="Foreground" Value="{DynamicResource DangerBrush}"/>
+            <Setter Property="Background" Value="{DynamicResource DangerSurfaceBrush}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource DangerBorderBrush}"/>
         </Style>
     </UserControl.Resources>
 
     <ScrollViewer services:SmoothScrollBehavior.IsEnabled="True"
                   VerticalScrollBarVisibility="Hidden"
                   HorizontalScrollBarVisibility="Disabled" CanContentScroll="False">
-        <Border Background="#11120D" BorderBrush="#302F25" BorderThickness="1"
+        <Border Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1"
                 CornerRadius="16" Padding="18,14" Margin="0,0,0,4">
             <Grid>
                 <Grid.RowDefinitions>
@@ -273,22 +273,22 @@
                 </Grid.RowDefinitions>
 
                 <Grid Grid.Row="0" Margin="0,0,0,10">
-                    <TextBlock Text="FOCUS SESSION" Foreground="#969486"
+                    <TextBlock Text="FOCUS SESSION" Foreground="{DynamicResource MutedTextBrush}"
                                FontSize="8" FontWeight="SemiBold" VerticalAlignment="Center"/>
-                    <TextBlock x:Name="SessionStatusText" Text="READY" Foreground="#C5B78B"
+                    <TextBlock x:Name="SessionStatusText" Text="READY" Foreground="{DynamicResource AccentBrush}"
                                FontSize="8" FontWeight="SemiBold"
                                HorizontalAlignment="Right" VerticalAlignment="Center"/>
                 </Grid>
 
                 <StackPanel Grid.Row="1" Margin="0,0,0,12">
-                    <TextBlock Text="FOCUS METHOD" Foreground="#969486" FontSize="7.5"
+                    <TextBlock Text="FOCUS METHOD" Foreground="{DynamicResource MutedTextBrush}" FontSize="7.5"
                                FontWeight="SemiBold" Margin="1,0,0,5"/>
                     <ComboBox x:Name="MethodSelector" Style="{StaticResource FocusSelector}"
                               HorizontalAlignment="Stretch" Height="31"
                               SelectionChanged="MethodSelector_SelectionChanged">
                         <ComboBox.ItemTemplate>
                             <DataTemplate>
-                                <TextBlock Text="{Binding Name}" Foreground="#F1EEE5"
+                                <TextBlock Text="{Binding Name}" Foreground="{DynamicResource PrimaryTextBrush}"
                                            FontFamily="{StaticResource InterFont}" FontSize="9"/>
                             </DataTemplate>
                         </ComboBox.ItemTemplate>
@@ -296,21 +296,21 @@
                 </StackPanel>
 
                 <StackPanel Grid.Row="2" VerticalAlignment="Center" HorizontalAlignment="Center">
-                    <TextBlock x:Name="PhaseText" Text="FOCUS" Foreground="#C5B78B"
+                    <TextBlock x:Name="PhaseText" Text="FOCUS" Foreground="{DynamicResource AccentBrush}"
                                FontSize="9" FontWeight="SemiBold" HorizontalAlignment="Center"
                                Margin="0,0,0,9"/>
-                    <TextBlock x:Name="TimerText" Text="25:00" Foreground="#F1EEE5"
+                    <TextBlock x:Name="TimerText" Text="25:00" Foreground="{DynamicResource PrimaryTextBrush}"
                                FontSize="54" FontFamily="Consolas" HorizontalAlignment="Center"/>
                     <TextBlock x:Name="TaskTitleText" Text="Make room for focused work"
-                               Foreground="#969486" FontSize="8.5"
+                               Foreground="{DynamicResource MutedTextBrush}" FontSize="8.5"
                                TextWrapping="Wrap" TextAlignment="Center"
                                MaxWidth="260" MinHeight="18"
                                HorizontalAlignment="Center" Margin="0,5,0,0"/>
                     <ProgressBar x:Name="PhaseProgress" Height="3" Width="190"
                                  Minimum="0" Maximum="100" Value="0"
-                                 Background="#302F25" Foreground="#C5B78B" Margin="0,17,0,0"/>
+                                 Background="{DynamicResource BorderBrush}" Foreground="{DynamicResource AccentBrush}" Margin="0,17,0,0"/>
                     <TextBlock x:Name="CycleText" Text="0 / 4 cycles"
-                               Foreground="#969486" FontSize="7.5"
+                               Foreground="{DynamicResource MutedTextBrush}" FontSize="7.5"
                                HorizontalAlignment="Center" Margin="0,7,0,0"/>
                 </StackPanel>
 
@@ -320,7 +320,7 @@
                                 Width="34" Height="32" MinHeight="32" Padding="0"
                                 ToolTip="Start session" AutomationProperties.Name="Start session"
                                 Click="Start_Click">
-                            <Path Data="M 1,0 L 12,7 L 1,14 Z" Fill="#17170F"
+                            <Path Data="M 1,0 L 12,7 L 1,14 Z" Fill="{DynamicResource AccentTextBrush}"
                                   Width="12" Height="14" Stretch="Fill"/>
                         </Button>
                         <Button x:Name="PauseButton" Style="{StaticResource FocusButton}"
@@ -334,11 +334,11 @@
                                         <ColumnDefinition Width="4"/>
                                         <ColumnDefinition Width="4"/>
                                     </Grid.ColumnDefinitions>
-                                    <Rectangle Fill="#F1EEE5" RadiusX="0.7" RadiusY="0.7"/>
-                                    <Rectangle Grid.Column="1" Fill="#F1EEE5" RadiusX="0.7" RadiusY="0.7"/>
+                                    <Rectangle Fill="{DynamicResource PrimaryTextBrush}" RadiusX="0.7" RadiusY="0.7"/>
+                                    <Rectangle Grid.Column="1" Fill="{DynamicResource PrimaryTextBrush}" RadiusX="0.7" RadiusY="0.7"/>
                                 </Grid>
                                 <Path x:Name="ResumeGlyph" Data="M 1,0 L 12,7 L 1,14 Z"
-                                      Fill="#F1EEE5" Width="12" Height="14" Stretch="Fill"
+                                      Fill="{DynamicResource PrimaryTextBrush}" Width="12" Height="14" Stretch="Fill"
                                       Visibility="Collapsed"/>
                             </Grid>
                         </Button>
@@ -348,9 +348,9 @@
                                 AutomationProperties.Name="Skip phase"
                                 Click="Skip_Click" IsEnabled="False">
                             <Grid Width="14" Height="14">
-                                <Path Data="M 0,0 L 9,7 L 0,14 Z" Fill="#F1EEE5"
+                                <Path Data="M 0,0 L 9,7 L 0,14 Z" Fill="{DynamicResource PrimaryTextBrush}"
                                       Width="9" Height="14" Stretch="Fill" HorizontalAlignment="Left"/>
-                                <Rectangle Width="2" Height="14" Fill="#F1EEE5"
+                                <Rectangle Width="2" Height="14" Fill="{DynamicResource PrimaryTextBrush}"
                                            HorizontalAlignment="Right"/>
                             </Grid>
                         </Button>
@@ -359,50 +359,50 @@
                                 Margin="6,0,0,0" ToolTip="End session"
                                 AutomationProperties.Name="End session"
                                 Click="End_Click" IsEnabled="False">
-                            <Rectangle Width="10" Height="10" Fill="#D9A29A" RadiusX="1" RadiusY="1"/>
+                            <Rectangle Width="10" Height="10" Fill="{DynamicResource DangerBrush}" RadiusX="1" RadiusY="1"/>
                         </Button>
                     </StackPanel>
                     <StackPanel x:Name="CustomSettingsPanel" Visibility="Collapsed" Margin="0,9,0,0">
                         <TextBlock Text="FREE MODE · SET YOUR OWN DURATIONS"
-                                   Foreground="#C5B78B" FontSize="7.5" FontWeight="SemiBold"
+                                   Foreground="{DynamicResource AccentBrush}" FontSize="7.5" FontWeight="SemiBold"
                                    HorizontalAlignment="Center" Margin="0,0,0,7"/>
                         <WrapPanel HorizontalAlignment="Center">
                             <StackPanel Margin="4,0">
-                                <TextBlock Text="FOCUS MIN" Foreground="#969486" FontSize="7"
+                                <TextBlock Text="FOCUS MIN" Foreground="{DynamicResource MutedTextBrush}" FontSize="7"
                                            HorizontalAlignment="Center" Margin="0,0,0,4"/>
                                 <TextBox x:Name="FocusMinutesInput" Style="{StaticResource FocusInput}" Text="25"/>
                             </StackPanel>
                             <StackPanel Margin="4,0">
-                                <TextBlock Text="SHORT BREAK" Foreground="#969486" FontSize="7"
+                                <TextBlock Text="SHORT BREAK" Foreground="{DynamicResource MutedTextBrush}" FontSize="7"
                                            HorizontalAlignment="Center" Margin="0,0,0,4"/>
                                 <TextBox x:Name="ShortBreakInput" Style="{StaticResource FocusInput}" Text="5"/>
                             </StackPanel>
                             <StackPanel Margin="4,0">
-                                <TextBlock Text="LONG BREAK" Foreground="#969486" FontSize="7"
+                                <TextBlock Text="LONG BREAK" Foreground="{DynamicResource MutedTextBrush}" FontSize="7"
                                            HorizontalAlignment="Center" Margin="0,0,0,4"/>
                                 <TextBox x:Name="LongBreakInput" Style="{StaticResource FocusInput}" Text="15"/>
                             </StackPanel>
                             <StackPanel Margin="4,0">
-                                <TextBlock Text="LONG BREAK /" Foreground="#969486" FontSize="7"
+                                <TextBlock Text="LONG BREAK /" Foreground="{DynamicResource MutedTextBrush}" FontSize="7"
                                            HorizontalAlignment="Center" Margin="0,0,0,4"/>
                                 <TextBox x:Name="LongBreakIntervalInput" Style="{StaticResource FocusInput}" Text="4"/>
                             </StackPanel>
                             <StackPanel Margin="4,0">
-                                <TextBlock Text="TOTAL CYCLES" Foreground="#969486" FontSize="7"
+                                <TextBlock Text="TOTAL CYCLES" Foreground="{DynamicResource MutedTextBrush}" FontSize="7"
                                            HorizontalAlignment="Center" Margin="0,0,0,4"/>
                                 <TextBox x:Name="TargetCyclesInput" Style="{StaticResource FocusInput}" Text="4"/>
                             </StackPanel>
                         </WrapPanel>
-                        <Border Background="#171811" BorderBrush="#302F25"
+                        <Border Background="{DynamicResource SurfaceRaisedBrush}" BorderBrush="{DynamicResource BorderBrush}"
                                 BorderThickness="1" CornerRadius="9"
                                 Padding="10,8" Margin="2,10,2,0">
                             <CheckBox x:Name="AutoStartCheckBox" Style="{StaticResource FocusToggle}"
                                       IsChecked="False" HorizontalAlignment="Stretch">
                                 <StackPanel>
-                                    <TextBlock Text="Auto-start next phase" Foreground="#F1EEE5"
+                                    <TextBlock Text="Auto-start next phase" Foreground="{DynamicResource PrimaryTextBrush}"
                                                FontSize="8" FontWeight="Medium"/>
                                     <TextBlock Text="Automatically continue when focus or break ends"
-                                               Foreground="#969486" FontSize="7"
+                                               Foreground="{DynamicResource MutedTextBrush}" FontSize="7"
                                                TextWrapping="Wrap" Margin="0,2,0,0"/>
                                 </StackPanel>
                             </CheckBox>
@@ -412,7 +412,7 @@
                                 Margin="0,8,0,0" Click="SaveMethod_Click"/>
                     </StackPanel>
 
-                    <TextBlock x:Name="FeedbackText" Foreground="#C5B78B" FontSize="8"
+                    <TextBlock x:Name="FeedbackText" Foreground="{DynamicResource AccentBrush}" FontSize="8"
                                TextWrapping="Wrap" TextAlignment="Center"
                                HorizontalAlignment="Center" MaxWidth="260"
                                Margin="0,6,0,2"/>
