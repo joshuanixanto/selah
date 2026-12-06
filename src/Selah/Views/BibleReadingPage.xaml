@@ -1,6 +1,7 @@
 <UserControl x:Class="Selah.Views.BibleReadingPage"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:services="clr-namespace:Selah.Services"
              FontFamily="{StaticResource InterFont}">
     <UserControl.Resources>
         <Style x:Key="VersionSelector" TargetType="ComboBox">
@@ -103,7 +104,8 @@
                                         BorderThickness="1" CornerRadius="8"
                                         Padding="4" MinWidth="76"
                                         SnapsToDevicePixels="True">
-                                    <ScrollViewer MaxHeight="150"
+                                    <ScrollViewer services:SmoothScrollBehavior.IsEnabled="True"
+                                                  MaxHeight="150"
                                                   CanContentScroll="True"
                                                   HorizontalScrollBarVisibility="Disabled"
                                                   VerticalScrollBarVisibility="Auto">
