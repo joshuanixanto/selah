@@ -75,7 +75,7 @@ public static class ThemeService
         if (application.Resources[key] is SolidColorBrush existing && !existing.IsFrozen)
             return existing;
 
-        var brush = new SolidColorBrush(Color.Transparent);
+        var brush = new SolidColorBrush(Colors.Transparent);
         application.Resources[key] = brush;
         return brush;
     }
