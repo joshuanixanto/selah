@@ -1,0 +1,95 @@
+<UserControl x:Class="Selah.Views.SettingsPage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:services="clr-namespace:Selah.Services"
+             FontFamily="{DynamicResource ThemeFontFamily}">
+    <UserControl.Resources>
+        <Style x:Key="ThemeOptionButton" TargetType="Button">
+            <Setter Property="Background" Value="{DynamicResource SurfaceRaisedBrush}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Padding" Value="10,8"/>
+            <Setter Property="Margin" Value="0,0,0,6"/>
+            <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="OptionSurface" Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="10" Padding="{TemplateBinding Padding}">
+                            <ContentPresenter/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="OptionSurface" Property="BorderBrush" Value="{DynamicResource AccentBrush}"/>
+                                <Setter TargetName="OptionSurface" Property="Background" Value="{DynamicResource SurfaceHoverBrush}"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="OptionSurface" Property="Opacity" Value="0.75"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </UserControl.Resources>
+    <ScrollViewer VerticalScrollBarVisibility="Hidden" HorizontalScrollBarVisibility="Disabled">
+        <Border Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource BorderBrush}"
+                BorderThickness="1" CornerRadius="16" Padding="16,13" Margin="0,0,0,4">
+            <StackPanel>
+                <Grid Margin="0,0,0,9">
+                    <TextBlock Text="APPEARANCE" Foreground="{DynamicResource MutedTextBrush}"
+                               FontSize="8" FontWeight="SemiBold"/>
+                    <TextBlock Text="THEME &amp; TYPOGRAPHY" Foreground="{DynamicResource AccentBrush}"
+                               FontSize="7" FontWeight="SemiBold" HorizontalAlignment="Right"/>
+                </Grid>
+                <TextBlock Text="Choose a theme" Foreground="{DynamicResource PrimaryTextBrush}"
+                           FontSize="13" FontWeight="SemiBold"/>
+                <TextBlock Text="Color palette and typography change together."
+                           Foreground="{DynamicResource MutedTextBrush}" FontSize="8"
+                           Margin="0,3,0,10"/>
+                <Button Tag="dynamic" Click="ThemeOption_Click" Style="{StaticResource ThemeOptionButton}">
+                    <Grid>
+                        <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                        <StackPanel>
+                            <TextBlock Text="Dynamic" Foreground="{DynamicResource PrimaryTextBrush}" FontSize="10" FontWeight="SemiBold"/>
+                            <TextBlock Text="Adapts accent and surfaces to current album artwork" Foreground="{DynamicResource MutedTextBrush}" FontSize="7.5" TextWrapping="Wrap"/>
+                        </StackPanel>
+                        <Border Grid.Column="1" Width="38" Height="24" CornerRadius="7" Background="#1B140F" BorderBrush="#8EB9E8" BorderThickness="1">
+                            <Border Width="15" Height="5" Background="#D7AD78" CornerRadius="3" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,5,5"/>
+                        </Border>
+                    </Grid>
+                </Button>
+                <ItemsControl ItemsSource="{Binding Source={x:Static services:ThemeCatalog.All}}"/>
+                <Button Tag="midnight" Click="ThemeOption_Click" Style="{StaticResource ThemeOptionButton}">
+                    <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                        <StackPanel><TextBlock Text="Midnight" Foreground="{DynamicResource PrimaryTextBrush}" FontSize="10" FontWeight="SemiBold"/><TextBlock Text="OLED black · Violet · Inter" Foreground="{DynamicResource MutedTextBrush}" FontSize="7.5"/></StackPanel>
+                        <Border Grid.Column="1" Width="38" Height="24" CornerRadius="7" Background="#100D18" BorderBrush="#B9A5F5" BorderThickness="1"/>
+                    </Grid>
+                </Button>
+                <Button Tag="graphite" Click="ThemeOption_Click" Style="{StaticResource ThemeOptionButton}">
+                    <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                        <StackPanel><TextBlock Text="Graphite" Foreground="{DynamicResource PrimaryTextBrush}" FontSize="10" FontWeight="SemiBold"/><TextBlock Text="Charcoal · Blue · Segoe UI" Foreground="{DynamicResource MutedTextBrush}" FontSize="7.5"/></StackPanel>
+                        <Border Grid.Column="1" Width="38" Height="24" CornerRadius="7" Background="#11151B" BorderBrush="#8EB9E8" BorderThickness="1"/>
+                    </Grid>
+                </Button>
+                <Button Tag="nord" Click="ThemeOption_Click" Style="{StaticResource ThemeOptionButton}">
+                    <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                        <StackPanel><TextBlock Text="Nord" Foreground="{DynamicResource PrimaryTextBrush}" FontSize="10" FontWeight="SemiBold"/><TextBlock Text="Arctic slate · Ice blue · Trebuchet MS" Foreground="{DynamicResource MutedTextBrush}" FontSize="7.5"/></StackPanel>
+                        <Border Grid.Column="1" Width="38" Height="24" CornerRadius="7" Background="#111B24" BorderBrush="#88C0D0" BorderThickness="1"/>
+                    </Grid>
+                </Button>
+                <Button Tag="warm" Click="ThemeOption_Click" Style="{StaticResource ThemeOptionButton}">
+                    <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                        <StackPanel><TextBlock Text="Warm" Foreground="{DynamicResource PrimaryTextBrush}" FontSize="10" FontWeight="SemiBold"/><TextBlock Text="Warm charcoal · Sand · Georgia" Foreground="{DynamicResource MutedTextBrush}" FontSize="7.5"/></StackPanel>
+                        <Border Grid.Column="1" Width="38" Height="24" CornerRadius="7" Background="#19130F" BorderBrush="#D7AD78" BorderThickness="1"/>
+                    </Grid>
+                </Button>
+                <TextBlock x:Name="SelectionStatusText" Text="Theme preference is saved automatically."
+                           Foreground="{DynamicResource MutedTextBrush}" FontSize="7.5"
+                           TextWrapping="Wrap" Margin="1,9,0,0"/>
+            </StackPanel>
+        </Border>
+    </ScrollViewer>
+</UserControl>
