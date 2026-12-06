@@ -286,7 +286,7 @@
                                     <Style.Triggers>
                                         <Trigger Property="IsMouseOver" Value="True">
                                             <Setter Property="Background" Value="{DynamicResource SurfaceRaisedBrush}"/>
-                                            <Setter Property="BorderBrush" Value="#454231"/>
+                                            <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}"/>
                                         </Trigger>
                                     </Style.Triggers>
                                 </Style>
