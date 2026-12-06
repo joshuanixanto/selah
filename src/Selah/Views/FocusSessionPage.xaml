@@ -212,9 +212,10 @@
         </Style>
     </UserControl.Resources>
 
-    <Grid>
+    <ScrollViewer VerticalScrollBarVisibility="Hidden"
+                  HorizontalScrollBarVisibility="Disabled" CanContentScroll="False">
         <Border Background="#11120D" BorderBrush="#302F25" BorderThickness="1"
-                CornerRadius="16" Padding="18,14">
+                CornerRadius="16" Padding="18,14" Margin="0,0,0,4">
             <Grid>
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto"/>
@@ -352,5 +353,5 @@
                 </StackPanel>
             </Grid>
         </Border>
-    </Grid>
+    </ScrollViewer>
 </UserControl>
