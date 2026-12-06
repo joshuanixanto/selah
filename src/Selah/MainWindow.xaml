@@ -196,7 +196,7 @@
                             <RowDefinition Height="36"/>
                         </Grid.RowDefinitions>
                         <TextBlock x:Name="LyricsStatusText" Grid.Row="0"
-                                   FontFamily="{StaticResource CormorantFont}"
+                                   FontFamily="{DynamicResource ThemeFontLyrics}"
                                    Text="Let the music settle. Lyrics will find their place here."
                                    Foreground="{DynamicResource MutedTextBrush}" FontSize="14.5" LineHeight="22"
                                    TextWrapping="Wrap" Margin="0,0,4,0"
@@ -225,7 +225,7 @@
                                            FontSize="8.5" FontFamily="{DynamicResource ThemeFontMono}"/>
                                 <TextBlock x:Name="DurationText" Text="0:00"
                                            Foreground="{DynamicResource MutedTextBrush}"
-                                           FontSize="8.5" FontFamily="Consolas"
+                                           FontSize="8.5" FontFamily="{DynamicResource ThemeFontMono}"
                                            HorizontalAlignment="Right"/>
                             </Grid>
                         </StackPanel>
