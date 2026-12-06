@@ -4,6 +4,7 @@
              StartupUri="MainWindow.xaml">
     <Application.Resources>
         <FontFamily x:Key="InterFont">pack://application:,,,/Assets/Fonts/#Inter</FontFamily>
+        <FontFamily x:Key="ThemeFontFamily">pack://application:,,,/Assets/Fonts/#Inter</FontFamily>
         <FontFamily x:Key="CormorantFont">pack://application:,,,/Assets/Fonts/#Cormorant Garamond</FontFamily>
 
         <!-- Shared mutable brushes are updated by ThemeService at runtime. -->
