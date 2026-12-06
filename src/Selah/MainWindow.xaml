@@ -12,7 +12,7 @@
         <Style x:Key="PageNavButton" TargetType="Button">
             <Setter Property="Width" Value="28"/>
             <Setter Property="Height" Value="23"/>
-            <Setter Property="Foreground" Value="#969486"/>
+            <Setter Property="Foreground" Value="{DynamicResource MutedTextBrush}"/>
             <Setter Property="Background" Value="Transparent"/>
             <Setter Property="BorderThickness" Value="0"/>
             <Setter Property="FontFamily" Value="Segoe MDL2 Assets"/>
@@ -26,8 +26,8 @@
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="NavSurface" Property="Background" Value="#24251B"/>
-                                <Setter Property="Foreground" Value="#F1EEE5"/>
+                                <Setter TargetName="NavSurface" Property="Background" Value="{DynamicResource SurfaceHoverBrush}"/>
+                                <Setter Property="Foreground" Value="{DynamicResource PrimaryTextBrush}"/>
                             </Trigger>
                             <Trigger Property="IsPressed" Value="True">
                                 <Setter TargetName="NavSurface" Property="Opacity" Value="0.65"/>
@@ -42,8 +42,8 @@
             <Setter Property="Width" Value="38"/>
             <Setter Property="Height" Value="38"/>
             <Setter Property="Foreground" Value="{StaticResource PrimaryTextBrush}"/>
-            <Setter Property="Background" Value="#171811"/>
-            <Setter Property="BorderBrush" Value="#302F25"/>
+            <Setter Property="Background" Value="{DynamicResource SurfaceRaisedBrush}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}"/>
             <Setter Property="BorderThickness" Value="1"/>
             <Setter Property="FontFamily" Value="Segoe MDL2 Assets"/>
             <Setter Property="FontSize" Value="14"/>
@@ -58,7 +58,7 @@
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="Surface" Property="Background" Value="#292A20"/>
+                                <Setter TargetName="Surface" Property="Background" Value="{DynamicResource SurfaceHoverBrush}"/>
                                 <Setter TargetName="Surface" Property="BorderBrush" Value="#625A40"/>
                             </Trigger>
                             <Trigger Property="IsPressed" Value="True">
@@ -79,7 +79,7 @@
             MouseLeftButtonDown="IslandSurface_MouseLeftButtonDown">
         <Grid>
             <Grid x:Name="NotchContent" Visibility="Visible">
-                <Border Width="38" Height="3" Background="#625F52" CornerRadius="2"
+                <Border Width="38" Height="3" Background="{DynamicResource AccentSoftBrush}" CornerRadius="2"
                         HorizontalAlignment="Center" VerticalAlignment="Top"/>
             </Grid>
 
@@ -89,7 +89,7 @@
                     <ColumnDefinition Width="*"/>
                     <ColumnDefinition Width="42"/>
                 </Grid.ColumnDefinitions>
-                <Border Width="31" Height="31" CornerRadius="8" Background="#1B1C15" ClipToBounds="True">
+                <Border Width="31" Height="31" CornerRadius="8" Background="{DynamicResource SurfaceRaisedBrush}" ClipToBounds="True">
                     <Grid>
                         <TextBlock Text="♫" FontFamily="Georgia" Foreground="{StaticResource AccentBrush}"
                                    FontSize="16" HorizontalAlignment="Center" VerticalAlignment="Center"/>
@@ -124,7 +124,7 @@
                 <Grid Grid.Row="0">
                     <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Top">
                         <Button x:Name="PlayerPageButton" Content="&#xE8D6;" Style="{StaticResource PageNavButton}"
-                                Background="#302F25" Foreground="#F1EEE5" RenderTransformOrigin="0.5,0.5"
+                                Background="{DynamicResource BorderBrush}" Foreground="{DynamicResource PrimaryTextBrush}" RenderTransformOrigin="0.5,0.5"
                                 ToolTip="Music Player" Click="PlayerPageButton_Click"/>
                         <Button x:Name="TasksPageButton" Content="&#xE9D5;" Style="{StaticResource PageNavButton}"
                                 Margin="4,0,0,0" RenderTransformOrigin="0.5,0.5"
@@ -163,7 +163,7 @@
                             <RowDefinition Height="36"/>
                         </Grid.RowDefinitions>
                         <Border Grid.Row="0" Width="164" Height="164" CornerRadius="18"
-                                Background="#1B1C15" HorizontalAlignment="Left"
+                                Background="{DynamicResource SurfaceRaisedBrush}" HorizontalAlignment="Left"
                                 VerticalAlignment="Top" ClipToBounds="True">
                             <Grid>
                                 <Grid.Clip>
@@ -195,7 +195,7 @@
                         <TextBlock x:Name="LyricsStatusText" Grid.Row="0"
                                    FontFamily="{StaticResource CormorantFont}"
                                    Text="Let the music settle. Lyrics will find their place here."
-                                   Foreground="#A09D8E" FontSize="14.5" LineHeight="22"
+                                   Foreground="{DynamicResource MutedTextBrush}" FontSize="14.5" LineHeight="22"
                                    TextWrapping="Wrap" Margin="0,0,4,0"
                                    VerticalAlignment="Bottom"/>
                         <StackPanel Grid.Row="1" VerticalAlignment="Bottom">
@@ -206,14 +206,14 @@
                                     MouseLeftButtonUp="SeekBar_MouseLeftButtonUp"
                                     LostMouseCapture="SeekBar_LostMouseCapture"
                                     SizeChanged="SeekBar_SizeChanged">
-                                <Border Height="3" Background="#35362C" CornerRadius="2"
+                                <Border Height="3" Background="{DynamicResource BorderBrush}" CornerRadius="2"
                                         Canvas.Left="6" Canvas.Top="6.5"
                                         Width="0" x:Name="SeekTrack"/>
                                 <Border x:Name="SeekProgress" Height="3" Width="0"
                                         Background="{StaticResource AccentBrush}" CornerRadius="2"
                                         Canvas.Left="6" Canvas.Top="6.5"/>
                                 <Ellipse x:Name="SeekThumb" Width="12" Height="12"
-                                         Fill="#F1EEE5" Stroke="{StaticResource AccentBrush}"
+                                         Fill="{DynamicResource PrimaryTextBrush}" Stroke="{StaticResource AccentBrush}"
                                          StrokeThickness="2" Canvas.Left="0" Canvas.Top="2"/>
                             </Canvas>
                             <Grid Margin="0,0,0,2">
@@ -233,7 +233,7 @@
                             <Button x:Name="PlayPauseButton" Style="{StaticResource TransportButton}"
                                     Content="&#xE768;" Width="36" Height="36" FontSize="14"
                                     Margin="7,0" Background="{StaticResource AccentBrush}"
-                                    Foreground="#17170F" BorderBrush="{StaticResource AccentBrush}"
+                                    Foreground="{DynamicResource AccentTextBrush}" BorderBrush="{StaticResource AccentBrush}"
                                     Click="PlayPause_Click"/>
                             <Button Style="{StaticResource TransportButton}" Width="30" Height="30" Content="&#xE893;"
                                     Click="NextTrack_Click"/>
