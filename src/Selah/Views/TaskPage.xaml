@@ -4,10 +4,10 @@
              xmlns:services="clr-namespace:Selah.Services">
     <UserControl.Resources>
         <Style x:Key="TaskInput" TargetType="TextBox">
-            <Setter Property="Background" Value="#171811"/>
-            <Setter Property="Foreground" Value="#F1EEE5"/>
-            <Setter Property="CaretBrush" Value="#C5B78B"/>
-            <Setter Property="BorderBrush" Value="#302F25"/>
+            <Setter Property="Background" Value="{DynamicResource SurfaceRaisedBrush}"/>
+            <Setter Property="Foreground" Value="{DynamicResource PrimaryTextBrush}"/>
+            <Setter Property="CaretBrush" Value="{DynamicResource AccentBrush}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}"/>
             <Setter Property="BorderThickness" Value="1"/>
             <Setter Property="Padding" Value="9,0"/>
             <Setter Property="FontSize" Value="12"/>
@@ -26,7 +26,7 @@
                                            FontSize="{TemplateBinding FontSize}"
                                            Margin="0"
                                            VerticalAlignment="Center"
-                                           Foreground="#777566"
+                                           Foreground="{DynamicResource MutedTextBrush}"
                                            IsHitTestVisible="False">
                                     <TextBlock.Style>
                                         <Style TargetType="TextBlock">
@@ -49,7 +49,7 @@
             </Setter>
         </Style>
         <Style x:Key="TaskFilterButton" TargetType="Button">
-            <Setter Property="Foreground" Value="#969486"/>
+            <Setter Property="Foreground" Value="{DynamicResource MutedTextBrush}"/>
             <Setter Property="Background" Value="Transparent"/>
             <Setter Property="BorderThickness" Value="0"/>
             <Setter Property="FontSize" Value="9.5"/>
@@ -64,8 +64,8 @@
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="FilterBorder" Property="Background" Value="#24251B"/>
-                                <Setter Property="Foreground" Value="#F1EEE5"/>
+                                <Setter TargetName="FilterBorder" Property="Background" Value="{DynamicResource SurfaceHoverBrush}"/>
+                                <Setter Property="Foreground" Value="{DynamicResource PrimaryTextBrush}"/>
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
@@ -83,13 +83,13 @@
                     <ControlTemplate TargetType="CheckBox">
                         <Border x:Name="CheckSurface"
                                 Width="16" Height="16"
-                                Background="#171811"
-                                BorderBrush="#625E49"
+                                Background="{DynamicResource SurfaceRaisedBrush}"
+                                BorderBrush="{DynamicResource AccentSoftBrush}"
                                 BorderThickness="1"
                                 CornerRadius="5">
                             <Path x:Name="CheckMark"
                                   Data="M 3,8 L 6.5,11.5 L 13,4.5"
-                                  Stroke="#17170F"
+                                  Stroke="{DynamicResource AccentTextBrush}"
                                   StrokeThickness="1.8"
                                   StrokeStartLineCap="Round"
                                   StrokeEndLineCap="Round"
@@ -100,12 +100,12 @@
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="CheckSurface" Property="BorderBrush" Value="#C5B78B"/>
-                                <Setter TargetName="CheckSurface" Property="Background" Value="#24251B"/>
+                                <Setter TargetName="CheckSurface" Property="BorderBrush" Value="{DynamicResource AccentBrush}"/>
+                                <Setter TargetName="CheckSurface" Property="Background" Value="{DynamicResource SurfaceHoverBrush}"/>
                             </Trigger>
                             <Trigger Property="IsChecked" Value="True">
-                                <Setter TargetName="CheckSurface" Property="Background" Value="#C5B78B"/>
-                                <Setter TargetName="CheckSurface" Property="BorderBrush" Value="#C5B78B"/>
+                                <Setter TargetName="CheckSurface" Property="Background" Value="{DynamicResource AccentBrush}"/>
+                                <Setter TargetName="CheckSurface" Property="BorderBrush" Value="{DynamicResource AccentBrush}"/>
                                 <Setter TargetName="CheckMark" Property="Visibility" Value="Visible"/>
                             </Trigger>
                             <Trigger Property="IsEnabled" Value="False">
@@ -119,7 +119,7 @@
         <Style x:Key="TaskEditButton" TargetType="Button">
             <Setter Property="Width" Value="23"/>
             <Setter Property="Height" Value="23"/>
-            <Setter Property="Foreground" Value="#969486"/>
+            <Setter Property="Foreground" Value="{DynamicResource MutedTextBrush}"/>
             <Setter Property="Background" Value="Transparent"/>
             <Setter Property="BorderThickness" Value="0"/>
             <Setter Property="FontFamily" Value="Segoe UI Symbol"/>
@@ -133,8 +133,8 @@
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="ActionSurface" Property="Background" Value="#29291F"/>
-                                <Setter Property="Foreground" Value="#C5B78B"/>
+                                <Setter TargetName="ActionSurface" Property="Background" Value="{DynamicResource SurfaceHoverBrush}"/>
+                                <Setter Property="Foreground" Value="{DynamicResource AccentBrush}"/>
                             </Trigger>
                             <Trigger Property="IsPressed" Value="True">
                                 <Setter TargetName="ActionSurface" Property="Opacity" Value="0.65"/>
@@ -147,7 +147,7 @@
         <Style x:Key="TaskDeleteButton" TargetType="Button">
             <Setter Property="Width" Value="23"/>
             <Setter Property="Height" Value="23"/>
-            <Setter Property="Foreground" Value="#777566"/>
+            <Setter Property="Foreground" Value="{DynamicResource MutedTextBrush}"/>
             <Setter Property="Background" Value="Transparent"/>
             <Setter Property="BorderThickness" Value="0"/>
             <Setter Property="FontFamily" Value="Segoe UI Symbol"/>
@@ -161,8 +161,8 @@
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="ActionSurface" Property="Background" Value="#352321"/>
-                                <Setter Property="Foreground" Value="#D9A29A"/>
+                                <Setter TargetName="ActionSurface" Property="Background" Value="{DynamicResource DangerSurfaceBrush}"/>
+                                <Setter Property="Foreground" Value="{DynamicResource DangerBrush}"/>
                             </Trigger>
                             <Trigger Property="IsPressed" Value="True">
                                 <Setter TargetName="ActionSurface" Property="Opacity" Value="0.65"/>
@@ -173,8 +173,8 @@
             </Setter>
         </Style>
         <Style x:Key="TaskActionButton" TargetType="Button">
-            <Setter Property="Foreground" Value="#17170F"/>
-            <Setter Property="Background" Value="#C5B78B"/>
+            <Setter Property="Foreground" Value="{DynamicResource AccentTextBrush}"/>
+            <Setter Property="Background" Value="{DynamicResource AccentBrush}"/>
             <Setter Property="BorderThickness" Value="0"/>
             <Setter Property="FontSize" Value="15"/>
             <Setter Property="FontWeight" Value="SemiBold"/>
@@ -205,9 +205,9 @@
                 <RowDefinition Height="25"/>
             </Grid.RowDefinitions>
             <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                <TextBlock x:Name="TaskCountText" Text="0" Foreground="#C5B78B"
+                <TextBlock x:Name="TaskCountText" Text="0" Foreground="{DynamicResource AccentBrush}"
                            FontSize="11" FontWeight="SemiBold" VerticalAlignment="Center"/>
-                <TextBlock Text="  TASKS LEFT" Foreground="#969486"
+                <TextBlock Text="  TASKS LEFT" Foreground="{DynamicResource MutedTextBrush}"
                            FontSize="8" FontWeight="SemiBold" VerticalAlignment="Center"/>
             </StackPanel>
             <StackPanel Grid.Row="1" Orientation="Horizontal" VerticalAlignment="Center">
@@ -239,7 +239,7 @@
                      Margin="0,0,6,0" FontSize="10.5" Padding="4,0" Tag="HH:MM" TextChanged="DueTimeInput_TextChanged" PreviewKeyDown="DateTimeInput_PreviewKeyDown"/>
             <Button x:Name="CancelEditButton" Grid.Column="3" Content="×"
                     Visibility="Collapsed" Background="Transparent" BorderThickness="0"
-                    Foreground="#969486" FontSize="15" Cursor="Hand"
+                    Foreground="{DynamicResource MutedTextBrush}" FontSize="15" Cursor="Hand"
                     Click="CancelEdit_Click"/>
             <Button x:Name="TaskSubmitButton" Grid.Column="4" Style="{StaticResource TaskActionButton}"
                     Content="+" Click="AddTask_Click"/>
@@ -275,17 +275,17 @@
                 </ListBox.ItemContainerStyle>
                 <ListBox.ItemTemplate>
                     <DataTemplate>
-                        <Border x:Name="TaskCardBorder" Background="#11120D"
-                                BorderBrush="#24251B" BorderThickness="1"
+                        <Border x:Name="TaskCardBorder" Background="{DynamicResource SurfaceBrush}"
+                                BorderBrush="{DynamicResource SurfaceHoverBrush}" BorderThickness="1"
                                 CornerRadius="10" Padding="10,7">
                             <Border.Style>
                                 <Style TargetType="Border">
-                                    <Setter Property="Background" Value="#11120D"/>
-                                    <Setter Property="BorderBrush" Value="#24251B"/>
+                                    <Setter Property="Background" Value="{DynamicResource SurfaceBrush}"/>
+                                    <Setter Property="BorderBrush" Value="{DynamicResource SurfaceHoverBrush}"/>
                                     <Setter Property="BorderThickness" Value="1"/>
                                     <Style.Triggers>
                                         <Trigger Property="IsMouseOver" Value="True">
-                                            <Setter Property="Background" Value="#171811"/>
+                                            <Setter Property="Background" Value="{DynamicResource SurfaceRaisedBrush}"/>
                                             <Setter Property="BorderBrush" Value="#454231"/>
                                         </Trigger>
                                     </Style.Triggers>
@@ -307,17 +307,17 @@
                                                FontSize="12" TextTrimming="CharacterEllipsis">
                                         <TextBlock.Style>
                                             <Style TargetType="TextBlock">
-                                                <Setter Property="Foreground" Value="#F1EEE5"/>
+                                                <Setter Property="Foreground" Value="{DynamicResource PrimaryTextBrush}"/>
                                                 <Style.Triggers>
                                                     <DataTrigger Binding="{Binding IsCompleted}" Value="True">
-                                                        <Setter Property="Foreground" Value="#777566"/>
+                                                        <Setter Property="Foreground" Value="{DynamicResource MutedTextBrush}"/>
                                                         <Setter Property="TextDecorations" Value="{x:Static TextDecorations.Strikethrough}"/>
                                                     </DataTrigger>
                                                 </Style.Triggers>
                                             </Style>
                                         </TextBlock.Style>
                                     </TextBlock>
-                                    <TextBlock Text="{Binding DueLabel}" Foreground="#969486"
+                                    <TextBlock Text="{Binding DueLabel}" Foreground="{DynamicResource MutedTextBrush}"
                                                FontSize="9" Margin="0,2,0,0"/>
                                 </StackPanel>
                                 <Button Grid.Column="2" Content="✎" Tag="{Binding}"
@@ -332,12 +332,12 @@
                 </ListBox.ItemTemplate>
             </ListBox>
             <TextBlock x:Name="EmptyStateText" Text="No tasks yet"
-                       Foreground="#777566" FontSize="11"
+                       Foreground="{DynamicResource MutedTextBrush}" FontSize="11"
                        HorizontalAlignment="Center" VerticalAlignment="Center"
                        IsHitTestVisible="False"/>
         </Grid>
 
-        <TextBlock x:Name="TaskStatusText" Grid.Row="3" Foreground="#C5B78B"
+        <TextBlock x:Name="TaskStatusText" Grid.Row="3" Foreground="{DynamicResource AccentBrush}"
                    FontSize="9" VerticalAlignment="Center"/>
     </Grid>
 </UserControl>
