@@ -28,7 +28,6 @@ public partial class FocusSessionPage : UserControl, IDisposable
         _notificationService.InAppNotificationRequested += ShowInAppNotification;
 
         MethodSelector.ItemsSource = _methods;
-        MethodSelector.DisplayMemberPath = "Name";
         _snapshot = _sessionService.Snapshot;
 
         foreach (var preset in FocusMethod.Presets)
