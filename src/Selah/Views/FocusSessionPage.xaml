@@ -218,11 +218,12 @@
             <Grid>
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
                     <RowDefinition Height="*"/>
                     <RowDefinition Height="Auto"/>
                 </Grid.RowDefinitions>
 
-                <Grid>
+                <Grid Grid.Row="0" Margin="0,0,0,10">
                     <TextBlock Text="FOCUS SESSION" Foreground="#969486"
                                FontSize="8" FontWeight="SemiBold" VerticalAlignment="Center"/>
                     <TextBlock x:Name="SessionStatusText" Text="READY" Foreground="#C5B78B"
@@ -230,7 +231,15 @@
                                HorizontalAlignment="Right" VerticalAlignment="Center"/>
                 </Grid>
 
-                <StackPanel Grid.Row="1" VerticalAlignment="Center" HorizontalAlignment="Center">
+                <StackPanel Grid.Row="1" Margin="0,0,0,12">
+                    <TextBlock Text="FOCUS METHOD" Foreground="#969486" FontSize="7.5"
+                               FontWeight="SemiBold" Margin="1,0,0,5"/>
+                    <ComboBox x:Name="MethodSelector" Style="{StaticResource FocusSelector}"
+                              HorizontalAlignment="Stretch" Height="31"
+                              SelectionChanged="MethodSelector_SelectionChanged"/>
+                </StackPanel>
+
+                <StackPanel Grid.Row="2" VerticalAlignment="Center" HorizontalAlignment="Center">
                     <TextBlock x:Name="PhaseText" Text="FOCUS" Foreground="#C5B78B"
                                FontSize="9" FontWeight="SemiBold" HorizontalAlignment="Center"
                                Margin="0,0,0,9"/>
@@ -249,24 +258,54 @@
                                HorizontalAlignment="Center" Margin="0,7,0,0"/>
                 </StackPanel>
 
-                <StackPanel Grid.Row="2" HorizontalAlignment="Stretch">
+                <StackPanel Grid.Row="3" HorizontalAlignment="Stretch" Margin="0,10,0,0">
                     <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,0,0,9">
-                        <Button x:Name="StartButton" Content="Start" Style="{StaticResource FocusPrimaryButton}"
-                                Click="Start_Click"/>
-                        <Button x:Name="PauseButton" Content="Pause" Style="{StaticResource FocusButton}"
-                                Margin="5,0,0,0" Click="PauseResume_Click" IsEnabled="False"/>
-                        <Button x:Name="SkipButton" Content="Skip" Style="{StaticResource FocusButton}"
-                                Margin="5,0,0,0" Click="Skip_Click" IsEnabled="False"/>
-                        <Button x:Name="EndButton" Content="End" Style="{StaticResource FocusDangerButton}"
-                                Margin="5,0,0,0" Click="End_Click" IsEnabled="False"/>
+                        <Button x:Name="StartButton" Style="{StaticResource FocusPrimaryButton}"
+                                Width="34" Height="32" MinHeight="32" Padding="0"
+                                ToolTip="Start session" AutomationProperties.Name="Start session"
+                                Click="Start_Click">
+                            <Path Data="M 1,0 L 12,7 L 1,14 Z" Fill="#17170F"
+                                  Width="12" Height="14" Stretch="Fill"/>
+                        </Button>
+                        <Button x:Name="PauseButton" Style="{StaticResource FocusButton}"
+                                Width="34" Height="32" MinHeight="32" Padding="0"
+                                Margin="6,0,0,0" ToolTip="Pause or resume"
+                                AutomationProperties.Name="Pause or resume"
+                                Click="PauseResume_Click" IsEnabled="False">
+                            <Grid Width="12" Height="14">
+                                <Grid x:Name="PauseBars">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="4"/>
+                                        <ColumnDefinition Width="4"/>
+                                    </Grid.ColumnDefinitions>
+                                    <Rectangle Fill="#F1EEE5" RadiusX="0.7" RadiusY="0.7"/>
+                                    <Rectangle Grid.Column="1" Fill="#F1EEE5" RadiusX="0.7" RadiusY="0.7"/>
+                                </Grid>
+                                <Path x:Name="ResumeGlyph" Data="M 1,0 L 12,7 L 1,14 Z"
+                                      Fill="#F1EEE5" Width="12" Height="14" Stretch="Fill"
+                                      Visibility="Collapsed"/>
+                            </Grid>
+                        </Button>
+                        <Button x:Name="SkipButton" Style="{StaticResource FocusButton}"
+                                Width="34" Height="32" MinHeight="32" Padding="0"
+                                Margin="6,0,0,0" ToolTip="Skip phase"
+                                AutomationProperties.Name="Skip phase"
+                                Click="Skip_Click" IsEnabled="False">
+                            <Grid Width="14" Height="14">
+                                <Path Data="M 0,0 L 9,7 L 0,14 Z" Fill="#F1EEE5"
+                                      Width="9" Height="14" Stretch="Fill" HorizontalAlignment="Left"/>
+                                <Rectangle Width="2" Height="14" Fill="#F1EEE5"
+                                           HorizontalAlignment="Right"/>
+                            </Grid>
+                        </Button>
+                        <Button x:Name="EndButton" Style="{StaticResource FocusDangerButton}"
+                                Width="34" Height="32" MinHeight="32" Padding="0"
+                                Margin="6,0,0,0" ToolTip="End session"
+                                AutomationProperties.Name="End session"
+                                Click="End_Click" IsEnabled="False">
+                            <Rectangle Width="10" Height="10" Fill="#D9A29A" RadiusX="1" RadiusY="1"/>
+                        </Button>
                     </StackPanel>
-
-                    <TextBlock Text="CHOOSE A METHOD" Foreground="#969486" FontSize="7.5"
-                               FontWeight="SemiBold" HorizontalAlignment="Center" Margin="0,2,0,5"/>
-                    <ComboBox x:Name="MethodSelector" Style="{StaticResource FocusSelector}"
-                              HorizontalAlignment="Stretch" Height="31"
-                              SelectionChanged="MethodSelector_SelectionChanged"/>
-
                     <StackPanel x:Name="CustomSettingsPanel" Visibility="Collapsed" Margin="0,9,0,0">
                         <TextBlock Text="FREE MODE · SET YOUR OWN DURATIONS"
                                    Foreground="#C5B78B" FontSize="7.5" FontWeight="SemiBold"
@@ -307,8 +346,9 @@
                     </StackPanel>
 
                     <TextBlock x:Name="FeedbackText" Foreground="#C5B78B" FontSize="8"
-                               TextWrapping="Wrap" HorizontalAlignment="Center"
-                               Margin="0,6,0,0"/>
+                               TextWrapping="Wrap" TextAlignment="Center"
+                               HorizontalAlignment="Center" MaxWidth="260"
+                               Margin="0,6,0,2"/>
                 </StackPanel>
             </Grid>
         </Border>
