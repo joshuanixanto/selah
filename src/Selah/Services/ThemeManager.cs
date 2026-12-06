@@ -1,6 +1,7 @@
 using System.Text.Json;
 using System.Windows;
 using System.Windows.Media;
+using System.Windows.Media.Animation;
 
 namespace Selah.Services;
 
@@ -68,24 +69,45 @@ public static class ThemeManager
         }
 
         var theme = ThemeCatalog.Find(CurrentThemeId)!;
-        SetBrush(application, "IslandBrush", theme.Island);
-        SetBrush(application, "SurfaceBrush", theme.Surface);
-        SetBrush(application, "SurfaceRaisedBrush", theme.Raised);
-        SetBrush(application, "SurfaceHoverBrush", theme.Hover);
-        SetBrush(application, "BorderBrush", theme.Border);
-        SetBrush(application, "PrimaryTextBrush", theme.PrimaryText);
-        SetBrush(application, "MutedTextBrush", theme.MutedText);
-        SetBrush(application, "AccentBrush", theme.Accent);
-        SetBrush(application, "AccentSoftBrush", theme.AccentSoft);
-        SetBrush(application, "AccentTextBrush", theme.AccentText);
+        SetBrush(application, "IslandBrush", theme.Island, transition);
+        SetBrush(application, "SurfaceBrush", theme.Surface, transition);
+        SetBrush(application, "SurfaceRaisedBrush", theme.Raised, transition);
+        SetBrush(application, "SurfaceHoverBrush", theme.Hover, transition);
+        SetBrush(application, "BorderBrush", theme.Border, transition);
+        SetBrush(application, "PrimaryTextBrush", theme.PrimaryText, transition);
+        SetBrush(application, "MutedTextBrush", theme.MutedText, transition);
+        SetBrush(application, "AccentBrush", theme.Accent, transition);
+        SetBrush(application, "AccentSoftBrush", theme.AccentSoft, transition);
+        SetBrush(application, "AccentTextBrush", theme.AccentText, transition);
         application.Resources["ThemeFontFamily"] = new FontFamily(theme.FontFamily);
         System.Diagnostics.Debug.WriteLine($"[Selah Theme] Applied package '{theme.Name}' with font '{theme.FontFamily}'.");
     }
 
-    private static void SetBrush(Application application, string key, string hex)
+    private static void SetBrush(Application application, string key, string hex, TimeSpan transition)
     {
-        var color = (Color)ColorConverter.ConvertFromString(hex);
-        application.Resources[key] = new SolidColorBrush(color);
+        var target = (Color)ColorConverter.ConvertFromString(hex);
+        if (transition <= TimeSpan.Zero)
+        {
+            application.Resources[key] = new SolidColorBrush(target);
+            return;
+        }
+
+        var current = application.Resources[key] is SolidColorBrush existing
+            ? existing.Color
+            : target;
+        var brush = new SolidColorBrush(current);
+        brush.BeginAnimation(SolidColorBrush.ColorProperty, new ColorAnimation
+        {
+            From = current,
+            To = target,
+            Duration = new Duration(transition),
+            EasingFunction = new CubicEase { EasingMode = EasingMode.EaseInOut }
+        }, HandoffBehavior.SnapshotAndReplace);
+
+        // Animate before publishing: WPF may freeze a non-animated resource brush.
+        application.Resources[key] = brush;
+        if (brush.IsFrozen)
+            throw new InvalidOperationException($"Theme brush '{key}' was frozen while publishing its animation.");
     }
 
     private static void SavePreference(string themeId)
