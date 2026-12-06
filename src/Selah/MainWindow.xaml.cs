@@ -23,7 +23,6 @@ public partial class MainWindow : Window
 
     private readonly MediaPlayerService _mediaPlayer = new();
     private readonly LyricsService _lyricsService = new();
-    private readonly SolidColorBrush _islandBackgroundBrush = new(Color.FromRgb(8, 9, 7));
     private readonly ScaleTransform _playerNavScale = new(1, 1);
     private readonly ScaleTransform _tasksNavScale = new(1, 1);
     private readonly ScaleTransform _bibleNavScale = new(1, 1);
@@ -49,7 +48,6 @@ public partial class MainWindow : Window
     public MainWindow()
     {
         InitializeComponent();
-        IslandSurface.Background = _islandBackgroundBrush;
         PlayerPageButton.RenderTransform = _playerNavScale;
         TasksPageButton.RenderTransform = _tasksNavScale;
         BiblePageButton.RenderTransform = _bibleNavScale;
@@ -794,28 +792,8 @@ public partial class MainWindow : Window
     private void UpdateArtworkBackground(byte[]? artworkBytes)
     {
         var dominantColor = DominantColorService.ExtractDominantColor(artworkBytes);
-        var targetColor = dominantColor is { } dominant
-            ? BlendWithIslandBase(dominant, 0.24)
-            : Color.FromRgb(8, 9, 7);
-
-        var animation = new ColorAnimation(_islandBackgroundBrush.Color, targetColor,
-            TimeSpan.FromMilliseconds(420))
-        {
-            EasingFunction = new CubicEase { EasingMode = EasingMode.EaseInOut }
-        };
-        _islandBackgroundBrush.BeginAnimation(SolidColorBrush.ColorProperty, animation);
-    }
-
-    private static Color BlendWithIslandBase(Color color, double tintAmount)
-    {
-        const byte baseRed = 8;
-        const byte baseGreen = 9;
-        const byte baseBlue = 7;
-
-        return Color.FromRgb(
-            (byte)(baseRed + (color.R - baseRed) * tintAmount),
-            (byte)(baseGreen + (color.G - baseGreen) * tintAmount),
-            (byte)(baseBlue + (color.B - baseBlue) * tintAmount));
+        ThemeService.ApplyArtworkTheme(Application.Current, dominantColor,
+            TimeSpan.FromMilliseconds(460));
     }
 
     private static BitmapImage? CreateArtwork(byte[]? bytes)
