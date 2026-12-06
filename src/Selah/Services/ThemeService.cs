@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using System.Windows;
 using System.Windows.Media;
 using System.Windows.Media.Animation;
@@ -23,6 +24,7 @@ public static class ThemeService
         ArgumentNullException.ThrowIfNull(application);
 
         var source = artworkColor ?? DefaultAccent;
+        Debug.WriteLine($"[Selah Theme] Artwork color: {(artworkColor.HasValue ? $"#{artworkColor.Value.R:X2}{artworkColor.Value.G:X2}{artworkColor.Value.B:X2}" : "NULL (using default accent)")}");
         var accent = Desaturate(source, 0.18);
         var island = Blend(IslandBase, source, artworkColor.HasValue ? 0.30 : 0);
         var surface = Blend(SurfaceBase, source, artworkColor.HasValue ? 0.16 : 0);
@@ -30,6 +32,7 @@ public static class ThemeService
         var hover = Blend(SurfaceBase, source, artworkColor.HasValue ? 0.30 : 0);
         var border = Blend(Color.FromRgb(48, 47, 37), source, artworkColor.HasValue ? 0.36 : 0);
         var accentSoft = Blend(accent, IslandBase, 0.58);
+        Debug.WriteLine($"[Selah Theme] Target palette — Island: #{island.R:X2}{island.G:X2}{island.B:X2}, Accent: #{accent.R:X2}{accent.G:X2}{accent.B:X2}, Surface: #{surface.R:X2}{surface.G:X2}{surface.B:X2}");
         var accentText = RelativeLuminance(accent) > 0.179
             ? Color.FromRgb(18, 18, 15)
             : TextPrimary;
