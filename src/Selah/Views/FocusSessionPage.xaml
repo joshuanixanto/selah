@@ -297,7 +297,7 @@
                                FontSize="9" FontWeight="SemiBold" HorizontalAlignment="Center"
                                Margin="0,0,0,9"/>
                     <TextBlock x:Name="TimerText" Text="25:00" Foreground="{DynamicResource PrimaryTextBrush}"
-                               FontSize="54" FontFamily="Consolas" HorizontalAlignment="Center"/>
+                               FontSize="54" FontFamily="{DynamicResource ThemeFontMono}" HorizontalAlignment="Center"/>
                     <TextBlock x:Name="TaskTitleText" Text="Make room for focused work"
                                Foreground="{DynamicResource MutedTextBrush}" FontSize="8.5"
                                TextWrapping="Wrap" TextAlignment="Center"
