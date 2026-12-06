@@ -88,6 +88,15 @@
                             <TextBlock Text="Charcoal · Sand" Foreground="{DynamicResource MutedTextBrush}" FontSize="7" HorizontalAlignment="Center" Margin="0,2,0,0"/>
                         </StackPanel>
                     </Button>
+                    <Button Grid.Row="1" Grid.Column="2" Tag="nusa" Click="ThemeOption_Click" Style="{StaticResource ThemeOptionButton}">
+                        <StackPanel HorizontalAlignment="Center">
+                            <Border Width="34" Height="22" CornerRadius="6" Background="#000000" BorderBrush="#5CDBA8" BorderThickness="1" Margin="0,0,0,6">
+                                <Border Width="14" Height="5" Background="#5CDBA8" CornerRadius="3" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,4,4"/>
+                            </Border>
+                            <TextBlock Text="Nusa" Foreground="{DynamicResource PrimaryTextBrush}" FontFamily="Segoe UI" FontSize="9" FontWeight="SemiBold" HorizontalAlignment="Center"/>
+                            <TextBlock Text="OLED · Mint" Foreground="{DynamicResource MutedTextBrush}" FontSize="7" HorizontalAlignment="Center" Margin="0,2,0,0"/>
+                        </StackPanel>
+                    </Button>
                 </Grid>
             </StackPanel>
         </Border>
