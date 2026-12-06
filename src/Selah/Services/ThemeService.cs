@@ -74,24 +74,9 @@ public static class ThemeService
 
     private static void Animate(Application application, string key, Color target, TimeSpan duration)
     {
-        if (application.Resources[key] is not SolidColorBrush brush)
-        {
-            throw new InvalidOperationException(
-                $"The theme resource '{key}' is missing or is not a SolidColorBrush.");
-        }
+        var currentColor = GetCurrentColor(application, key);
+        var brush = new SolidColorBrush(currentColor);
 
-        // App.xaml marks animated theme brushes with po:Freeze="False".
-        // Animate the existing resource instance; do not replace it, because
-        // ResourceDictionary may freeze newly inserted Freezable instances.
-        if (brush.IsFrozen)
-        {
-            throw new InvalidOperationException(
-                $"The theme brush '{key}' is frozen. Check po:Freeze=\"False\" in App.xaml.");
-        }
-
-        // Capture the currently rendered color so a new track can interrupt
-        // an in-progress transition without jumping back to the old base color.
-        var currentColor = brush.Color;
         var animation = new ColorAnimation
         {
             From = currentColor,
@@ -100,12 +85,26 @@ public static class ThemeService
             EasingFunction = new CubicEase { EasingMode = EasingMode.EaseInOut }
         };
 
-        Debug.WriteLine(
-            $"[Selah Theme] Animation start — {key}: {ToHex(currentColor)} -> {ToHex(target)}, " +
-            $"duration: {duration.TotalMilliseconds:F0} ms, frozen: {brush.IsFrozen}");
-
+        // Start the animation BEFORE adding the Freezable to the resource
+        // dictionary. An animated Freezable cannot be frozen, preventing WPF's
+        // resource optimization from sealing the brush.
         brush.BeginAnimation(SolidColorBrush.ColorProperty, animation,
             HandoffBehavior.SnapshotAndReplace);
+
+        Debug.WriteLine(
+            $"[Selah Theme] Animation prepared — {key}: {ToHex(currentColor)} -> {ToHex(target)}, " +
+            $"duration: {duration.TotalMilliseconds:F0} ms, frozen before publish: {brush.IsFrozen}");
+
+        application.Resources[key] = brush;
+
+        Debug.WriteLine(
+            $"[Selah Theme] Animation published — {key}, frozen after publish: {brush.IsFrozen}");
+
+        if (brush.IsFrozen)
+        {
+            throw new InvalidOperationException(
+                $"The animated theme brush '{key}' was frozen after being added to Application.Resources.");
+        }
     }
 
     private static void SetColor(Application application, string key, Color color)
