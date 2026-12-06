@@ -12,7 +12,6 @@
         <FontFamily x:Key="ThemeFontReading">pack://application:,,,/Assets/Fonts/#Cormorant Garamond</FontFamily>
         <FontFamily x:Key="ThemeFontLyrics">pack://application:,,,/Assets/Fonts/#Cormorant Garamond</FontFamily>
         <FontFamily x:Key="ThemeFontMono">Consolas</FontFamily>
-        <FontFamily x:Key="InterFont">pack://application:,,,/Assets/Fonts/#Inter</FontFamily>
         <FontFamily x:Key="CormorantFont">pack://application:,,,/Assets/Fonts/#Cormorant Garamond</FontFamily>
 
         <!-- Shared mutable brushes are updated by ThemeService at runtime. -->
