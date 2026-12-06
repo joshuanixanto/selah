@@ -1,7 +1,8 @@
 <UserControl x:Class="Selah.Views.TaskPage"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:services="clr-namespace:Selah.Services">
+             xmlns:services="clr-namespace:Selah.Services"
+             FontFamily="{StaticResource InterFont}">
     <UserControl.Resources>
         <Style x:Key="TaskInput" TargetType="TextBox">
             <Setter Property="Background" Value="{DynamicResource SurfaceRaisedBrush}"/>
