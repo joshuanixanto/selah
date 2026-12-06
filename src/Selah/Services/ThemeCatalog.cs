@@ -14,7 +14,7 @@ public static class ThemeCatalog
     [
         new("midnight", "Midnight", "OLED black with a restrained violet accent",
             "#050409", "#100D18", "#191525", "#252033", "#393248",
-            "#F2EFF8", "#A8A2B5", "#B9A5F5", "#382D50", "#171020", "Inter"),
+            "#F2EFF8", "#A8A2B5", "#B9A5F5", "#382D50", "#171020", "pack://application:,,,/Assets/Fonts/#Inter"),
         new("graphite", "Graphite", "Neutral charcoal with a cool blue accent",
             "#07090C", "#11151B", "#1A2029", "#252D38", "#394452",
             "#F0F3F7", "#A1ACBA", "#8EB9E8", "#263B50", "#101923", "Segoe UI"),
