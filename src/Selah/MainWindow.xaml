@@ -97,7 +97,7 @@
                     </Grid>
                 </Border>
                 <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="9,0,6,0">
-                    <TextBlock x:Name="MiniTitle" Text="Nothing playing"
+                    <TextBlock x:Name="MiniTitle" Text="Nothing playing" FontFamily="{DynamicResource ThemeFontDisplay}"
                                Foreground="{DynamicResource PrimaryTextBrush}" FontSize="10.5"
                                FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
                     <TextBlock x:Name="MiniArtist" Text="Take a moment to listen"
