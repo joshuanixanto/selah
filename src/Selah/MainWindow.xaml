@@ -41,7 +41,7 @@
         <Style x:Key="TransportButton" TargetType="Button">
             <Setter Property="Width" Value="38"/>
             <Setter Property="Height" Value="38"/>
-            <Setter Property="Foreground" Value="{StaticResource PrimaryTextBrush}"/>
+            <Setter Property="Foreground" Value="{DynamicResource PrimaryTextBrush}"/>
             <Setter Property="Background" Value="{DynamicResource SurfaceRaisedBrush}"/>
             <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}"/>
             <Setter Property="BorderThickness" Value="1"/>
@@ -73,8 +73,8 @@
 
     </Window.Resources>
 
-    <Border x:Name="IslandSurface" Background="{StaticResource IslandBrush}"
-            BorderBrush="{StaticResource BorderBrush}" BorderThickness="1"
+    <Border x:Name="IslandSurface" Background="{DynamicResource IslandBrush}"
+            BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1"
             CornerRadius="0,0,25,25" ClipToBounds="True"
             MouseLeftButtonDown="IslandSurface_MouseLeftButtonDown">
         <Grid>
@@ -91,26 +91,26 @@
                 </Grid.ColumnDefinitions>
                 <Border Width="31" Height="31" CornerRadius="8" Background="{DynamicResource SurfaceRaisedBrush}" ClipToBounds="True">
                     <Grid>
-                        <TextBlock Text="♫" FontFamily="Georgia" Foreground="{StaticResource AccentBrush}"
+                        <TextBlock Text="♫" FontFamily="Georgia" Foreground="{DynamicResource AccentBrush}"
                                    FontSize="16" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                         <Image x:Name="MiniArtwork" Stretch="UniformToFill"/>
                     </Grid>
                 </Border>
                 <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="9,0,6,0">
                     <TextBlock x:Name="MiniTitle" Text="Nothing playing"
-                               Foreground="{StaticResource PrimaryTextBrush}" FontSize="10.5"
+                               Foreground="{DynamicResource PrimaryTextBrush}" FontSize="10.5"
                                FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
                     <TextBlock x:Name="MiniArtist" Text="Take a moment to listen"
-                               Foreground="{StaticResource MutedTextBrush}" FontSize="9"
+                               Foreground="{DynamicResource MutedTextBrush}" FontSize="9"
                                TextTrimming="CharacterEllipsis" Margin="0,2,0,0"/>
                 </StackPanel>
                 <Grid x:Name="Waveform" Grid.Column="2" Width="26" Height="24" VerticalAlignment="Center">
                     <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition/><ColumnDefinition/><ColumnDefinition/><ColumnDefinition/></Grid.ColumnDefinitions>
-                    <Rectangle x:Name="Wave1" Grid.Column="0" Width="3" Height="6" RadiusX="1.5" RadiusY="1.5" Fill="{StaticResource AccentBrush}" VerticalAlignment="Center"/>
-                    <Rectangle x:Name="Wave2" Grid.Column="1" Width="3" Height="13" RadiusX="1.5" RadiusY="1.5" Fill="{StaticResource AccentBrush}" VerticalAlignment="Center"/>
-                    <Rectangle x:Name="Wave3" Grid.Column="2" Width="3" Height="18" RadiusX="1.5" RadiusY="1.5" Fill="{StaticResource AccentBrush}" VerticalAlignment="Center"/>
-                    <Rectangle x:Name="Wave4" Grid.Column="3" Width="3" Height="10" RadiusX="1.5" RadiusY="1.5" Fill="{StaticResource AccentBrush}" VerticalAlignment="Center"/>
-                    <Rectangle x:Name="Wave5" Grid.Column="4" Width="3" Height="5" RadiusX="1.5" RadiusY="1.5" Fill="{StaticResource AccentBrush}" VerticalAlignment="Center"/>
+                    <Rectangle x:Name="Wave1" Grid.Column="0" Width="3" Height="6" RadiusX="1.5" RadiusY="1.5" Fill="{DynamicResource AccentBrush}" VerticalAlignment="Center"/>
+                    <Rectangle x:Name="Wave2" Grid.Column="1" Width="3" Height="13" RadiusX="1.5" RadiusY="1.5" Fill="{DynamicResource AccentBrush}" VerticalAlignment="Center"/>
+                    <Rectangle x:Name="Wave3" Grid.Column="2" Width="3" Height="18" RadiusX="1.5" RadiusY="1.5" Fill="{DynamicResource AccentBrush}" VerticalAlignment="Center"/>
+                    <Rectangle x:Name="Wave4" Grid.Column="3" Width="3" Height="10" RadiusX="1.5" RadiusY="1.5" Fill="{DynamicResource AccentBrush}" VerticalAlignment="Center"/>
+                    <Rectangle x:Name="Wave5" Grid.Column="4" Width="3" Height="5" RadiusX="1.5" RadiusY="1.5" Fill="{DynamicResource AccentBrush}" VerticalAlignment="Center"/>
                 </Grid>
             </Grid>
 
@@ -145,10 +145,10 @@
                     </Grid.RowDefinitions>
 
                 <Grid Grid.Row="0">
-                    <TextBlock Text="NOW PLAYING" Foreground="{StaticResource MutedTextBrush}"
+                    <TextBlock Text="NOW PLAYING" Foreground="{DynamicResource MutedTextBrush}"
                                FontSize="8" FontWeight="SemiBold" VerticalAlignment="Center"/>
                     <TextBlock x:Name="SourceAppText" Text="MEDIA SESSION"
-                               Foreground="{StaticResource MutedTextBrush}" FontSize="7.5"
+                               Foreground="{DynamicResource MutedTextBrush}" FontSize="7.5"
                                HorizontalAlignment="Right" VerticalAlignment="Center"/>
                 </Grid>
 
@@ -170,7 +170,7 @@
                                     <RectangleGeometry Rect="0,0,164,164" RadiusX="18" RadiusY="18"/>
                                 </Grid.Clip>
                                 <TextBlock Text="♫" FontFamily="Georgia" FontSize="38"
-                                           Foreground="{StaticResource AccentBrush}"
+                                           Foreground="{DynamicResource AccentBrush}"
                                            HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                 <Image x:Name="ArtworkImage" Stretch="UniformToFill"/>
                             </Grid>
@@ -178,10 +178,10 @@
                         <StackPanel Grid.Row="1" VerticalAlignment="Center">
                             <TextBlock x:Name="TrackTitle" Text="Nothing playing"
                                        FontFamily="{StaticResource CormorantFont}" FontSize="14.5"
-                                       Foreground="{StaticResource PrimaryTextBrush}"
+                                       Foreground="{DynamicResource PrimaryTextBrush}"
                                        FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
                             <TextBlock x:Name="TrackArtist" Text="Play music in a supported app"
-                                       Foreground="{StaticResource MutedTextBrush}" FontSize="9"
+                                       Foreground="{DynamicResource MutedTextBrush}" FontSize="9"
                                        TextTrimming="CharacterEllipsis" Margin="0,2,0,0"/>
                         </StackPanel>
                     </Grid>
@@ -210,18 +210,18 @@
                                         Canvas.Left="6" Canvas.Top="6.5"
                                         Width="0" x:Name="SeekTrack"/>
                                 <Border x:Name="SeekProgress" Height="3" Width="0"
-                                        Background="{StaticResource AccentBrush}" CornerRadius="2"
+                                        Background="{DynamicResource AccentBrush}" CornerRadius="2"
                                         Canvas.Left="6" Canvas.Top="6.5"/>
                                 <Ellipse x:Name="SeekThumb" Width="12" Height="12"
-                                         Fill="{DynamicResource PrimaryTextBrush}" Stroke="{StaticResource AccentBrush}"
+                                         Fill="{DynamicResource PrimaryTextBrush}" Stroke="{DynamicResource AccentBrush}"
                                          StrokeThickness="2" Canvas.Left="0" Canvas.Top="2"/>
                             </Canvas>
                             <Grid Margin="0,0,0,2">
                                 <TextBlock x:Name="PositionText" Text="0:00"
-                                           Foreground="{StaticResource PrimaryTextBrush}"
+                                           Foreground="{DynamicResource PrimaryTextBrush}"
                                            FontSize="8.5" FontFamily="Consolas"/>
                                 <TextBlock x:Name="DurationText" Text="0:00"
-                                           Foreground="{StaticResource MutedTextBrush}"
+                                           Foreground="{DynamicResource MutedTextBrush}"
                                            FontSize="8.5" FontFamily="Consolas"
                                            HorizontalAlignment="Right"/>
                             </Grid>
@@ -232,8 +232,8 @@
                                     Click="PreviousTrack_Click"/>
                             <Button x:Name="PlayPauseButton" Style="{StaticResource TransportButton}"
                                     Content="&#xE768;" Width="36" Height="36" FontSize="14"
-                                    Margin="7,0" Background="{StaticResource AccentBrush}"
-                                    Foreground="{DynamicResource AccentTextBrush}" BorderBrush="{StaticResource AccentBrush}"
+                                    Margin="7,0" Background="{DynamicResource AccentBrush}"
+                                    Foreground="{DynamicResource AccentTextBrush}" BorderBrush="{DynamicResource AccentBrush}"
                                     Click="PlayPause_Click"/>
                             <Button Style="{StaticResource TransportButton}" Width="30" Height="30" Content="&#xE893;"
                                     Click="NextTrack_Click"/>
