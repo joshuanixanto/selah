@@ -144,7 +144,8 @@
                                    Focusable="False" PopupAnimation="None" IsOpen="{TemplateBinding IsDropDownOpen}">
                                 <Border Background="#11120D" BorderBrush="#494432" BorderThickness="1"
                                         CornerRadius="8" Padding="4" MinWidth="130">
-                                    <ScrollViewer MaxHeight="170" CanContentScroll="True"
+                                    <ScrollViewer services:SmoothScrollBehavior.IsEnabled="True"
+                                                  MaxHeight="170" CanContentScroll="False"
                                                   HorizontalScrollBarVisibility="Disabled"
                                                   VerticalScrollBarVisibility="Auto">
                                         <ItemsPresenter KeyboardNavigation.DirectionalNavigation="Contained"/>
