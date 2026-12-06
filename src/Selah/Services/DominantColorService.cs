@@ -32,6 +32,7 @@ public static class DominantColorService
             pixelsBitmap.CopyPixels(pixels, stride, 0);
 
             var buckets = new Dictionary<int, (long Red, long Green, long Blue, int Count)>();
+            var fallbackBuckets = new Dictionary<int, (long Red, long Green, long Blue, int Count)>();
 
             for (var y = 0; y < height; y += 2)
             {
@@ -46,6 +47,12 @@ public static class DominantColorService
                     if (alpha < 160)
                         continue;
 
+                    var key = ((red >> 4) << 8) | ((green >> 4) << 4) | (blue >> 4);
+                    if (fallbackBuckets.TryGetValue(key, out var fallbackBucket))
+                        fallbackBuckets[key] = (fallbackBucket.Red + red, fallbackBucket.Green + green, fallbackBucket.Blue + blue, fallbackBucket.Count + 1);
+                    else
+                        fallbackBuckets[key] = (red, green, blue, 1);
+
                     var max = Math.Max(red, Math.Max(green, blue));
                     var min = Math.Min(red, Math.Min(green, blue));
                     var saturation = max == 0 ? 0 : (max - min) / (double)max;
@@ -54,7 +61,6 @@ public static class DominantColorService
                     if (saturation < 0.18 || brightness < 0.08 || brightness > 0.92)
                         continue;
 
-                    var key = ((red >> 4) << 8) | ((green >> 4) << 4) | (blue >> 4);
                     if (buckets.TryGetValue(key, out var bucket))
                         buckets[key] = (bucket.Red + red, bucket.Green + green, bucket.Blue + blue, bucket.Count + 1);
                     else
@@ -62,10 +68,14 @@ public static class DominantColorService
                 }
             }
 
-            if (buckets.Count == 0)
+            // Prefer a clearly chromatic region. If the cover is monochrome,
+            // very dark, or very bright, fall back to its most common visible color
+            // instead of silently reverting to the application's fixed accent.
+            var candidates = buckets.Count > 0 ? buckets : fallbackBuckets;
+            if (candidates.Count == 0)
                 return null;
 
-            var dominant = buckets.Values.MaxBy(bucket => bucket.Count);
+            var dominant = candidates.Values.MaxBy(bucket => bucket.Count);
             return Color.FromRgb(
                 (byte)(dominant.Red / dominant.Count),
                 (byte)(dominant.Green / dominant.Count),
