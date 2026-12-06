@@ -55,25 +55,28 @@ public static class ThemeService
 
     private static void Animate(Application application, string key, Color target, TimeSpan duration)
     {
-        var brush = GetBrush(application, key);
+        var currentColor = GetCurrentColor(application, key);
+        var brush = new SolidColorBrush(currentColor);
         var animation = new ColorAnimation
         {
             To = target,
             Duration = new Duration(duration),
             EasingFunction = new CubicEase { EasingMode = EasingMode.EaseInOut }
         };
+
+        // Start the animation before publishing the brush as an application
+        // resource. WPF may seal shared resource Freezables after publication.
         brush.BeginAnimation(SolidColorBrush.ColorProperty, animation,
             HandoffBehavior.SnapshotAndReplace);
+        application.Resources[key] = brush;
     }
 
     private static void SetColor(Application application, string key, Color color)
     {
-        var brush = GetBrush(application, key);
-        brush.BeginAnimation(SolidColorBrush.ColorProperty, null);
-        brush.Color = color;
+        application.Resources[key] = new SolidColorBrush(color);
     }
 
-    private static SolidColorBrush GetBrush(Application application, string key)
+    private static Color GetCurrentColor(Application application, string key)
     {
         if (application.Resources[key] is not SolidColorBrush existing)
         {
@@ -81,13 +84,7 @@ public static class ThemeService
                 $"The theme resource '{key}' is missing or is not a SolidColorBrush.");
         }
 
-        // WPF can seal/freeze a brush after it has been used as a shared
-        // resource. Always replace it with a fresh mutable instance before
-        // animating. DynamicResource consumers follow the replacement, while
-        // the current color is retained to prevent a flash to the default.
-        var mutableBrush = new SolidColorBrush(existing.Color);
-        application.Resources[key] = mutableBrush;
-        return mutableBrush;
+        return existing.Color;
     }
 
     private static Color Blend(Color background, Color foreground, double amount)
