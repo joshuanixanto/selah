@@ -59,6 +59,9 @@ public static class ThemeManager
     {
         if (IsDynamic)
         {
+            // Dynamic uses the bundled Inter family as its typography baseline.
+            application.Resources["ThemeFontFamily"] =
+                new FontFamily("pack://application:,,,/Assets/Fonts/#Inter");
             if (_latestArtworkColor.HasValue)
                 ThemeService.ApplyArtworkTheme(application, _latestArtworkColor, transition);
             return;
