@@ -33,7 +33,8 @@ public static class ThemeManager
             System.Diagnostics.Debug.WriteLine($"[Selah Settings] Could not read theme preference: {ex.Message}");
         }
 
-        ApplyCurrent(application, TimeSpan.Zero);
+        if (!IsDynamic)
+            ApplyCurrent(application, TimeSpan.Zero);
     }
 
     public static void SetTheme(Application application, string themeId)
@@ -58,7 +59,8 @@ public static class ThemeManager
     {
         if (IsDynamic)
         {
-            ThemeService.ApplyArtworkTheme(application, _latestArtworkColor, transition);
+            if (_latestArtworkColor.HasValue)
+                ThemeService.ApplyArtworkTheme(application, _latestArtworkColor, transition);
             return;
         }
 
