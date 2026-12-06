@@ -177,7 +177,7 @@
                     <TextBlock x:Name="VerseText"
                                Text="A daily verse will appear here."
                                Foreground="{DynamicResource PrimaryTextBrush}"
-                               FontFamily="{StaticResource CormorantFont}"
+                               FontFamily="{DynamicResource ThemeFontReading}"
                                FontSize="17" LineHeight="23"
                                TextWrapping="Wrap" VerticalAlignment="Center"/>
                 </Grid>
