@@ -12,8 +12,6 @@ public partial class FocusSessionPage : UserControl, IDisposable
     private readonly FocusSessionRepository _repository = new();
     private readonly FocusSessionService _sessionService;
     private readonly FocusNotificationService _notificationService = new();
-    private readonly TaskService _taskService = new();
-    private readonly ObservableCollection<TaskItem> _tasks = new();
     private readonly ObservableCollection<FocusMethod> _methods = new();
     private FocusSessionSnapshot _snapshot;
     private FocusMethod? _activeMethod;
@@ -31,7 +29,6 @@ public partial class FocusSessionPage : UserControl, IDisposable
 
         MethodSelector.ItemsSource = _methods;
         MethodSelector.DisplayMemberPath = "Name";
-        TaskSelector.ItemsSource = _tasks;
         _snapshot = _sessionService.Snapshot;
 
         foreach (var preset in FocusMethod.Presets)
@@ -52,22 +49,7 @@ public partial class FocusSessionPage : UserControl, IDisposable
         if (_methods.Count > 0)
             MethodSelector.SelectedIndex = 0;
 
-        Loaded += FocusSessionPage_Loaded;
-        Unloaded += FocusSessionPage_Unloaded;
         RenderSnapshot(_snapshot);
-    }
-
-    private void FocusSessionPage_Loaded(object sender, RoutedEventArgs e)
-    {
-        _tasks.Clear();
-        foreach (var task in _taskService.Load().Where(task => !task.IsCompleted))
-            _tasks.Add(task);
-    }
-
-    private void FocusSessionPage_Unloaded(object sender, RoutedEventArgs e)
-    {
-        // The page remains alive in MainWindow's page host. Do not stop the
-        // session when navigation temporarily collapses this view.
     }
 
     private void MethodSelector_SelectionChanged(object sender, SelectionChangedEventArgs e)
@@ -131,7 +113,7 @@ public partial class FocusSessionPage : UserControl, IDisposable
         try
         {
             _activeMethod = method.Copy();
-            _sessionService.Start(method, task?.Id, task?.Title);
+            _sessionService.Start(method, null, null);
             FeedbackText.Text = "Focus session started";
         }
         catch (ArgumentOutOfRangeException ex)
@@ -216,7 +198,7 @@ public partial class FocusSessionPage : UserControl, IDisposable
         };
         SessionStatusText.Text = snapshot.Status.ToString().ToUpperInvariant();
         TaskTitleText.Text = string.IsNullOrWhiteSpace(snapshot.TaskTitle)
-            ? "Choose a task or focus freely"
+            ? "Make room for focused work"
             : snapshot.TaskTitle;
         CycleText.Text = $"{snapshot.CompletedCycles} / {snapshot.TargetCycles} cycles · {snapshot.TotalFocusTime.TotalMinutes:0} min focused";
 
@@ -241,7 +223,6 @@ public partial class FocusSessionPage : UserControl, IDisposable
         SkipButton.IsEnabled = active;
         EndButton.IsEnabled = active;
         MethodSelector.IsEnabled = !active;
-        TaskSelector.IsEnabled = !active;
         SaveMethodButton.IsEnabled = StartButton.IsEnabled &&
                                      MethodSelector.SelectedItem is FocusMethod selected &&
                                      selected.Kind == FocusMethodKind.Custom;
