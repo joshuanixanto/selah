@@ -72,12 +72,21 @@ public static class ThemeService
 
     private static SolidColorBrush GetBrush(Application application, string key)
     {
-        if (application.Resources[key] is SolidColorBrush existing && !existing.IsFrozen)
-            return existing;
+        if (application.Resources[key] is SolidColorBrush existing)
+        {
+            if (!existing.IsFrozen)
+                return existing;
 
-        var brush = new SolidColorBrush(Colors.Transparent);
-        application.Resources[key] = brush;
-        return brush;
+            // WPF may freeze brushes stored in application resources.
+            // Clone the existing color so replacing a frozen brush never
+            // creates a transparent flash or clears the island background.
+            var mutableClone = new SolidColorBrush(existing.Color);
+            application.Resources[key] = mutableClone;
+            return mutableClone;
+        }
+
+        throw new InvalidOperationException(
+            $"The theme resource '{key}' is missing or is not a SolidColorBrush.");
     }
 
     private static Color Blend(Color background, Color foreground, double amount)
