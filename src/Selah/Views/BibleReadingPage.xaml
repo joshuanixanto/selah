@@ -106,7 +106,7 @@
                                         SnapsToDevicePixels="True">
                                     <ScrollViewer services:SmoothScrollBehavior.IsEnabled="True"
                                                   MaxHeight="150"
-                                                  CanContentScroll="True"
+                                                  CanContentScroll="False"
                                                   HorizontalScrollBarVisibility="Disabled"
                                                   VerticalScrollBarVisibility="Auto">
                                         <ItemsPresenter KeyboardNavigation.DirectionalNavigation="Contained"/>
